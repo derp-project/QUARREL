@@ -5,15 +5,15 @@
 - URL hydration applies payload state on load with validation and clear diagnostics for decode failures.
 - Replay controls now support play/pause/step/reset/seek/speed, all consuming precomputed `MatchTrace` frames.
 
-Goal: first server-backed ladder flow.
+Goal: dual-mode foundation with Postal-first execution path.
 
 ## Tasks
-- [ ] Define minimal API contract for warrior upload, match execution, and rankings
-- [ ] Add server-side match runner integration using deterministic VM
-- [ ] Add upload flow from client to server
-- [ ] Add rankings view (top warriors, stats summary)
-- [ ] Add basic tournament bracket generation/display
-- [ ] Add optional anonymous mode (no account required)
-- [ ] Add match result history retrieval endpoint + UI
-- [ ] Add integration tests for server match + ranking updates
-- [ ] Add operational notes for deployment and observability
+- [ ] Freeze v1 shared contracts (`WarriorSubmission`, `MatchSpec`, `MatchResult`, `ReplayRef`, `LeaderboardEntry`)
+- [ ] Add frontend `ModeAdapter` abstraction with capability flags
+- [ ] Refactor existing UI actions to call adapter methods instead of direct local execution wiring
+- [ ] Add mode selector (`Local`, `Postal`, `Live`) with feature flags (`Postal` on, `Live` hidden/disabled)
+- [ ] Implement Local adapter as baseline contract reference implementation
+- [ ] Create Postal adapter scaffolding with placeholder methods and error-safe UI integration
+- [ ] Add contract validation helpers and schema tests for payload compatibility
+- [ ] Add parity tests ensuring identical replay/result shape across adapters for same local simulation input
+- [ ] Add architecture and trust-boundary notes for dual-mode execution in docs

@@ -24,14 +24,28 @@ MVP 3: Shareable battles
 - Replay viewer
 - Deterministic seeded runs
 
-MVP 4: Server-backed ladder
-- Accounts optional at first
-- Upload warriors
-- Run matches server-side
-- Rankings
-- Tournament brackets
+MVP 4: Dual-mode foundation (Postal-first)
+- Shared contracts for submission/match/replay/leaderboard
+- Mode adapter interface in frontend
+- Postal and Live execution paths use same replay/result semantics
 
-We will resist multiplayer until the simulator is genuinely solid. A deterministic local battle viewer is the motivational engine. Once we can watch little programs murder each other in a pretty core visualization, we will keep going.
+MVP 5: Postal ladder beta (primary launch)
+- GitHub-backed warrior submissions
+- Actions-run authoritative matches
+- Published leaderboard + replay references
+- UX for queued/running/completed match lifecycle
+
+MVP 6: Postal polish + scaling
+- Queue budget and match scheduling strategy
+- Better diagnostics and first-time onboarding
+- Replay durability and artifact indexing
+
+MVP 7: Live ladder alpha (stretch)
+- Minimal API + worker + datastore
+- Server-authoritative ranking matches
+- Shared frontend with mode toggle and parity checks
+
+We will resist real-time multiplayer until the simulator and authoritative execution pipeline are genuinely solid. A deterministic battle viewer remains the motivational engine, first in local mode, then in Postal mode, then in Live mode.
 
 ### filesystem
 In the workspace, there are two direcroies:
