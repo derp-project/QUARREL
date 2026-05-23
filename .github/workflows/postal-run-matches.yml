@@ -1,0 +1,51 @@
+name: Postal Run Matches
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *'
+  push:
+    paths:
+      - 'ladder/match-queue.json'
+      - 'warriors/**'
+      - 'src/**'
+      - 'scripts/postal/run-matches.mjs'
+      - '.github/workflows/postal-run-matches.yml'
+
+jobs:
+  run-matches:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Schedule postal matches (budgeted)
+        run: npm run postal:schedule-matches
+
+      - name: Execute queued postal matches
+        run: npm run postal:run-matches
+
+      - name: Commit results if changed
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add results ladder replays
+            git commit -m "chore(postal): publish queued match results"
+            git push
+          else
+            echo "No result changes to commit."
+          fi

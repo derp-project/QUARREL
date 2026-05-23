@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test"
+    "test": "node --test",
+    "postal:validate-warriors": "node scripts/postal/validate-warriors.mjs",
+    "postal:schedule-matches": "node scripts/postal/schedule-matches.mjs",
+    "postal:run-matches": "node scripts/postal/run-matches.mjs"
   },
   "devDependencies": {
     "vite": "^8.0.12"

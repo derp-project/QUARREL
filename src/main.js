@@ -1,6 +1,6 @@
 import './style.css';
-import { runMatch } from './mars-vm/trace.js';
 import { clampInt } from './simulator/types.js';
+import { createModeAdapters, MODE_FLAGS } from './modes/adapters/index.js';
 import {
   deleteWarrior,
   duplicateWarrior,
@@ -44,6 +44,10 @@ app.innerHTML = `
         <label for="seed">Seed</label>
         <input id="seed" type="number" min="0" max="9999999" value="0" />
       </div>
+      <div class="field">
+        <label for="mode-select">Mode</label>
+        <select id="mode-select"></select>
+      </div>
       <div class="field actions">
         <button id="compile-run" class="primary">Compile + Run</button>
         <button id="copy-share">Copy Share Link</button>
@@ -81,6 +85,57 @@ app.innerHTML = `
       </div>
       <input id="import-input" type="file" accept=".red,.txt,text/plain" hidden />
       <p id="library-message" class="hint"></p>
+    </section>
+
+    <section class="panel postal">
+      <h2>Postal Controls</h2>
+      <p class="hint">Used in Postal mode to configure GitHub repo/token and submit ranked operations.</p>
+      <div class="postal-grid">
+        <div class="field">
+          <label for="postal-token">GitHub Token</label>
+          <input id="postal-token" type="password" placeholder="ghp_..." />
+        </div>
+        <div class="field">
+          <label for="postal-owner">Repo Owner</label>
+          <input id="postal-owner" placeholder="owner" />
+        </div>
+        <div class="field">
+          <label for="postal-repo">Repo Name</label>
+          <input id="postal-repo" placeholder="repo" />
+        </div>
+        <div class="field">
+          <label for="postal-branch">Branch</label>
+          <input id="postal-branch" value="main" />
+        </div>
+      </div>
+      <div class="postal-grid">
+        <div class="field">
+          <label for="postal-author">Submit Author Login</label>
+          <input id="postal-author" placeholder="github login" />
+        </div>
+        <div class="field">
+          <label for="postal-owner-a">Warrior A Owner</label>
+          <input id="postal-owner-a" placeholder="owner for A warrior ref" />
+        </div>
+        <div class="field">
+          <label for="postal-owner-b">Warrior B Owner</label>
+          <input id="postal-owner-b" placeholder="owner for B warrior ref" />
+        </div>
+        <div class="field">
+          <label for="postal-match-id">Match ID</label>
+          <input id="postal-match-id" placeholder="last queued match id" />
+        </div>
+      </div>
+      <div class="library-actions">
+        <button id="postal-save-config">Save Postal Config</button>
+        <button id="postal-submit-a">Submit A</button>
+        <button id="postal-submit-b">Submit B</button>
+        <button id="postal-queue-match">Queue A vs B</button>
+        <button id="postal-status">Check Status</button>
+        <button id="postal-leaderboard">Load Leaderboard</button>
+        <button id="postal-replay">Load Replay</button>
+      </div>
+      <pre id="postal-output" class="diagnostics"></pre>
     </section>
 
     <section class="panel playback">
@@ -129,6 +184,7 @@ const els = {
   maxCycles: document.querySelector('#max-cycles'),
   processLimit: document.querySelector('#process-limit'),
   seed: document.querySelector('#seed'),
+  modeSelect: document.querySelector('#mode-select'),
   compileRun: document.querySelector('#compile-run'),
   copyShare: document.querySelector('#copy-share'),
   step: document.querySelector('#step-btn'),
@@ -159,7 +215,28 @@ const libraryEls = {
   message: document.querySelector('#library-message')
 };
 
+const postalEls = {
+  token: document.querySelector('#postal-token'),
+  owner: document.querySelector('#postal-owner'),
+  repo: document.querySelector('#postal-repo'),
+  branch: document.querySelector('#postal-branch'),
+  authorLogin: document.querySelector('#postal-author'),
+  ownerA: document.querySelector('#postal-owner-a'),
+  ownerB: document.querySelector('#postal-owner-b'),
+  matchId: document.querySelector('#postal-match-id'),
+  saveConfig: document.querySelector('#postal-save-config'),
+  submitA: document.querySelector('#postal-submit-a'),
+  submitB: document.querySelector('#postal-submit-b'),
+  queueMatch: document.querySelector('#postal-queue-match'),
+  checkStatus: document.querySelector('#postal-status'),
+  leaderboard: document.querySelector('#postal-leaderboard'),
+  replay: document.querySelector('#postal-replay'),
+  output: document.querySelector('#postal-output')
+};
+
 const state = {
+  adapters: createModeAdapters(),
+  activeMode: 'local',
   library: seedLibraryIfMissing(window.localStorage),
   selectedWarriorId: null,
   match: null,
@@ -168,8 +245,37 @@ const state = {
   cells: []
 };
 
+function activeAdapter() {
+  return state.adapters[state.activeMode];
+}
+
 function getSeed() {
   return clampInt(els.seed.value, 0, 0, 9_999_999);
+}
+
+function initModeSelector() {
+  els.modeSelect.innerHTML = '';
+  Object.entries(state.adapters).forEach(([mode, adapter]) => {
+    const flags = MODE_FLAGS[mode] || { enabled: false, visible: false };
+    if (!flags.visible) return;
+    const option = document.createElement('option');
+    option.value = mode;
+    option.textContent = flags.enabled ? adapter.name : `${adapter.name} (coming soon)`;
+    option.disabled = !flags.enabled;
+    if (mode === state.activeMode) option.selected = true;
+    els.modeSelect.append(option);
+  });
+
+  els.modeSelect.addEventListener('change', () => {
+    const selected = els.modeSelect.value;
+    if (!state.adapters[selected] || MODE_FLAGS[selected]?.enabled === false) {
+      setLibraryMessage('Selected mode is currently disabled.', true);
+      return;
+    }
+    state.activeMode = selected;
+    const adapter = activeAdapter();
+    setLibraryMessage(`Switched to ${adapter.name} mode.`);
+  });
 }
 
 function getPlaybackIntervalMs() {
@@ -226,6 +332,11 @@ function librarySelection() {
 function setLibraryMessage(message, isError = false) {
   libraryEls.message.textContent = message;
   libraryEls.message.classList.toggle('error', isError);
+}
+
+function setPostalOutput(text, isError = false) {
+  postalEls.output.textContent = text;
+  postalEls.output.classList.toggle('error', isError);
 }
 
 function persistLibrary() {
@@ -453,6 +564,170 @@ function initLibraryHandlers() {
   });
 }
 
+function slugify(value) {
+  return String(value || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+}
+
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function loadPostalConfigIntoInputs() {
+  postalEls.token.value = window.localStorage.getItem('quarrel.postal.token') || '';
+  postalEls.owner.value = window.localStorage.getItem('quarrel.postal.repoOwner') || '';
+  postalEls.repo.value = window.localStorage.getItem('quarrel.postal.repoName') || '';
+  postalEls.branch.value = window.localStorage.getItem('quarrel.postal.branch') || 'main';
+  postalEls.authorLogin.value = postalEls.owner.value;
+  postalEls.ownerA.value = postalEls.owner.value;
+  postalEls.ownerB.value = postalEls.owner.value;
+}
+
+function savePostalConfigFromInputs() {
+  window.localStorage.setItem('quarrel.postal.token', postalEls.token.value.trim());
+  window.localStorage.setItem('quarrel.postal.repoOwner', postalEls.owner.value.trim());
+  window.localStorage.setItem('quarrel.postal.repoName', postalEls.repo.value.trim());
+  window.localStorage.setItem('quarrel.postal.branch', postalEls.branch.value.trim() || 'main');
+}
+
+async function makeSubmissionFromSlot(slot) {
+  const name = slot === 'A' ? els.nameA.value.trim() : els.nameB.value.trim();
+  const source = slot === 'A' ? els.srcA.value : els.srcB.value;
+  const warriorId = slugify(name) || `warrior-${slot.toLowerCase()}`;
+  const owner = postalEls.authorLogin.value.trim() || postalEls.owner.value.trim();
+  const repoOwner = postalEls.owner.value.trim();
+  const repoName = postalEls.repo.value.trim();
+  const branch = postalEls.branch.value.trim() || 'main';
+
+  return {
+    contractVersion: 'v1',
+    submissionId: `sub_${warriorId}_${Date.now().toString(36)}`,
+    createdAt: new Date().toISOString(),
+    author: {
+      provider: 'github',
+      login: owner || 'unknown',
+      id: 0
+    },
+    warrior: {
+      warriorId,
+      name: name || warriorId,
+      source,
+      sourceSha256: await sha256Hex(source),
+      rulesetVersion: 'mvp-1'
+    },
+    provenance: {
+      repository: `${repoOwner}/${repoName}`,
+      ref: `refs/heads/${branch}`,
+      commitSha: '0'.repeat(40)
+    }
+  };
+}
+
+function makeQueuedMatchSpec() {
+  const warriorAId = slugify(els.nameA.value.trim()) || 'warrior-a';
+  const warriorBId = slugify(els.nameB.value.trim()) || 'warrior-b';
+  const ownerA = postalEls.ownerA.value.trim() || postalEls.owner.value.trim();
+  const ownerB = postalEls.ownerB.value.trim() || postalEls.owner.value.trim();
+  const matchId = `match_${Date.now().toString(36)}`;
+  return {
+    contractVersion: 'v1',
+    matchId,
+    mode: 'postal',
+    requestedBy: postalEls.authorLogin.value.trim() || ownerA || 'unknown',
+    requestedAt: new Date().toISOString(),
+    rulesetVersion: 'mvp-1',
+    seed: getSeed(),
+    settings: getSettings(),
+    warriorARef: {
+      warriorId: warriorAId,
+      ownerLogin: ownerA || 'unknown',
+      sourceSha256: '0'.repeat(64)
+    },
+    warriorBRef: {
+      warriorId: warriorBId,
+      ownerLogin: ownerB || 'unknown',
+      sourceSha256: '0'.repeat(64)
+    }
+  };
+}
+
+function initPostalControls() {
+  loadPostalConfigIntoInputs();
+
+  postalEls.saveConfig.addEventListener('click', () => {
+    savePostalConfigFromInputs();
+    setPostalOutput('Postal configuration saved to localStorage.');
+  });
+
+  postalEls.submitA.addEventListener('click', async () => {
+    savePostalConfigFromInputs();
+    const submission = await makeSubmissionFromSlot('A');
+    const response = await state.adapters.postal.submitWarrior(submission);
+    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+  });
+
+  postalEls.submitB.addEventListener('click', async () => {
+    savePostalConfigFromInputs();
+    const submission = await makeSubmissionFromSlot('B');
+    const response = await state.adapters.postal.submitWarrior(submission);
+    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+  });
+
+  postalEls.queueMatch.addEventListener('click', async () => {
+    savePostalConfigFromInputs();
+    const spec = makeQueuedMatchSpec();
+    const response = await state.adapters.postal.requestMatch(spec);
+    if (response.ok) {
+      postalEls.matchId.value = response.matchId;
+    }
+    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+  });
+
+  postalEls.checkStatus.addEventListener('click', async () => {
+    savePostalConfigFromInputs();
+    const matchId = postalEls.matchId.value.trim();
+    if (!matchId) {
+      setPostalOutput('Enter a match ID first.', true);
+      return;
+    }
+    const response = await state.adapters.postal.getMatchStatus(matchId);
+    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+  });
+
+  postalEls.leaderboard.addEventListener('click', async () => {
+    savePostalConfigFromInputs();
+    const response = await state.adapters.postal.getLeaderboard();
+    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+  });
+
+  postalEls.replay.addEventListener('click', async () => {
+    savePostalConfigFromInputs();
+    const matchId = postalEls.matchId.value.trim();
+    if (!matchId) {
+      setPostalOutput('Enter a match ID first.', true);
+      return;
+    }
+    const response = await state.adapters.postal.getReplay(matchId);
+    if (response.ok && response.replay?.trace) {
+      loadMatch({
+        ok: true,
+        matchId,
+        seed: 0,
+        trace: response.replay.trace
+      });
+    }
+    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+  });
+}
+
 function getSettings() {
   return {
     coreSize: clampInt(els.coreSize.value, 128, 32, 1024),
@@ -563,7 +838,7 @@ function loadMatch(match) {
   renderFrame(0);
 }
 
-function compileAndRun() {
+async function compileAndRun() {
   pausePlayback();
   const settings = getSettings();
   const seed = getSeed();
@@ -576,17 +851,23 @@ function compileAndRun() {
     source: els.srcB.value
   };
 
-  const match = runMatch(warriorA, warriorB, settings, seed);
-  if (!match.ok) {
+  const execution = await activeAdapter().compileAndRunFromEditor({
+    warriorA,
+    warriorB,
+    settings,
+    seed
+  });
+
+  if (!execution.ok) {
     state.match = null;
-    els.diagnostics.textContent = match.errors.join('\n');
-    els.status.textContent = 'Compilation failed.';
-    els.results.textContent = 'Fix parser/assembler diagnostics and run again.';
+    els.diagnostics.textContent = execution.errors.join('\n');
+    els.status.textContent = `Execution unavailable in ${activeAdapter().name} mode.`;
+    els.results.textContent = 'Switch to Local mode for immediate simulation or wait for ranked queue integration.';
     return;
   }
 
   els.diagnostics.textContent = '';
-  loadMatch(match);
+  loadMatch(execution);
 }
 
 function stepFrame() {
@@ -608,7 +889,9 @@ function runPlayback() {
   }, intervalMs);
 }
 
-els.compileRun.addEventListener('click', compileAndRun);
+els.compileRun.addEventListener('click', () => {
+  void compileAndRun();
+});
 els.copyShare.addEventListener('click', async () => {
   const link = currentShareUrl();
   try {
@@ -631,5 +914,7 @@ els.slider.addEventListener('input', (event) => {
 });
 
 initLibraryHandlers();
+initModeSelector();
+initPostalControls();
 hydrateFromUrl();
-compileAndRun();
+void compileAndRun();

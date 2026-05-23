@@ -1,0 +1,31 @@
+name: Postal Validate Warriors
+
+on:
+  pull_request:
+    paths:
+      - 'warriors/**'
+      - 'src/**'
+      - 'scripts/postal/validate-warriors.mjs'
+      - '.github/workflows/postal-validate-warriors.yml'
+  workflow_dispatch:
+
+jobs:
+  validate-warriors:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate warrior manifests and source files
+        run: npm run postal:validate-warriors
