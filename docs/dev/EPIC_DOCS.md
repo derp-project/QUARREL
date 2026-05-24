@@ -24,7 +24,7 @@ DOCS 3: Wiki/bootstrap publishing and legacy references
 
 ## Scope Notes
 - Documentation is treated as product surface area.
-- Acronym/lore texture should remain optional and never block understanding.
+- Acronym/lore texture should remain a "branding" move. Look for opportunities to include it in headings, titles, hovers, etc but it can be considered optional and usage of mythos/lore acronyms should never block understanding.
 - We prefer small, composable docs with clear audience labeling.
 
 ## Definition of Done (Epic)

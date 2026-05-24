@@ -1,3 +1,17 @@
+# QUARREL Acronyms And Lore Texture
+
+Status: active naming/lore scratchpad.
+Audience: writers and product contributors.
+
+## Usage Guardrails
+- Use plain-language feature names first; acronyms and backronyms are optional flavor.
+- A new reader should be able to complete every setup, playtest, and admin task without understanding the joke.
+- Product-facing docs should avoid acronym-only headings for required workflows.
+- Potentially hostile or dated terms belong only in clearly marked deprecated/redacted legacy-lore contexts, never onboarding or operational instructions.
+- Prefer tooltip, hover, aside, or easter-egg placement for long expansions.
+
+## Core Terms
+
 QUARREL        The game.
 QUELL          The Redcode VM / match engine.
 QUINTAIN       Tutorial/training bots.

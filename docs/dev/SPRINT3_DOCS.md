@@ -5,6 +5,13 @@ Goal: publishable documentation package, wiki bootstrap, and references curation
 ## Sprint 2 Sanity Check Notes
 - Fill after Sprint 2 completion: remaining drift risks, unresolved medium-priority gaps, and handoff concerns.
 
+## Prioritized Sprint 3 Backlog Inputs From Sprint 1
+1. Convert `docs/dev/FEATURE_DOC_INVENTORY.md` into the final feature coverage matrix with source files, tests, docs, and remaining gaps (`DOC-H5`).
+2. Create wiki/equivalent landing pages by audience and keep a canonical repo-to-wiki link map.
+3. Curate `docs/reference/` with context notes, relevance tags, and reader guidance (`DOC-M5`).
+4. Run a full QA pass against the completed Sprint 2 user/admin/dev docs.
+5. Recheck acronym/lore usage for clarity and accessibility after docs expansion.
+
 ## Tasks
 - [ ] Define and create initial repo wiki structure (or equivalent mirrored docs structure) with audience-based landing pages
 - [ ] Port stable high-value docs into wiki pages and keep canonical link map in repo
