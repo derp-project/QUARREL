@@ -6,7 +6,7 @@ Goal: Postal ladder end-to-end beta (primary launch path).
 - Contract/validator layer is now explicit (`src/contracts/v1/validators.js`) and enforced by tests.
 - UI execution now routes through mode adapters; Local is functional, Postal/Live are scaffolded placeholders.
 - Mode toggle exists with feature flags (`Postal` enabled, `Live` disabled), minimizing churn for upcoming Postal integration.
-- Trust model and dual-mode architecture are documented in `docs/dev/POSTAL_AUTH_TRUST_MODEL.md` and `docs/dev/ARCHITECTURE_DUAL_MODE.md`.
+- Trust model and dual-mode architecture are documented in `docs/admin/POSTAL_AUTH_TRUST_MODEL.md` and `docs/dev/arch/ARCHITECTURE_DUAL_MODE.md`.
 
 ## Tasks
 - [x] Decide GitHub auth strategy (GitHub App vs OAuth) and document rationale
