@@ -1,11 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { readPostalPolicy } from './lib/policy.mjs';
 
 const ROOT = process.cwd();
 const WARRIORS_DIR = path.join(ROOT, 'warriors');
 const QUEUE_PATH = path.join(ROOT, 'ladder', 'match-queue.json');
 
-const BUDGET = Number.parseInt(process.env.POSTAL_SCHEDULER_BUDGET || '20', 10);
 const POLICY = process.env.POSTAL_SCHEDULER_POLICY || 'round_robin_sample';
 
 function walk(dir, ext) {
@@ -78,8 +78,18 @@ function generateRoundRobinCandidates(manifests, now) {
 }
 
 function main() {
+  const policy = readPostalPolicy();
+  const budget = Number.parseInt(
+    process.env.POSTAL_SCHEDULER_BUDGET || String(policy.maxScheduledMatchesPerRun),
+    10
+  );
   const queue = readQueue();
   queue.pending = Array.isArray(queue.pending) ? queue.pending : [];
+  const queueSlotsRemaining = Math.max(0, policy.maxQueueSize - queue.pending.length);
+  if (queueSlotsRemaining === 0) {
+    console.log(`[postal:schedule-matches] Queue full at maxQueueSize=${policy.maxQueueSize}.`);
+    return;
+  }
 
   const manifests = readWarriorManifests();
   if (manifests.length < 2) {
@@ -98,7 +108,8 @@ function main() {
   const existingMatchIds = new Set(queue.pending.map((entry) => entry.matchId));
   const toAdd = [];
   for (const candidate of candidates) {
-    if (toAdd.length >= BUDGET) break;
+    if (toAdd.length >= budget) break;
+    if (toAdd.length >= queueSlotsRemaining) break;
     if (existingMatchIds.has(candidate.matchId)) continue;
     toAdd.push(candidate);
   }
@@ -111,9 +122,12 @@ function main() {
   queue.pending.push(...toAdd);
   queue.scheduledAt = now;
   queue.policy = POLICY;
-  queue.budget = BUDGET;
+  queue.budget = budget;
+  queue.maxQueueSize = policy.maxQueueSize;
   fs.writeFileSync(QUEUE_PATH, JSON.stringify(queue, null, 2));
-  console.log(`[postal:schedule-matches] Added ${toAdd.length} matches (policy=${POLICY}, budget=${BUDGET}).`);
+  console.log(
+    `[postal:schedule-matches] Added ${toAdd.length} matches (policy=${POLICY}, budget=${budget}, queueSlotsRemaining=${queueSlotsRemaining}).`
+  );
 }
 
 main();

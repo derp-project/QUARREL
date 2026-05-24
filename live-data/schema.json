@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "v1",
+  "entities": {
+    "warriors": [
+      "warriorId",
+      "ownerLogin",
+      "sourceSha256"
+    ],
+    "matches": [
+      "matchId",
+      "status",
+      "idempotencyKey"
+    ],
+    "jobs": [
+      "jobId",
+      "matchId",
+      "status",
+      "attempts",
+      "nextAttemptAt"
+    ],
+    "replays": [
+      "matchId",
+      "traceSha256"
+    ],
+    "ratings": [
+      "ownerLogin",
+      "warriorId",
+      "rating"
+    ]
+  }
+}

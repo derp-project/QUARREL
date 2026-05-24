@@ -38,6 +38,20 @@ jobs:
       - name: Execute queued postal matches
         run: npm run postal:run-matches
 
+      - name: Snapshot seasonal ladder state
+        run: npm run postal:snapshot-season
+
+      - name: Upload postal run artifacts (mirror)
+        uses: actions/upload-artifact@v4
+        with:
+          name: postal-run-${{ github.run_id }}
+          path: |
+            results/matches/*.json
+            ladder/current.json
+            ladder/match-queue.json
+            replays/*.json
+          if-no-files-found: ignore
+
       - name: Commit results if changed
         run: |
           if [[ -n "$(git status --porcelain)" ]]; then

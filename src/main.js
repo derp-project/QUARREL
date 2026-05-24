@@ -90,6 +90,14 @@ app.innerHTML = `
     <section class="panel postal">
       <h2>Postal Controls</h2>
       <p class="hint">Used in Postal mode to configure GitHub repo/token and submit ranked operations.</p>
+      <ol id="postal-timeline" class="postal-timeline">
+        <li data-stage="config">Configured</li>
+        <li data-stage="submit">Warriors Submitted</li>
+        <li data-stage="queue">Match Queued</li>
+        <li data-stage="running">Adjudicating</li>
+        <li data-stage="complete">Completed</li>
+      </ol>
+      <p id="postal-guide" class="hint"></p>
       <div class="postal-grid">
         <div class="field">
           <label for="postal-token">GitHub Token</label>
@@ -106,6 +114,19 @@ app.innerHTML = `
         <div class="field">
           <label for="postal-branch">Branch</label>
           <input id="postal-branch" value="main" />
+        </div>
+      </div>
+      <div class="postal-grid">
+        <div class="field">
+          <label for="live-base-url">Live Base URL</label>
+          <input id="live-base-url" value="http://127.0.0.1:8787" />
+        </div>
+        <div class="field">
+          <label for="live-alpha-enabled">Live Alpha Enabled</label>
+          <select id="live-alpha-enabled">
+            <option value="0">Disabled</option>
+            <option value="1">Enabled</option>
+          </select>
         </div>
       </div>
       <div class="postal-grid">
@@ -128,6 +149,7 @@ app.innerHTML = `
       </div>
       <div class="library-actions">
         <button id="postal-save-config">Save Postal Config</button>
+        <button id="live-save-config">Save Live Config</button>
         <button id="postal-submit-a">Submit A</button>
         <button id="postal-submit-b">Submit B</button>
         <button id="postal-queue-match">Queue A vs B</button>
@@ -135,6 +157,7 @@ app.innerHTML = `
         <button id="postal-leaderboard">Load Leaderboard</button>
         <button id="postal-replay">Load Replay</button>
       </div>
+      <pre id="postal-diagnostics" class="diagnostics"></pre>
       <pre id="postal-output" class="diagnostics"></pre>
     </section>
 
@@ -220,17 +243,23 @@ const postalEls = {
   owner: document.querySelector('#postal-owner'),
   repo: document.querySelector('#postal-repo'),
   branch: document.querySelector('#postal-branch'),
+  liveBaseUrl: document.querySelector('#live-base-url'),
+  liveAlphaEnabled: document.querySelector('#live-alpha-enabled'),
   authorLogin: document.querySelector('#postal-author'),
   ownerA: document.querySelector('#postal-owner-a'),
   ownerB: document.querySelector('#postal-owner-b'),
   matchId: document.querySelector('#postal-match-id'),
   saveConfig: document.querySelector('#postal-save-config'),
+  saveLiveConfig: document.querySelector('#live-save-config'),
   submitA: document.querySelector('#postal-submit-a'),
   submitB: document.querySelector('#postal-submit-b'),
   queueMatch: document.querySelector('#postal-queue-match'),
   checkStatus: document.querySelector('#postal-status'),
   leaderboard: document.querySelector('#postal-leaderboard'),
   replay: document.querySelector('#postal-replay'),
+  timeline: document.querySelector('#postal-timeline'),
+  guide: document.querySelector('#postal-guide'),
+  diagnostics: document.querySelector('#postal-diagnostics'),
   output: document.querySelector('#postal-output')
 };
 
@@ -239,6 +268,7 @@ const state = {
   activeMode: 'local',
   library: seedLibraryIfMissing(window.localStorage),
   selectedWarriorId: null,
+  postalStage: 'config',
   match: null,
   frame: 0,
   timer: null,
@@ -254,9 +284,18 @@ function getSeed() {
 }
 
 function initModeSelector() {
+  const liveAlpha = window.localStorage.getItem('quarrel.live.alpha') === '1';
+  const effectiveFlags = {
+    ...MODE_FLAGS,
+    live: {
+      ...MODE_FLAGS.live,
+      enabled: Boolean(MODE_FLAGS.live.enabled || liveAlpha)
+    }
+  };
+
   els.modeSelect.innerHTML = '';
   Object.entries(state.adapters).forEach(([mode, adapter]) => {
-    const flags = MODE_FLAGS[mode] || { enabled: false, visible: false };
+    const flags = effectiveFlags[mode] || { enabled: false, visible: false };
     if (!flags.visible) return;
     const option = document.createElement('option');
     option.value = mode;
@@ -268,7 +307,7 @@ function initModeSelector() {
 
   els.modeSelect.addEventListener('change', () => {
     const selected = els.modeSelect.value;
-    if (!state.adapters[selected] || MODE_FLAGS[selected]?.enabled === false) {
+    if (!state.adapters[selected] || effectiveFlags[selected]?.enabled === false) {
       setLibraryMessage('Selected mode is currently disabled.', true);
       return;
     }
@@ -337,6 +376,42 @@ function setLibraryMessage(message, isError = false) {
 function setPostalOutput(text, isError = false) {
   postalEls.output.textContent = text;
   postalEls.output.classList.toggle('error', isError);
+}
+
+function setPostalDiagnostics(text, isError = false) {
+  postalEls.diagnostics.textContent = text;
+  postalEls.diagnostics.classList.toggle('error', isError);
+}
+
+function setPostalStage(stage) {
+  const order = ['config', 'submit', 'queue', 'running', 'complete'];
+  const target = order.indexOf(stage);
+  if (target < 0) return;
+  state.postalStage = stage;
+
+  postalEls.timeline.querySelectorAll('li').forEach((item) => {
+    const idx = order.indexOf(item.dataset.stage || '');
+    item.classList.remove('done', 'active');
+    if (idx < target) item.classList.add('done');
+    if (idx === target) item.classList.add('active');
+  });
+
+  const guideByStage = {
+    config: 'Step 1: Save Postal config, then submit Warrior A and Warrior B.',
+    submit: 'Step 2: Queue a match after both warriors are submitted.',
+    queue: 'Step 3: Poll status using the Match ID until adjudication finishes.',
+    running: 'Step 4: Continue checking status, then load replay when complete.',
+    complete: 'Step 5: Load replay and leaderboard; queue another match to iterate.'
+  };
+  postalEls.guide.textContent = guideByStage[stage] || '';
+}
+
+function reportPostalResponse(action, response) {
+  const ok = Boolean(response?.ok);
+  const status = ok ? 'ok' : 'error';
+  const details = response?.errors?.join(' | ') || (ok ? 'success' : 'unknown error');
+  setPostalDiagnostics(`[${action}] ${status}\n${details}`, !ok);
+  setPostalOutput(JSON.stringify(response, null, 2), !ok);
 }
 
 function persistLibrary() {
@@ -586,6 +661,8 @@ function loadPostalConfigIntoInputs() {
   postalEls.owner.value = window.localStorage.getItem('quarrel.postal.repoOwner') || '';
   postalEls.repo.value = window.localStorage.getItem('quarrel.postal.repoName') || '';
   postalEls.branch.value = window.localStorage.getItem('quarrel.postal.branch') || 'main';
+  postalEls.liveBaseUrl.value = window.localStorage.getItem('quarrel.live.baseUrl') || 'http://127.0.0.1:8787';
+  postalEls.liveAlphaEnabled.value = window.localStorage.getItem('quarrel.live.alpha') === '1' ? '1' : '0';
   postalEls.authorLogin.value = postalEls.owner.value;
   postalEls.ownerA.value = postalEls.owner.value;
   postalEls.ownerB.value = postalEls.owner.value;
@@ -596,6 +673,11 @@ function savePostalConfigFromInputs() {
   window.localStorage.setItem('quarrel.postal.repoOwner', postalEls.owner.value.trim());
   window.localStorage.setItem('quarrel.postal.repoName', postalEls.repo.value.trim());
   window.localStorage.setItem('quarrel.postal.branch', postalEls.branch.value.trim() || 'main');
+}
+
+function saveLiveConfigFromInputs() {
+  window.localStorage.setItem('quarrel.live.baseUrl', postalEls.liveBaseUrl.value.trim() || 'http://127.0.0.1:8787');
+  window.localStorage.setItem('quarrel.live.alpha', postalEls.liveAlphaEnabled.value === '1' ? '1' : '0');
 }
 
 async function makeSubmissionFromSlot(slot) {
@@ -661,24 +743,45 @@ function makeQueuedMatchSpec() {
 
 function initPostalControls() {
   loadPostalConfigIntoInputs();
+  setPostalStage('config');
+  setPostalDiagnostics('Postal guided flow initialized. Start with Save Postal Config.');
 
   postalEls.saveConfig.addEventListener('click', () => {
     savePostalConfigFromInputs();
+    setPostalStage('config');
+    setPostalDiagnostics('[save-config] ok\nConfiguration persisted in localStorage.');
     setPostalOutput('Postal configuration saved to localStorage.');
+  });
+
+  postalEls.saveLiveConfig.addEventListener('click', () => {
+    saveLiveConfigFromInputs();
+    setPostalDiagnostics('[save-live-config] ok\nLive alpha config persisted. Re-open mode selector to refresh flags.');
+    setPostalOutput(
+      JSON.stringify(
+        {
+          liveBaseUrl: window.localStorage.getItem('quarrel.live.baseUrl'),
+          liveAlpha: window.localStorage.getItem('quarrel.live.alpha')
+        },
+        null,
+        2
+      )
+    );
   });
 
   postalEls.submitA.addEventListener('click', async () => {
     savePostalConfigFromInputs();
     const submission = await makeSubmissionFromSlot('A');
     const response = await state.adapters.postal.submitWarrior(submission);
-    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+    if (response.ok) setPostalStage('submit');
+    reportPostalResponse('submit-a', response);
   });
 
   postalEls.submitB.addEventListener('click', async () => {
     savePostalConfigFromInputs();
     const submission = await makeSubmissionFromSlot('B');
     const response = await state.adapters.postal.submitWarrior(submission);
-    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+    if (response.ok) setPostalStage('submit');
+    reportPostalResponse('submit-b', response);
   });
 
   postalEls.queueMatch.addEventListener('click', async () => {
@@ -687,36 +790,43 @@ function initPostalControls() {
     const response = await state.adapters.postal.requestMatch(spec);
     if (response.ok) {
       postalEls.matchId.value = response.matchId;
+      setPostalStage('queue');
     }
-    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+    reportPostalResponse('queue-match', response);
   });
 
   postalEls.checkStatus.addEventListener('click', async () => {
     savePostalConfigFromInputs();
     const matchId = postalEls.matchId.value.trim();
     if (!matchId) {
+      setPostalDiagnostics('[check-status] error\nEnter a match ID first.', true);
       setPostalOutput('Enter a match ID first.', true);
       return;
     }
     const response = await state.adapters.postal.getMatchStatus(matchId);
-    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+    if (response.ok && response.status === 'queued') setPostalStage('queue');
+    if (response.ok && response.status === 'completed') setPostalStage('complete');
+    if (response.ok && response.status === 'unknown') setPostalStage('running');
+    reportPostalResponse('check-status', response);
   });
 
   postalEls.leaderboard.addEventListener('click', async () => {
     savePostalConfigFromInputs();
     const response = await state.adapters.postal.getLeaderboard();
-    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+    reportPostalResponse('load-leaderboard', response);
   });
 
   postalEls.replay.addEventListener('click', async () => {
     savePostalConfigFromInputs();
     const matchId = postalEls.matchId.value.trim();
     if (!matchId) {
+      setPostalDiagnostics('[load-replay] error\nEnter a match ID first.', true);
       setPostalOutput('Enter a match ID first.', true);
       return;
     }
     const response = await state.adapters.postal.getReplay(matchId);
     if (response.ok && response.replay?.trace) {
+      setPostalStage('complete');
       loadMatch({
         ok: true,
         matchId,
@@ -724,7 +834,7 @@ function initPostalControls() {
         trace: response.replay.trace
       });
     }
-    setPostalOutput(JSON.stringify(response, null, 2), !response.ok);
+    reportPostalResponse('load-replay', response);
   });
 }
 

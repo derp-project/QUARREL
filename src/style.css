@@ -164,6 +164,26 @@ button.primary {
   gap: 0.7rem;
 }
 
+.postal-timeline {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.postal-timeline li {
+  color: var(--muted);
+}
+
+.postal-timeline li.done {
+  color: var(--accent-2);
+}
+
+.postal-timeline li.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .postal-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { validateWarriorSubmission } from '../../src/contracts/v1/validators.js';
+import { readPostalPolicy } from './lib/policy.mjs';
 
 const ROOT = process.cwd();
 const WARRIORS_DIR = path.join(ROOT, 'warriors');
@@ -23,6 +24,7 @@ function walkJsonFiles(dir) {
 }
 
 function main() {
+  const policy = readPostalPolicy();
   const jsonFiles = walkJsonFiles(WARRIORS_DIR);
   if (jsonFiles.length === 0) {
     console.log('[postal:validate-warriors] No warrior manifests found. Passing.');
@@ -30,6 +32,7 @@ function main() {
   }
 
   const errors = [];
+  const ownerCounts = new Map();
   for (const file of jsonFiles) {
     const text = fs.readFileSync(file, 'utf8');
     let parsed;
@@ -49,11 +52,29 @@ function main() {
     }
 
     const ownerDir = path.dirname(file);
+    const ownerLogin = parsed?.author?.login || 'unknown';
+    ownerCounts.set(ownerLogin, (ownerCounts.get(ownerLogin) || 0) + 1);
     const redPath = path.join(ownerDir, `${parsed.warrior.warriorId}.red`);
     if (!fs.existsSync(redPath)) {
       errors.push(`${path.relative(ROOT, file)}: missing warrior source file ${path.relative(ROOT, redPath)}`);
+      continue;
+    }
+
+    const sourceByteLength = Buffer.byteLength(fs.readFileSync(redPath, 'utf8'));
+    if (sourceByteLength > policy.maxWarriorSourceBytes) {
+      errors.push(
+        `${path.relative(ROOT, file)}: warrior source exceeds maxWarriorSourceBytes (${sourceByteLength} > ${policy.maxWarriorSourceBytes})`
+      );
     }
   }
+
+  ownerCounts.forEach((count, ownerLogin) => {
+    if (count > policy.maxWarriorsPerOwner) {
+      errors.push(
+        `warriors/${ownerLogin}: exceeds maxWarriorsPerOwner (${count} > ${policy.maxWarriorsPerOwner})`
+      );
+    }
+  });
 
   if (errors.length > 0) {
     console.error('[postal:validate-warriors] Validation failed:');

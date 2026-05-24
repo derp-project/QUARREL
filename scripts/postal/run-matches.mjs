@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { buildReplayPayload, replayPayloadHash, serializeReplayPayload } from './lib/replay-integrity.mjs';
+import { upsertReplayItem } from './lib/replay-index.mjs';
 import { runMatch } from '../../src/mars-vm/trace.js';
 import {
   validateLeaderboardEntry,
@@ -13,6 +15,7 @@ const ROOT = process.cwd();
 const QUEUE_PATH = path.join(ROOT, 'ladder', 'match-queue.json');
 const RESULTS_DIR = path.join(ROOT, 'results', 'matches');
 const REPLAYS_DIR = path.join(ROOT, 'replays');
+const REPLAY_INDEX_PATH = path.join(REPLAYS_DIR, 'index.json');
 const LADDER_PATH = path.join(ROOT, 'ladder', 'current.json');
 const MATCH_BUDGET = Number.parseInt(process.env.POSTAL_MATCH_BUDGET || '50', 10);
 
@@ -38,12 +41,9 @@ function loadWarriorSource(ownerLogin, warriorId) {
 }
 
 function summarizeReplay(matchId, trace) {
-  const replayPayload = {
-    matchId,
-    trace
-  };
-  const replayText = JSON.stringify(replayPayload);
-  const replaySha = sha256(replayText);
+  const replayPayload = buildReplayPayload(matchId, trace);
+  const replayText = serializeReplayPayload(replayPayload);
+  const replaySha = replayPayloadHash(replayPayload);
   const replayRef = {
     contractVersion: 'v1',
     replayId: `replay_${matchId}`,
@@ -178,7 +178,7 @@ function runOneMatch(spec) {
     throw new Error(`MatchResult validation failed (${spec.matchId}): ${resultCheck.errors.join('; ')}`);
   }
 
-  return { result, replayPayload, replayText };
+  return { result, replayPayload, replayText, replayRef };
 }
 
 function main() {
@@ -196,6 +196,7 @@ function main() {
   const remainder = pending.slice(MATCH_BUDGET);
 
   const processed = [];
+  let replayIndex = readJson(REPLAY_INDEX_PATH, { items: [] });
   let leaderboard = readJson(LADDER_PATH, {
     ladderId: 'postal-main',
     season: '2026-S1',
@@ -204,13 +205,33 @@ function main() {
   });
 
   for (const spec of batch) {
-    const { result, replayText } = runOneMatch(spec);
+    const { result, replayText, replayRef } = runOneMatch(spec);
     fs.writeFileSync(path.join(RESULTS_DIR, `${spec.matchId}.json`), JSON.stringify(result, null, 2));
     fs.writeFileSync(path.join(REPLAYS_DIR, `${spec.matchId}.json`), replayText);
+    replayIndex = upsertReplayItem(replayIndex, {
+      replayId: replayRef.replayId,
+      matchId: replayRef.matchId,
+      uri: replayRef.storage.uri,
+      traceSha256: replayRef.traceSha256,
+      frameCount: replayRef.frameCount,
+      eventCount: replayRef.eventCount,
+      generatedAt: result.generatedAt,
+      simulatorVersion: result.simulatorVersion,
+      generatedBy: result.generatedBy,
+      retentionClass: 'durable-repo',
+      mirrors: [
+        {
+          provider: 'github-actions-artifact',
+          runId: result.generatedBy.runId,
+          note: 'Workflow uploads results/replays as artifacts per run'
+        }
+      ]
+    });
     leaderboard = updateLadder(leaderboard, spec, result);
     processed.push(spec.matchId);
   }
 
+  fs.writeFileSync(REPLAY_INDEX_PATH, JSON.stringify(replayIndex, null, 2));
   fs.writeFileSync(LADDER_PATH, JSON.stringify(leaderboard, null, 2));
   fs.writeFileSync(
     QUEUE_PATH,

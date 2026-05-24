@@ -7,6 +7,11 @@ const STORAGE_KEYS = Object.freeze({
   branch: 'quarrel.postal.branch'
 });
 
+const DEFAULT_POLICY = Object.freeze({
+  maxQueueSize: 500,
+  maxPendingPerRequesterDay: 25
+});
+
 function failure(message) {
   return { ok: false, errors: [message] };
 }
@@ -96,6 +101,21 @@ async function dispatchPostalWorkflow(config) {
   return githubRequest(config, 'POST', endpoint, { ref: config.branch });
 }
 
+async function loadPostalPolicy(config) {
+  const file = await readRepoFile(config, 'ladder/policy.json');
+  if (!file.ok || !file.exists) {
+    return { ...DEFAULT_POLICY };
+  }
+  try {
+    return {
+      ...DEFAULT_POLICY,
+      ...JSON.parse(file.content)
+    };
+  } catch {
+    return { ...DEFAULT_POLICY };
+  }
+}
+
 export function createPostalAdapter() {
   return {
     id: 'postal',
@@ -165,6 +185,25 @@ export function createPostalAdapter() {
 
       const queue = queueExisting.exists ? JSON.parse(queueExisting.content) : { pending: [] };
       queue.pending = Array.isArray(queue.pending) ? queue.pending : [];
+      const policy = await loadPostalPolicy(config);
+
+      if (queue.pending.length >= policy.maxQueueSize) {
+        return failure(`Queue is full (maxQueueSize=${policy.maxQueueSize}). Try later.`);
+      }
+
+      const nowTs = Number.isFinite(Date.parse(spec.requestedAt)) ? Date.parse(spec.requestedAt) : Date.now();
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      const recentByRequester = queue.pending.filter((entry) => {
+        if (entry.requestedBy !== spec.requestedBy) return false;
+        const ts = Number.isFinite(Date.parse(entry.requestedAt)) ? Date.parse(entry.requestedAt) : 0;
+        return nowTs - ts <= oneDayMs;
+      }).length;
+      if (recentByRequester >= policy.maxPendingPerRequesterDay) {
+        return failure(
+          `Requester pending cap hit (${recentByRequester}/${policy.maxPendingPerRequesterDay} in last 24h).`
+        );
+      }
+
       queue.pending.push(spec);
 
       const queueWrite = await writeRepoFile(

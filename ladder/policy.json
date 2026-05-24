@@ -1,0 +1,7 @@
+{
+  "maxWarriorSourceBytes": 20000,
+  "maxWarriorsPerOwner": 12,
+  "maxQueueSize": 500,
+  "maxScheduledMatchesPerRun": 20,
+  "maxPendingPerRequesterDay": 25
+}
