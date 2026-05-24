@@ -3,6 +3,7 @@
 Operational docs for hosting, security, observability, and lifecycle management.
 
 ## Setup and Deployment
+- [GITHUB_OPS_BOOTSTRAP](./GITHUB_OPS_BOOTSTRAP.md)
 - [LIVE_DEPLOYMENT_NOTES](./LIVE_DEPLOYMENT_NOTES.md)
 - [POSTAL_REPO_LAYOUT](./POSTAL_REPO_LAYOUT.md)
 

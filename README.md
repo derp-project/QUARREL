@@ -1,0 +1,55 @@
+# QUARREL
+
+QUARREL is a browser-based Redcode arena where tiny hostile programs fight in a shared circular core.
+
+Under the hood, QUARREL runs on **QUELL**: a deterministic Redcode engine built for replayability, testing, and competitive adjudication.
+
+No HP bars. No loot crates. Just hostile instructions in a round room.
+
+## Core Ideas
+- **Determinism first**: same warriors + same settings + same seed => same result.
+- **Authoritative ranked outcomes**: Postal and Live ranked paths are adjudicated centrally.
+- **Dual mode product**:
+  - **Postal** (primary): asynchronous GitHub-driven ladder flow.
+  - **Live** (alpha): API + worker pipeline behind feature flag.
+
+## Quick Start (Local Dev)
+1. `npm install`
+2. `npm run dev`
+3. Open the shown Vite URL.
+
+Build/test:
+- `npm test`
+- `npm run build`
+
+## Postal Ops Commands
+- `npm run postal:validate-warriors`
+- `npm run postal:schedule-matches`
+- `npm run postal:run-matches`
+- `npm run postal:snapshot-season`
+
+## Live Alpha Commands
+- `npm run live:init`
+- `npm run live:server`
+- `npm run live:worker`
+
+## Lore Texture (Optional, but encouraged)
+- **QUILLON**: validation/sandbox/security guard.
+- **QUAESTOR**: scheduler/ranking daemon.
+- **QUARTERMASTER**: warrior registry layer.
+- **QUIVER**: a player's warrior collection.
+- **QUASH**: disqualification/failure event.
+- **NO QUARTER**: hardcore ranked ladder flavor.
+
+You never need acronym expansions to use the product. They are texture and satire, not prerequisites.
+
+## Documentation
+- Developer docs: [`docs/dev/index.md`](./docs/dev/index.md)
+- Architecture docs: [`docs/dev/arch/index.md`](./docs/dev/arch/index.md)
+- Admin/hosting docs: [`docs/admin/index.md`](./docs/admin/index.md)
+- User/playtest docs: [`docs/user/index.md`](./docs/user/index.md)
+
+## Status
+MVP Sprints 1-7 are completed and archived in `docs/dev/completed/`.
+
+Current focus is post-MVP operational hardening, playtesting, and next-EPIC planning.

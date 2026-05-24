@@ -2,7 +2,7 @@
 
 QUARREL is a browser-based Redcode battle arena inspired by "Core War", a game where tiny assembly-like programs fight for control of a shared circular memory core. We are developing a modern take on this in the form of a browser-based game.
 
-We are using vite for development, but the code will be deployed to a server running apache, or to gh-pages after buildaa. the CI/CD for this has not been developed yet as the repo is only local at the moment.
+We are using vite for development, but the code will be deployed to a server running apache, or to gh-pages after build. The CI/CD for this has not been developed yet as the repo is only local at the moment.
 
 ## General Instructions
 **You should start each new codex session by performing a directory listing of `docs/dev/` followed by reading the file in that directory matching the pattern `EPIC_*.md` (the substring after the underscore matching the glob wildcard shall be considered as a backref and used as the name of he Epic's name for the purpose of nameing Sprint tasklists.) This will b the first thing you do after you read this file.** 
