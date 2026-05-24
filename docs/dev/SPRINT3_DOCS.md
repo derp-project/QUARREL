@@ -3,7 +3,10 @@
 Goal: publishable documentation package, wiki bootstrap, and references curation.
 
 ## Sprint 2 Sanity Check Notes
-- Fill after Sprint 2 completion: remaining drift risks, unresolved medium-priority gaps, and handoff concerns.
+- Sprint 2 added user/admin/dev onboarding, config reference, current system status, troubleshooting, and documentation changelog pages.
+- Link check should be rerun after Sprint 3 wiki/equivalent pages are added.
+- Remaining drift risks: UI labels live inline in `src/main.js`, Postal auth wording will change when OAuth/GitHub App replaces the temporary token path, and Live alpha docs must be revisited before public exposure.
+- `docs/dev/FEATURE_DOC_INVENTORY.md` is now a useful coverage matrix but still needs Sprint 3 publishable polish and wiki/equivalent mapping.
 
 ## Prioritized Sprint 3 Backlog Inputs From Sprint 1
 1. Convert `docs/dev/FEATURE_DOC_INVENTORY.md` into the final feature coverage matrix with source files, tests, docs, and remaining gaps (`DOC-H5`).

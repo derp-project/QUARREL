@@ -40,3 +40,5 @@ location /api/live/ {
 ## Notes
 - For alpha simplicity, datastore is file-backed (`live-data/db.json`).
 - Move to transactional DB before larger-scale public rollout.
+- For browser testing, see `docs/user/LIVE_ALPHA_GUIDE.md`.
+- For exact Live env vars and browser localStorage keys, see `docs/dev/CONFIG_REFERENCE.md`.

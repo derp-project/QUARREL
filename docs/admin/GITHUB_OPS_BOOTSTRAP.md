@@ -70,11 +70,14 @@ If Postal operations regress:
 
 Use:
 - `docs/admin/POSTAL_OBSERVABILITY.md`
+- `docs/admin/PLAYTEST_CHECKLIST.md`
+- `docs/admin/TROUBLESHOOTING_DECISION_TREES.md`
 - `docs/admin/LIVE_ALPHA_FEEDBACK_ROLLBACK.md`
 
-## 8) Optional Next Ops Step
-Add `docs/admin/PLAYTEST_CHECKLIST.md` for each session:
+## 8) Playtest Session Run Sheet
+Use `docs/admin/PLAYTEST_CHECKLIST.md` for each session:
 - workflow run IDs
 - queue depth before/after
 - number of matches processed
 - user-reported issues
+- manual fallback notes

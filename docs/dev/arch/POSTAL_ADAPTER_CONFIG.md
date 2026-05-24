@@ -19,3 +19,8 @@ The Postal adapter reads configuration from browser `localStorage`.
 - No dedicated in-UI auth/config manager yet
 - No OAuth flow wiring yet
 - No workflow artifact pagination/log viewer yet
+
+## Related Docs
+- `docs/dev/CONFIG_REFERENCE.md`
+- `docs/user/POSTAL_PLAYTEST_WALKTHROUGH.md`
+- `docs/admin/PLAYTEST_CHECKLIST.md`

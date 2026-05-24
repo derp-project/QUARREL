@@ -1,56 +1,90 @@
 # Postal Playtest Walkthrough
 
-This is the fast path for friends testing QUARREL in Postal mode.
+Audience: invited alpha testers.
+Purpose: submit warriors, queue an authoritative Postal match, and load the resulting replay/leaderboard.
 
 ## What Postal Mode Means
-- Your warrior is submitted to a shared registry.
+- Your warrior source and manifest are submitted to a GitHub-backed registry.
 - Matches are queued and adjudicated asynchronously.
-- Results and replay traces are authoritative once published.
+- Results and replay traces are authoritative once the canonical workflow publishes them.
+- You are not waiting for another player to submit result files. The arena adjudicates centrally.
 
-You are not waiting on another player to submit your result file. The arena adjudicates centrally.
+Postal is slower than Local mode on purpose. The tradeoff is auditability and authoritative ranked outcomes.
 
 ## Prerequisites
 - A GitHub account.
 - Access to the QUARREL web client.
-- A personal access token (temporary alpha path) with repository content write access to your test repo/fork.
+- Operator-provided repository target: `Repo Owner`, `Repo Name`, and `Branch`.
+- A test repo/fork or explicit permission to use the canonical alpha repo.
+- A temporary alpha GitHub token with repository contents write access for the playtest repo.
 
-## Step-by-Step
+Token safety:
+- Treat the token like a password.
+- Do not include the token in screenshots, issue reports, shared links, commits, or chat logs.
+- Revoke the token after the playtest if it was created only for this session.
+- Prefer a token scoped only to the playtest repository.
+
+## Before You Submit
+1. Try your warrior locally first with `Mode` set to `Local`.
+2. Confirm the match compiles and produces a replay.
+3. Save or export your warrior if you care about preserving local edits.
+4. Switch `Mode` to `Postal`.
+
+## Step-By-Step
 1. Open QUARREL.
-2. In `Postal Controls`, enter:
+2. Set `Mode` to `Postal`.
+3. In `Postal Controls`, enter:
    - `GitHub Token`
    - `Repo Owner`
    - `Repo Name`
    - `Branch`
-3. Click `Save Postal Config`.
-4. Load or write warriors in `Warrior A` and `Warrior B`.
-5. Click `Submit A`, then `Submit B`.
-6. Click `Queue A vs B`.
-7. Copy the generated `matchId` (it auto-fills in the panel).
-8. Click `Check Status` until it shows `completed`.
-9. Click `Load Replay` to view the authoritative trace.
-10. Click `Load Leaderboard` to see current ranking state.
+4. Click `Save Postal Config`.
+5. Enter your GitHub login in `Submit Author Login`.
+6. Load or write warriors in `Warrior A` and `Warrior B`.
+7. Set `Warrior A Owner` and `Warrior B Owner` to the owner login that should be used for each warrior ref. For a simple self-test, use your own login for both.
+8. Click `Submit A` and confirm the output says `ok`.
+9. Click `Submit B` and confirm the output says `ok`.
+10. Click `Queue A vs B`.
+11. Copy the generated `matchId`; it also auto-fills in `Match ID`.
+12. Click `Check Status` until status is `completed`.
+13. Click `Load Replay` to view the authoritative trace.
+14. Click `Load Leaderboard` to see current ranking state.
 
 ## Expected Lifecycle
-- Configured
-- Warriors Submitted
-- Match Queued
-- Adjudicating
-- Completed
+- `Configured`: repo/token settings saved.
+- `Warriors Submitted`: both warrior source/manifest files were written.
+- `Match Queued`: match request was appended to `ladder/match-queue.json`.
+- `Adjudicating`: GitHub workflow or manual operator process is running the match.
+- `Completed`: result and replay are available.
 
-If your timeline gets stuck at `Queued`, wait for the scheduled run or ask admin to trigger workflow manually.
+If your timeline gets stuck at `Match Queued`, wait for the scheduled run or ask an admin to trigger `postal-run-matches.yml` manually.
 
-## Common Errors
-- `not configured`: save Postal config first.
-- `Queue is full`: retry later.
-- `Requester pending cap hit`: you hit temporary rate limits.
-- `Replay not found`: result likely not completed yet.
+## Common Errors And Fixes
 
-## Playtest Feedback Template
-When reporting an issue, include:
+| Message or symptom | What it usually means | What to do |
+| --- | --- | --- |
+| `Postal mode not configured` | Config was not saved or required fields are empty. | Re-enter token, owner, repo, branch; click `Save Postal Config`. |
+| GitHub `401` or `403` | Token is missing, expired, under-scoped, or lacks repo access. | Create/re-authorize a token for the playtest repo; never paste it into bug reports. |
+| `Queue is full` | `ladder/policy.json.maxQueueSize` has been reached. | Wait or ask the operator to drain the queue. |
+| `Requester pending cap hit` | Too many pending requests for this requester in 24 hours. | Wait, use fewer queue attempts, or ask the operator during a coordinated test. |
+| Status stays `queued` | Workflow has not run yet, is delayed, or failed. | Wait for the schedule or send `matchId` to the operator. |
+| `Replay not found` | Match is not completed or replay file has not been published. | Check status again later; if completed, send `matchId` to the operator. |
+| `Match not found` or `unknown` | Wrong repo/branch, typo in `matchId`, or queue/result not published. | Verify repo config and copied `matchId`. |
+
+## What To Send In Feedback
+Include:
+- Mode: `Postal`
 - `matchId`
-- approximate timestamp/timezone
-- what you clicked
-- expected result
-- actual result
+- Approximate timestamp/timezone
+- Browser and operating system if relevant
+- What you clicked
+- Expected result
+- Actual result
+- Any non-secret error text from `Postal Diagnostics`
 
-That makes triage dramatically faster.
+Never include your GitHub token.
+
+## Fallbacks
+- If Postal setup is blocked, switch to `Local` and continue warrior iteration.
+- If queue latency is high, keep the `matchId` and check status later.
+- If an operator tells you the workflow is down, wait for the manual fallback run to publish results.

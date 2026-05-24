@@ -26,3 +26,14 @@ Severity meanings:
 
 ## Link Review Result
 No broken local Markdown links were found in the current docs/index set during Sprint 1. The main issue is navigation completeness, especially the missing active DOCS epic/sprint links in the developer index.
+
+## Sprint 2 Resolution Notes
+- `DOC-H1` resolved by `docs/dev/FIRST_30_MINUTES.md`.
+- `DOC-H2` resolved by expanded `docs/user/POSTAL_PLAYTEST_WALKTHROUGH.md`.
+- `DOC-H3` resolved by `docs/admin/PLAYTEST_CHECKLIST.md` and `docs/admin/TROUBLESHOOTING_DECISION_TREES.md`.
+- `DOC-H4` resolved by `docs/dev/CURRENT_SYSTEM_STATUS.md`.
+- `DOC-H5` has an active matrix in `docs/dev/FEATURE_DOC_INVENTORY.md`; Sprint 3 should finalize it into the publishable feature coverage matrix.
+- `DOC-M1` resolved by rewriting `PLAYER-README.md` as a task router.
+- `DOC-M2` resolved for alpha scope by `docs/user/LIVE_ALPHA_GUIDE.md` plus admin rollback links.
+- `DOC-M3` resolved by `docs/dev/CONFIG_REFERENCE.md`.
+- `DOC-M4` resolved by `docs/dev/DOCS_CHANGELOG.md`.

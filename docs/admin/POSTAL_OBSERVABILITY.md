@@ -36,3 +36,8 @@ These stable prefixes support log filtering and quick triage.
 2. If queue grows, reduce schedule budget or increase run cadence.
 3. If validation failures spike, inspect policy constraints and user docs.
 4. Periodically verify replay index consistency with on-disk replay files.
+
+## Related Runbooks
+- `docs/admin/PLAYTEST_CHECKLIST.md`
+- `docs/admin/TROUBLESHOOTING_DECISION_TREES.md`
+- `docs/dev/CONFIG_REFERENCE.md`
