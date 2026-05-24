@@ -38,20 +38,17 @@ app.innerHTML = `
       </div>
       <div class="field">
         <label for="process-limit">Process Limit</label>
-        <input id="process-limit" type="number" min="1" max="256" value="32" />
+        <input id="process-limit" type="number" min="1" max="256" value="32" title="Maximum simultaneous processes per warrior." />
       </div>
       <div class="field">
         <label for="seed">Seed</label>
-        <input id="seed" type="number" min="0" max="9999999" value="0" />
+        <input id="seed" type="number" min="0" max="9999999" value="0" title="Use the same seed + settings to replay deterministic outcomes." />
       </div>
       <div class="field">
         <label for="mode-select">Mode</label>
         <select id="mode-select"></select>
       </div>
-      <div class="field actions">
-        <button id="compile-run" class="primary">Compile + Run</button>
-        <button id="copy-share">Copy Share Link</button>
-      </div>
+      <p class="hint span-all">Quick Start: 1) Edit/load warriors. 2) Click <strong>Compile + Play</strong>. 3) Step, pause, and scrub frames below.</p>
     </section>
 
     <section class="editors">
@@ -87,7 +84,7 @@ app.innerHTML = `
       <p id="library-message" class="hint"></p>
     </section>
 
-    <section class="panel postal">
+    <section id="postal-panel" class="panel postal">
       <h2>Postal Controls</h2>
       <p class="hint">Used in Postal mode to configure GitHub repo/token and submit ranked operations.</p>
       <ol id="postal-timeline" class="postal-timeline">
@@ -162,11 +159,15 @@ app.innerHTML = `
     </section>
 
     <section class="panel playback">
+      <p class="hint">Compile generates a fresh deterministic trace. Play animates the currently loaded trace.</p>
       <div class="playback-row">
+        <button id="compile-btn" title="Compile and load a fresh trace without auto-play.">Compile</button>
+        <button id="compile-run" class="primary" title="Compile a fresh trace and start playback immediately.">Compile + Play</button>
         <button id="step-btn">Step</button>
-        <button id="run-btn">Run</button>
+        <button id="run-btn">Play</button>
         <button id="pause-btn">Pause</button>
         <button id="reset-btn">Reset</button>
+        <button id="copy-share">Copy Share Link</button>
         <label>
           <span>Speed</span>
           <select id="speed-select">
@@ -208,6 +209,7 @@ const els = {
   processLimit: document.querySelector('#process-limit'),
   seed: document.querySelector('#seed'),
   modeSelect: document.querySelector('#mode-select'),
+  compile: document.querySelector('#compile-btn'),
   compileRun: document.querySelector('#compile-run'),
   copyShare: document.querySelector('#copy-share'),
   step: document.querySelector('#step-btn'),
@@ -239,6 +241,7 @@ const libraryEls = {
 };
 
 const postalEls = {
+  panel: document.querySelector('#postal-panel'),
   token: document.querySelector('#postal-token'),
   owner: document.querySelector('#postal-owner'),
   repo: document.querySelector('#postal-repo'),
@@ -313,8 +316,13 @@ function initModeSelector() {
     }
     state.activeMode = selected;
     const adapter = activeAdapter();
+    const showPostalPanel = selected === 'postal' || selected === 'live';
+    postalEls.panel.hidden = !showPostalPanel;
     setLibraryMessage(`Switched to ${adapter.name} mode.`);
   });
+
+  const showPostalPanel = state.activeMode === 'postal' || state.activeMode === 'live';
+  postalEls.panel.hidden = !showPostalPanel;
 }
 
 function getPlaybackIntervalMs() {
@@ -948,7 +956,7 @@ function loadMatch(match) {
   renderFrame(0);
 }
 
-async function compileAndRun() {
+async function compileMatch({ autoPlay = false } = {}) {
   pausePlayback();
   const settings = getSettings();
   const seed = getSeed();
@@ -978,6 +986,9 @@ async function compileAndRun() {
 
   els.diagnostics.textContent = '';
   loadMatch(execution);
+  if (autoPlay) {
+    runPlayback();
+  }
 }
 
 function stepFrame() {
@@ -999,8 +1010,11 @@ function runPlayback() {
   }, intervalMs);
 }
 
+els.compile.addEventListener('click', () => {
+  void compileMatch({ autoPlay: false });
+});
 els.compileRun.addEventListener('click', () => {
-  void compileAndRun();
+  void compileMatch({ autoPlay: true });
 });
 els.copyShare.addEventListener('click', async () => {
   const link = currentShareUrl();
@@ -1027,4 +1041,4 @@ initLibraryHandlers();
 initModeSelector();
 initPostalControls();
 hydrateFromUrl();
-void compileAndRun();
+void compileMatch({ autoPlay: false });

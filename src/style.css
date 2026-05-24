@@ -80,7 +80,7 @@ h2 {
 
 .controls {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.7rem;
 }
 
@@ -141,6 +141,10 @@ button.primary {
   gap: 0.5rem;
   align-items: end;
   flex-wrap: wrap;
+}
+
+.span-all {
+  grid-column: 1 / -1;
 }
 
 .editors {
@@ -211,6 +215,10 @@ button.primary {
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
+}
+
+.playback-row button {
+  min-width: 5.2rem;
 }
 
 .range-wrap {
