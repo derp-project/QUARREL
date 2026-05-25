@@ -1,19 +1,154 @@
 import { makeDat, mod } from '../simulator/types.js';
 import { getInstructionSet } from '../simulator/instructionSets.js';
 
-function parseNumeric(value) {
-  const n = Number.parseInt(String(value), 10);
-  return Number.isFinite(n) ? n : null;
+function tokenizeExpression(raw) {
+  const tokens = [];
+  const text = String(raw || '');
+  let i = 0;
+
+  while (i < text.length) {
+    const char = text[i];
+    if (/\s/.test(char)) {
+      i += 1;
+      continue;
+    }
+    if (/[0-9]/.test(char)) {
+      let j = i + 1;
+      while (j < text.length && /[0-9]/.test(text[j])) j += 1;
+      tokens.push({ type: 'number', value: text.slice(i, j) });
+      i = j;
+      continue;
+    }
+    if (/[A-Za-z_]/.test(char)) {
+      let j = i + 1;
+      while (j < text.length && /[A-Za-z0-9_]/.test(text[j])) j += 1;
+      tokens.push({ type: 'symbol', value: text.slice(i, j) });
+      i = j;
+      continue;
+    }
+    if ('+-*/%()'.includes(char)) {
+      tokens.push({ type: 'op', value: char });
+      i += 1;
+      continue;
+    }
+    return null;
+  }
+
+  return tokens;
+}
+
+function parseExpression(tokens, resolver) {
+  let idx = 0;
+
+  function peek() {
+    return tokens[idx] || null;
+  }
+
+  function take(expected) {
+    const token = peek();
+    if (!token || (expected && token.value !== expected)) return null;
+    idx += 1;
+    return token;
+  }
+
+  function parsePrimary() {
+    const token = peek();
+    if (!token) return null;
+
+    if (token.type === 'number') {
+      take();
+      return Number.parseInt(token.value, 10);
+    }
+    if (token.type === 'symbol') {
+      take();
+      return resolver(token.value);
+    }
+    if (take('(')) {
+      const expr = parseAddSub();
+      if (take(')') == null) return null;
+      return expr;
+    }
+    return null;
+  }
+
+  function parseUnary() {
+    const token = peek();
+    if (token?.value === '+') {
+      take('+');
+      const value = parseUnary();
+      return value == null ? null : value;
+    }
+    if (token?.value === '-') {
+      take('-');
+      const value = parseUnary();
+      return value == null ? null : -value;
+    }
+    return parsePrimary();
+  }
+
+  function parseMulDivMod() {
+    let left = parseUnary();
+    if (left == null) return null;
+
+    while (true) {
+      const token = peek();
+      if (!token || !['*', '/', '%'].includes(token.value)) break;
+      take();
+      const right = parseUnary();
+      if (right == null) return null;
+      if ((token.value === '/' || token.value === '%') && right === 0) {
+        return null;
+      }
+      if (token.value === '*') left *= right;
+      if (token.value === '/') left = Math.trunc(left / right);
+      if (token.value === '%') left %= right;
+    }
+
+    return left;
+  }
+
+  function parseAddSub() {
+    let left = parseMulDivMod();
+    if (left == null) return null;
+
+    while (true) {
+      const token = peek();
+      if (!token || !['+', '-'].includes(token.value)) break;
+      take();
+      const right = parseMulDivMod();
+      if (right == null) return null;
+      if (token.value === '+') left += right;
+      if (token.value === '-') left -= right;
+    }
+
+    return left;
+  }
+
+  const value = parseAddSub();
+  if (value == null) return null;
+  if (idx !== tokens.length) return null;
+  return value;
 }
 
 function resolveValue(raw, constants, labels, line, errors) {
   if (raw == null || raw === '') return 0;
-  const numeric = parseNumeric(raw);
-  if (numeric != null) return numeric;
-  if (Object.hasOwn(constants, raw)) return constants[raw];
-  if (Object.hasOwn(labels, raw)) return labels[raw];
-  errors.push(`Line ${line}: Unknown symbol "${raw}".`);
-  return 0;
+  const tokens = tokenizeExpression(raw);
+  if (!tokens) {
+    errors.push(`Line ${line}: Invalid expression "${raw}".`);
+    return 0;
+  }
+
+  const value = parseExpression(tokens, (symbol) => {
+    if (Object.hasOwn(constants, symbol)) return constants[symbol];
+    if (Object.hasOwn(labels, symbol)) return labels[symbol];
+    return null;
+  });
+
+  if (value == null) {
+    errors.push(`Line ${line}: Invalid/unknown expression "${raw}".`);
+    return 0;
+  }
+  return value;
 }
 
 function validateOperands(opcode, count, line, errors, instructionSet) {
@@ -60,7 +195,7 @@ function makeInstruction(stmt, constants, labels, errors, instructionSet) {
       }
     : { ...makeDat().b };
 
-  return { opcode, a, b, line };
+  return { opcode, modifier: stmt.modifier ?? null, a, b, line };
 }
 
 export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
@@ -72,35 +207,31 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
   let origin = 0;
 
   parsed.statements.forEach((stmt) => {
+    if (stmt.label) {
+      labels[stmt.label] = instructionStmts.length;
+    }
+
+    if (stmt.type === 'label') {
+      return;
+    }
+
     if (stmt.type === 'constant') {
       if (!stmt.label) {
         errors.push(`Line ${stmt.line}: EQU requires a label name.`);
         return;
       }
       const constantValue = stmt.operands[0]?.value;
-      const parsedValue = parseNumeric(constantValue);
-      if (parsedValue == null) {
-        errors.push(`Line ${stmt.line}: EQU value must be numeric.`);
-        return;
-      }
-      constants[stmt.label] = parsedValue;
+      constants[stmt.label] = resolveValue(constantValue, constants, labels, stmt.line, errors);
       return;
     }
 
     if (stmt.type === 'directive') {
-      if (stmt.opcode === 'ORG') {
-        const maybeOrigin = parseNumeric(stmt.operands[0]?.value);
-        if (maybeOrigin == null) {
-          errors.push(`Line ${stmt.line}: ORG requires numeric operand.`);
-        } else {
-          origin = maybeOrigin;
+      if (stmt.opcode === 'ORG' || stmt.opcode === 'END') {
+        if (stmt.operands.length > 0) {
+          origin = resolveValue(stmt.operands[0]?.value, constants, labels, stmt.line, errors);
         }
       }
       return;
-    }
-
-    if (stmt.label) {
-      labels[stmt.label] = instructionStmts.length;
     }
 
     instructionStmts.push(stmt);

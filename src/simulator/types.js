@@ -1,6 +1,6 @@
 /**
  * @typedef {'DAT'|'MOV'|'ADD'|'SUB'|'JMP'|'JMZ'|'DJZ'|'DJN'|'CMP'|'SEQ'|'SNE'|'JMN'|'SLT'|'MUL'|'DIV'|'MOD'|'SPL'|'NOP'} Opcode
- * @typedef {'#'|'$'} AddressMode
+ * @typedef {'#'|'$'|'*'|'@'|'{'|'}'|'<'|'>'} AddressMode
  *
  * @typedef {Object} Operand
  * @property {AddressMode} mode
@@ -8,6 +8,7 @@
  *
  * @typedef {Object} Instruction
  * @property {Opcode} opcode
+ * @property {'A'|'B'|'AB'|'BA'|'F'|'X'|'I'|null} [modifier]
  * @property {Operand} a
  * @property {Operand} b
  * @property {number} line
@@ -44,6 +45,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 export function makeDat() {
   return {
     opcode: 'DAT',
+    modifier: null,
     a: { mode: '#', value: 0 },
     b: { mode: '#', value: 0 },
     line: 0

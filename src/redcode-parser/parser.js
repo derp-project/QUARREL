@@ -1,14 +1,32 @@
 import { DIRECTIVES, normalizeOpcode } from '../simulator/types.js';
 import { getInstructionSet, normalizeInstructionSetOpcode } from '../simulator/instructionSets.js';
 
+const ADDRESS_MODES = new Set(['#', '$', '*', '@', '{', '}', '<', '>']);
+const MODIFIERS = new Set(['A', 'B', 'AB', 'BA', 'F', 'X', 'I']);
+
 function stripComment(line) {
   const idx = line.indexOf(';');
   return idx >= 0 ? line.slice(0, idx) : line;
 }
 
+function parseOpcodeToken(token, instructionSet) {
+  const raw = String(token || '').trim();
+  if (!raw) return { opcode: '', modifier: null };
+
+  const [opcodePart, ...modifierParts] = raw.split('.');
+  const opcode = normalizeInstructionSetOpcode(opcodePart, instructionSet.id);
+  const modifier = modifierParts.length > 0 ? normalizeOpcode(modifierParts.join('.')) : null;
+
+  if (modifier && !MODIFIERS.has(modifier)) {
+    return { opcode, modifier: null, error: `Unknown opcode modifier "${modifier}"` };
+  }
+
+  return { opcode, modifier };
+}
+
 function isKnownOpcodeToken(token, instructionSet) {
-  const normalized = normalizeInstructionSetOpcode(token, instructionSet.id);
-  return instructionSet.opcodeSet.has(normalized);
+  const parsed = parseOpcodeToken(token, instructionSet);
+  return instructionSet.opcodeSet.has(parsed.opcode);
 }
 
 function looksLikeLabel(token, nextToken, instructionSet) {
@@ -23,7 +41,7 @@ function looksLikeLabel(token, nextToken, instructionSet) {
 function splitOperand(raw) {
   const text = raw.trim();
   if (!text) return null;
-  const mode = text[0] === '#' || text[0] === '$' ? text[0] : '$';
+  const mode = ADDRESS_MODES.has(text[0]) ? text[0] : '$';
   const value = mode === '$' && text[0] !== '$' ? text : text.slice(1);
   return { mode, value: value.trim() };
 }
@@ -41,7 +59,43 @@ function parseStatement(line, lineNo, instructionSet) {
     cursor += 1;
   }
 
-  const opcode = normalizeInstructionSetOpcode(parts[cursor], instructionSet.id);
+  if (
+    cursor === 0 &&
+    parts.length === 1 &&
+    !parts[0].includes('.') &&
+    !isKnownOpcodeToken(parts[0], instructionSet) &&
+    !DIRECTIVES.has(normalizeOpcode(parts[0]))
+  ) {
+    label = parts[0];
+    cursor = 1;
+  }
+
+  if (cursor >= parts.length) {
+    return {
+      type: 'label',
+      label,
+      opcode: null,
+      modifier: null,
+      operands: [],
+      line: lineNo + 1,
+      raw: clean
+    };
+  }
+
+  const parsedOpcode = parseOpcodeToken(parts[cursor], instructionSet);
+  if (parsedOpcode.error) {
+    return {
+      type: 'invalid',
+      label,
+      opcode: parsedOpcode.opcode,
+      modifier: null,
+      operands: [],
+      line: lineNo + 1,
+      raw: clean,
+      error: parsedOpcode.error
+    };
+  }
+  const opcode = parsedOpcode.opcode;
   if (!opcode) {
     return null;
   }
@@ -57,6 +111,7 @@ function parseStatement(line, lineNo, instructionSet) {
     type: opcode === 'EQU' ? 'constant' : opcode === 'ORG' || opcode === 'END' ? 'directive' : 'instruction',
     label,
     opcode,
+    modifier: parsedOpcode.modifier,
     operands,
     line: lineNo + 1,
     raw: clean
@@ -73,7 +128,13 @@ export function parseRedcode(source, options = {}) {
     const stmt = parseStatement(line, lineNo, instructionSet);
     if (!stmt) return;
 
+    if (stmt.type === 'invalid') {
+      errors.push(`Line ${stmt.line}: ${stmt.error}.`);
+      return;
+    }
+
     const isKnown =
+      stmt.type === 'label' ||
       stmt.type === 'constant' ||
       stmt.type === 'directive' ||
       instructionSet.opcodeSet.has(stmt.opcode) ||

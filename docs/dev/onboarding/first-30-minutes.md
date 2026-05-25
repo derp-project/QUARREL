@@ -50,6 +50,13 @@ Start with these files:
 
 The important idea: mode adapters orchestrate transport and storage; the simulator core stays deterministic and transport-agnostic.
 
+Opcode/ruleset path (high-signal for simulator work):
+- `src/simulator/instructionSets.js`: supported instruction-set IDs and opcode membership.
+- `src/redcode-parser/parser.js`: line parsing, opcode/directive recognition, addressing-mode token handling.
+- `src/redcode-parser/assembler.js`: label/constant resolution and instruction object assembly.
+- `src/mars-vm/opcodeHandlers.js`: runtime opcode semantics.
+- `tests/instructionSets.test.js` and `tests/marsVmOpcodes.test.js`: instruction-set and opcode behavior coverage.
+
 ## 15-20 Minutes: Understand Operations
 Postal mode:
 - Browser writes warrior files and queue entries through GitHub Contents API.

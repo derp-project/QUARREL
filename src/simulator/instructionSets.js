@@ -38,8 +38,8 @@ const INSTRUCTION_SET_DEFS = Object.freeze({
       SEQ: [2, 2],
       SNE: [2, 2],
       SLT: [2, 2],
-      SPL: [1, 1],
-      NOP: [0, 1]
+      SPL: [1, 2],
+      NOP: [0, 2]
     },
     oneOperandTarget: {
       DAT: 'b',
