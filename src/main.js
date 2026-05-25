@@ -279,6 +279,10 @@ const state = {
   activeMode: 'local',
   library: seedLibraryIfMissing(window.localStorage),
   selectedWarriorId: null,
+  settingsOverrides: {
+    instructionProfile: 'default',
+    startPolicy: 'deterministic-fixed'
+  },
   postalStage: 'config',
   match: null,
   frame: 0,
@@ -368,6 +372,10 @@ function applySharePayload(payload) {
   if (payload.settings.instructionSet === 'cwg-84' || payload.settings.instructionSet === 'icws-94') {
     els.instructionSet.value = payload.settings.instructionSet;
   }
+  state.settingsOverrides.instructionProfile =
+    payload.settings.instructionProfile === '94nop' && payload.settings.instructionSet === 'icws-94' ? '94nop' : 'default';
+  state.settingsOverrides.startPolicy =
+    payload.settings.startPolicy === 'seeded-randomized' ? 'seeded-randomized' : 'deterministic-fixed';
   els.seed.value = String(payload.seed);
 }
 
@@ -858,11 +866,15 @@ function initPostalControls() {
 }
 
 function getSettings() {
+  const instructionSet = els.instructionSet.value === 'cwg-84' ? 'cwg-84' : 'icws-94';
   return {
     coreSize: clampInt(els.coreSize.value, 128, 32, 1024),
     maxCycles: clampInt(els.maxCycles.value, 600, 50, 10000),
     processLimit: clampInt(els.processLimit.value, 32, 1, 256),
-    instructionSet: els.instructionSet.value === 'cwg-84' ? 'cwg-84' : 'icws-94'
+    instructionSet,
+    instructionProfile:
+      instructionSet === 'icws-94' && state.settingsOverrides.instructionProfile === '94nop' ? '94nop' : 'default',
+    startPolicy: state.settingsOverrides.startPolicy
   };
 }
 
@@ -908,7 +920,7 @@ function renderResults(trace, seed) {
     <p><strong>Reason:</strong> ${reasonMap[result.reason] ?? result.reason}</p>
     <p><strong>Cycles:</strong> ${result.cycles}</p>
     <p><strong>Seed:</strong> ${seed}</p>
-    <p><strong>Settings:</strong> core ${settings.coreSize}, max cycles ${settings.maxCycles}, process limit ${settings.processLimit}, set ${settings.instructionSet}</p>
+    <p><strong>Settings:</strong> core ${settings.coreSize}, max cycles ${settings.maxCycles}, process limit ${settings.processLimit}, set ${settings.instructionSet}, profile ${settings.instructionProfile || 'default'}, start ${settings.startPolicy || 'deterministic-fixed'}</p>
   `;
 }
 

@@ -56,6 +56,32 @@ const INSTRUCTION_SET_DEFS = Object.freeze({
 
 export const DEFAULT_INSTRUCTION_SET = 'icws-94';
 export const INSTRUCTION_SET_IDS = Object.freeze(Object.keys(INSTRUCTION_SET_DEFS));
+export const DEFAULT_INSTRUCTION_PROFILE = 'default';
+
+const INSTRUCTION_PROFILE_DEFS = Object.freeze({
+  'cwg-84': {
+    default: {
+      id: 'default',
+      label: 'CWG 1984 Default',
+      instructionSet: 'cwg-84',
+      disallowedOpcodes: []
+    }
+  },
+  'icws-94': {
+    default: {
+      id: 'default',
+      label: "ICWS '94 Default",
+      instructionSet: 'icws-94',
+      disallowedOpcodes: []
+    },
+    '94nop': {
+      id: '94nop',
+      label: "ICWS '94 no-NOP profile",
+      instructionSet: 'icws-94',
+      disallowedOpcodes: ['NOP']
+    }
+  }
+});
 
 function toUpper(value) {
   return String(value || '').trim().toUpperCase();
@@ -73,8 +99,32 @@ function freezeInstructionSet(def) {
   });
 }
 
+function freezeInstructionProfile(def) {
+  return Object.freeze({
+    ...def,
+    disallowedOpcodes: Object.freeze([...def.disallowedOpcodes]),
+    disallowedOpcodeSet: new Set(def.disallowedOpcodes)
+  });
+}
+
 const INSTRUCTION_SETS = Object.freeze(
   Object.fromEntries(INSTRUCTION_SET_IDS.map((id) => [id, freezeInstructionSet(INSTRUCTION_SET_DEFS[id])]))
+);
+
+const INSTRUCTION_PROFILES = Object.freeze(
+  Object.fromEntries(
+    INSTRUCTION_SET_IDS.map((setId) => {
+      const defs = INSTRUCTION_PROFILE_DEFS[setId] || { default: INSTRUCTION_PROFILE_DEFS[setId]?.default };
+      return [
+        setId,
+        Object.freeze(
+          Object.fromEntries(
+            Object.entries(defs).map(([profileId, profileDef]) => [profileId, freezeInstructionProfile(profileDef)])
+          )
+        )
+      ];
+    })
+  )
 );
 
 export function normalizeInstructionSet(value, fallback = DEFAULT_INSTRUCTION_SET) {
@@ -85,6 +135,32 @@ export function normalizeInstructionSet(value, fallback = DEFAULT_INSTRUCTION_SE
 export function getInstructionSet(value = DEFAULT_INSTRUCTION_SET) {
   const normalized = normalizeInstructionSet(value);
   return INSTRUCTION_SETS[normalized];
+}
+
+export function normalizeInstructionProfile(
+  value,
+  instructionSet = DEFAULT_INSTRUCTION_SET,
+  fallback = DEFAULT_INSTRUCTION_PROFILE
+) {
+  const setId = normalizeInstructionSet(instructionSet);
+  const raw = String(value || '').trim().toLowerCase();
+  return INSTRUCTION_PROFILES[setId]?.[raw] ? raw : fallback;
+}
+
+export function getInstructionProfile(value, instructionSet = DEFAULT_INSTRUCTION_SET) {
+  const setId = normalizeInstructionSet(instructionSet);
+  const normalized = normalizeInstructionProfile(value, setId);
+  return INSTRUCTION_PROFILES[setId][normalized];
+}
+
+export function listInstructionProfiles(instructionSet = DEFAULT_INSTRUCTION_SET) {
+  const setId = normalizeInstructionSet(instructionSet);
+  return Object.values(INSTRUCTION_PROFILES[setId]).map((profile) => ({
+    id: profile.id,
+    label: profile.label,
+    instructionSet: profile.instructionSet,
+    disallowedOpcodes: [...profile.disallowedOpcodes]
+  }));
 }
 
 export function listInstructionSets() {

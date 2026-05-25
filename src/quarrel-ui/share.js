@@ -58,6 +58,12 @@ export function makeSharePayload({ warriorA, warriorB, settings, seed }) {
   if (settings.instructionSet != null) {
     encodedSettings.instructionSet = settings.instructionSet;
   }
+  if (settings.instructionProfile != null) {
+    encodedSettings.instructionProfile = settings.instructionProfile;
+  }
+  if (settings.startPolicy != null) {
+    encodedSettings.startPolicy = settings.startPolicy;
+  }
 
   return {
     warriorA: {
@@ -92,6 +98,18 @@ export function validateSharePayload(payload) {
       !['cwg-84', 'icws-94'].includes(String(payload.settings.instructionSet))
     ) {
       errors.push('Invalid settings.instructionSet');
+    }
+    if (
+      payload.settings.instructionProfile != null &&
+      !['default', '94nop'].includes(String(payload.settings.instructionProfile))
+    ) {
+      errors.push('Invalid settings.instructionProfile');
+    }
+    if (
+      payload.settings.startPolicy != null &&
+      !['deterministic-fixed', 'seeded-randomized'].includes(String(payload.settings.startPolicy))
+    ) {
+      errors.push('Invalid settings.startPolicy');
     }
   }
   if (!Number.isFinite(Number(payload.seed))) {

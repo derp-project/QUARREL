@@ -19,7 +19,9 @@ Status legend:
 | Addressing engine: effective address + side effects | `supported` | `supported` | `tests/marsVmAddressing.test.js` | Pre/post increment/decrement behaviors are tested in VM-level cases. |
 | Opcode semantics (non-modifier behavior) | `supported` | `supported` | `tests/marsVmOpcodes.test.js`, `tests/specComplianceBuckets.test.js` | Includes process creation/termination and control-flow behavior. |
 | Modifier semantics (`.A/.B/.AB/.BA/.F/.X/.I`) | `n/a` | `supported` | `tests/marsVmModifiers.test.js`, `tests/instructionSets.test.js`, `tests/specComplianceBuckets.test.js` | `cwg-84` rejects modifiers by design. |
-| Golden conformance traces (strategy archetypes) | `n/a` | `supported` | `tests/goldenTraces.test.js`, `tests/fixtures/golden-traces/*.json` | Baselines for `stone`, `scanner`, and `paper` representative scenarios. |
+| Compatibility profiles (`default`, `94nop`) | `supported` | `supported` | `tests/instructionProfiles.test.js`, `tests/parity.test.js` | `94nop` baseline currently enforces no `NOP` opcode under `icws-94`; `cwg-84` uses `default` only. |
+| Start policy (`deterministic-fixed`, `seeded-randomized`) | `supported` | `supported` | `tests/battlefieldPolicy.test.js`, `tests/parity.test.js` | Seed now influences initial placement only when `startPolicy` is `seeded-randomized`. |
+| Golden conformance traces (strategy archetypes) | `n/a` | `supported` | `tests/goldenTraces.test.js`, `tests/fixtures/golden-traces/*.json` | Includes default `icws-94` archetypes and a non-default `94nop` baseline fixture. |
 | Adapter artifact parity (Local/Postal/Live contracts) | `supported` | `supported` | `tests/parity.test.js` | Contract-shape parity validated under both instruction sets. |
 
 Related docs:

@@ -63,7 +63,10 @@ function makeMatchSpec() {
     settings: {
       coreSize: 128,
       maxCycles: 600,
-      processLimit: 32
+      processLimit: 32,
+      instructionSet: 'icws-94',
+      instructionProfile: 'default',
+      startPolicy: 'deterministic-fixed'
     },
     warriorARef: {
       warriorId: 'warrior_alpha',
@@ -131,6 +134,11 @@ test('v1 contract validators reject obvious invalid payloads', () => {
   const badSpec = makeMatchSpec();
   badSpec.seed = -1;
   assert.equal(validateMatchSpec(badSpec).ok, false);
+
+  const badProfileSpec = makeMatchSpec();
+  badProfileSpec.settings.instructionProfile = '94nop';
+  badProfileSpec.settings.instructionSet = 'cwg-84';
+  assert.equal(validateMatchSpec(badProfileSpec).ok, false);
 
   const badReplay = makeReplayRef();
   badReplay.storage.provider = 'ftp';

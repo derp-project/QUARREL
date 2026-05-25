@@ -125,6 +125,21 @@ export function validateMatchSpec(payload) {
     ) {
       pushError(errors, 'settings.instructionSet', 'expected one of cwg-84, icws-94');
     }
+    if (
+      payload.settings.instructionProfile != null &&
+      !['default', '94nop'].includes(payload.settings.instructionProfile)
+    ) {
+      pushError(errors, 'settings.instructionProfile', 'expected one of default, 94nop');
+    }
+    if (payload.settings.instructionSet === 'cwg-84' && payload.settings.instructionProfile === '94nop') {
+      pushError(errors, 'settings.instructionProfile', '94nop profile is only valid with icws-94');
+    }
+    if (
+      payload.settings.startPolicy != null &&
+      !['deterministic-fixed', 'seeded-randomized'].includes(payload.settings.startPolicy)
+    ) {
+      pushError(errors, 'settings.startPolicy', 'expected one of deterministic-fixed, seeded-randomized');
+    }
   }
 
   validateWarriorRef(payload.warriorARef, 'warriorARef', errors);

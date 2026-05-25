@@ -1,10 +1,11 @@
 import { assembleProgram } from '../redcode-parser/assembler.js';
 import { parseRedcode } from '../redcode-parser/parser.js';
 import { executeMatch } from './vm.js';
-import { normalizeInstructionSet } from '../simulator/instructionSets.js';
+import { normalizeInstructionProfile, normalizeInstructionSet } from '../simulator/instructionSets.js';
+import { normalizeStartPolicy } from '../simulator/types.js';
 
-function withProgram(name, source, coreSize, instructionSet) {
-  const options = { instructionSet };
+function withProgram(name, source, coreSize, instructionSet, instructionProfile) {
+  const options = { instructionSet, instructionProfile };
   const parsed = parseRedcode(source, options);
   return assembleProgram(name, parsed, coreSize, options);
 }
@@ -12,8 +13,10 @@ function withProgram(name, source, coreSize, instructionSet) {
 export function runMatch(warriorA, warriorB, settings, seed = 0) {
   const coreSize = settings?.coreSize ?? 128;
   const instructionSet = normalizeInstructionSet(settings?.instructionSet);
-  const compiledA = withProgram(warriorA.name, warriorA.source, coreSize, instructionSet);
-  const compiledB = withProgram(warriorB.name, warriorB.source, coreSize, instructionSet);
+  const instructionProfile = normalizeInstructionProfile(settings?.instructionProfile, instructionSet);
+  const startPolicy = normalizeStartPolicy(settings?.startPolicy);
+  const compiledA = withProgram(warriorA.name, warriorA.source, coreSize, instructionSet, instructionProfile);
+  const compiledB = withProgram(warriorB.name, warriorB.source, coreSize, instructionSet, instructionProfile);
   const errors = [
     ...compiledA.errors.map((message) => `[${warriorA.name}] ${message}`),
     ...compiledB.errors.map((message) => `[${warriorB.name}] ${message}`)
@@ -32,6 +35,12 @@ export function runMatch(warriorA, warriorB, settings, seed = 0) {
     ok: true,
     seed,
     errors: [],
-    trace: executeMatch(compiledA, compiledB, { ...settings, instructionSet })
+    trace: executeMatch(compiledA, compiledB, {
+      ...settings,
+      seed,
+      instructionSet,
+      instructionProfile,
+      startPolicy
+    })
   };
 }

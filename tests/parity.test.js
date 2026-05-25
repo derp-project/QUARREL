@@ -119,18 +119,29 @@ function makeLiveLikeArtifacts(matchId, spec, trace) {
   return { result, replayRef };
 }
 
-test('local/postal/live artifacts stay contract-compatible in cwg-84 and icws-94', () => {
+test('local/postal/live artifacts stay contract-compatible across rulesets/profiles/start-policy', () => {
   const builders = {
     local: makeLocalLikeArtifacts,
     postal: makePostalLikeArtifacts,
     live: makeLiveLikeArtifacts
   };
   const modes = ['local', 'postal', 'live'];
-  const instructionSets = ['cwg-84', 'icws-94'];
+  const profileCases = [
+    { instructionSet: 'cwg-84', instructionProfile: 'default' },
+    { instructionSet: 'icws-94', instructionProfile: 'default' },
+    { instructionSet: 'icws-94', instructionProfile: '94nop' }
+  ];
 
-  instructionSets.forEach((instructionSet) => {
-    const matchIdBase = `parity_${instructionSet.replace('-', '')}_${Date.now().toString(36)}`;
-    const settings = { coreSize: 96, maxCycles: 160, processLimit: 24, instructionSet };
+  profileCases.forEach(({ instructionSet, instructionProfile }) => {
+    const matchIdBase = `parity_${instructionSet.replace('-', '')}_${instructionProfile}_${Date.now().toString(36)}`;
+    const settings = {
+      coreSize: 96,
+      maxCycles: 160,
+      processLimit: 24,
+      instructionSet,
+      instructionProfile,
+      startPolicy: 'seeded-randomized'
+    };
     const seed = 5;
     const traceExecution = runMatch(
       { name: 'A', source: 'MOV 0, 1' },
@@ -149,7 +160,7 @@ test('local/postal/live artifacts stay contract-compatible in cwg-84 and icws-94
         mode,
         requestedBy: 'tester',
         requestedAt: new Date().toISOString(),
-        rulesetVersion: `spec-${instructionSet}`,
+        rulesetVersion: `spec-${instructionSet}-${instructionProfile}`,
         seed,
         settings,
         warriorARef: { warriorId: 'a', ownerLogin: 'alice', sourceSha256: 'a'.repeat(64) },
@@ -159,8 +170,16 @@ test('local/postal/live artifacts stay contract-compatible in cwg-84 and icws-94
     });
 
     artifacts.forEach((artifact) => {
-      assert.equal(validateReplayRef(artifact.replayRef).ok, true, `${instructionSet} ${artifact.mode} replayRef invalid`);
-      assert.equal(validateMatchResult(artifact.result).ok, true, `${instructionSet} ${artifact.mode} matchResult invalid`);
+      assert.equal(
+        validateReplayRef(artifact.replayRef).ok,
+        true,
+        `${instructionSet}/${instructionProfile} ${artifact.mode} replayRef invalid`
+      );
+      assert.equal(
+        validateMatchResult(artifact.result).ok,
+        true,
+        `${instructionSet}/${instructionProfile} ${artifact.mode} matchResult invalid`
+      );
     });
 
     const expectedResultKeys = Object.keys(artifacts[0].result).sort();

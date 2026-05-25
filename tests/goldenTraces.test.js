@@ -30,6 +30,20 @@ const FIXTURE_SCENARIOS = Object.freeze({
     warriorB: { name: 'Stone', source: STONE_SOURCE },
     settings: { coreSize: 8000, maxCycles: 220, processLimit: 256, instructionSet: 'icws-94' },
     seed: 0
+  },
+  'stone-vs-imp.94nop': {
+    archetype: 'stone',
+    warriorA: { name: 'Stone', source: STONE_SOURCE },
+    warriorB: { name: 'Imp', source: IMP_SOURCE },
+    settings: {
+      coreSize: 96,
+      maxCycles: 80,
+      processLimit: 32,
+      instructionSet: 'icws-94',
+      instructionProfile: '94nop',
+      startPolicy: 'deterministic-fixed'
+    },
+    seed: 0
   }
 });
 

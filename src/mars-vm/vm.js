@@ -1,11 +1,12 @@
 import { DEFAULT_SETTINGS } from '../simulator/types.js';
-import { initializeBattlefield } from './battlefield.js';
+import { initializeBattlefieldWithPolicy } from './battlefield.js';
 import { cloneInstruction } from './instructions.js';
 import { executeInstruction } from './opcodeHandlers.js';
 import { makeEvent, makeFrame } from './recording.js';
 import { makeCycleLimitResult, makeTerminalResult } from './results.js';
 import { aliveWarriors, applyProcessOutcome, pickWarrior } from './scheduler.js';
-import { normalizeInstructionSet } from '../simulator/instructionSets.js';
+import { normalizeInstructionProfile, normalizeInstructionSet } from '../simulator/instructionSets.js';
+import { normalizeStartPolicy } from '../simulator/types.js';
 
 export function executeMatch(programA, programB, settings = {}) {
   const mergedSettings = {
@@ -13,8 +14,16 @@ export function executeMatch(programA, programB, settings = {}) {
     ...settings
   };
   mergedSettings.instructionSet = normalizeInstructionSet(mergedSettings.instructionSet);
+  mergedSettings.instructionProfile = normalizeInstructionProfile(
+    mergedSettings.instructionProfile,
+    mergedSettings.instructionSet
+  );
+  mergedSettings.startPolicy = normalizeStartPolicy(mergedSettings.startPolicy);
   const { coreSize, maxCycles, processLimit } = mergedSettings;
-  const { core, warriors } = initializeBattlefield(programA, programB, coreSize);
+  const { core, warriors } = initializeBattlefieldWithPolicy(programA, programB, coreSize, {
+    startPolicy: mergedSettings.startPolicy,
+    seed: mergedSettings.seed
+  });
 
   const frames = [makeFrame(0, core, warriors, null, null, [])];
   const events = [];

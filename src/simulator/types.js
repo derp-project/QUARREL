@@ -25,6 +25,8 @@
  * @property {number} maxCycles
  * @property {number} processLimit
  * @property {'cwg-84'|'icws-94'} [instructionSet]
+ * @property {'default'|'94nop'} [instructionProfile]
+ * @property {'deterministic-fixed'|'seeded-randomized'} [startPolicy]
  *
  * @typedef {Object} CellState
  * @property {Instruction} instruction
@@ -40,7 +42,10 @@ export const DIRECTIVES = new Set(['ORG', 'END', 'EQU']);
 export const DEFAULT_SETTINGS = Object.freeze({
   coreSize: 128,
   maxCycles: 600,
-  processLimit: 32
+  processLimit: 32,
+  instructionSet: 'icws-94',
+  instructionProfile: 'default',
+  startPolicy: 'deterministic-fixed'
 });
 
 /** @returns {Instruction} */
@@ -70,4 +75,9 @@ export function clampInt(value, fallback, min, max) {
 
 export function mod(n, m) {
   return ((n % m) + m) % m;
+}
+
+export function normalizeStartPolicy(value, fallback = 'deterministic-fixed') {
+  const raw = String(value || '').trim().toLowerCase();
+  return raw === 'seeded-randomized' ? 'seeded-randomized' : fallback;
 }

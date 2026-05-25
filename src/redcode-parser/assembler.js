@@ -1,5 +1,5 @@
 import { makeDat, mod } from '../simulator/types.js';
-import { getInstructionSet } from '../simulator/instructionSets.js';
+import { getInstructionProfile, getInstructionSet } from '../simulator/instructionSets.js';
 import { resolveInstructionModifier } from '../simulator/modifiers.js';
 
 function tokenizeExpression(raw) {
@@ -259,6 +259,7 @@ function makeInstruction(stmt, constants, labels, errors, instructionSet) {
 
 export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
   const instructionSet = getInstructionSet(options.instructionSet);
+  const instructionProfile = getInstructionProfile(options.instructionProfile, instructionSet.id);
   const errors = [...parsed.errors];
   const constants = {};
   const labels = {};
@@ -328,6 +329,13 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
       return;
     }
 
+    if (instructionProfile.disallowedOpcodeSet.has(stmt.opcode)) {
+      errors.push(
+        `Line ${stmt.line}: Opcode "${stmt.opcode}" is not allowed by profile "${instructionProfile.id}" for ${instructionSet.id}.`
+      );
+      return;
+    }
+
     instructionStmts.push(stmt);
   });
 
@@ -359,6 +367,7 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
     name,
     origin: mod(origin, coreSize),
     instructions,
+    instructionProfile: instructionProfile.id,
     pin: pinDirective,
     errors
   };

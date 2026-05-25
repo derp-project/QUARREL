@@ -43,6 +43,6 @@ SPEC_COMPLIANCE 6: Profile Modes + Start Policy
 
 ## Current Compliance Backlog (Post Sprint 4)
 - `PIN`/p-space behavior is intentionally unsupported today.
-- `FOR` currently accepts only non-negative integer literals.
-- pMARS profile variants are not yet surfaced as selectable runtime profiles.
-- Match seed is accepted but does not currently influence warrior placement.
+- Full p-space execution behavior remains out of scope (parser/assembler diagnostics exist; runtime model pending).
+- Macro system supports expression-based `FOR` counts with guardrails; broader macro parity is still pending.
+- `94nop` profile is now available; broader pMARS profile coverage (for example `94x`) remains pending.

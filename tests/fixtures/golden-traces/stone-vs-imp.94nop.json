@@ -1,0 +1,132 @@
+{
+  "scenarioId": "stone-vs-imp.94nop",
+  "archetype": "stone",
+  "instructionSet": "icws-94",
+  "seed": 0,
+  "settings": {
+    "coreSize": 96,
+    "maxCycles": 80,
+    "processLimit": 32,
+    "instructionSet": "icws-94",
+    "instructionProfile": "94nop",
+    "startPolicy": "deterministic-fixed"
+  },
+  "summary": {
+    "result": {
+      "winnerId": null,
+      "reason": "cycle_limit",
+      "cycles": 80
+    },
+    "frameCount": 81,
+    "eventCount": 80,
+    "firstEvents": [
+      {
+        "cycle": 0,
+        "warriorId": 0,
+        "pc": 0,
+        "opcode": "ADD",
+        "writes": [
+          3
+        ],
+        "nextPc": 1,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 1,
+        "warriorId": 1,
+        "pc": 48,
+        "opcode": "MOV",
+        "writes": [
+          49
+        ],
+        "nextPc": 49,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 2,
+        "warriorId": 0,
+        "pc": 1,
+        "opcode": "MOV",
+        "writes": [
+          3
+        ],
+        "nextPc": 2,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 3,
+        "warriorId": 1,
+        "pc": 49,
+        "opcode": "MOV",
+        "writes": [
+          50
+        ],
+        "nextPc": 50,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 4,
+        "warriorId": 0,
+        "pc": 2,
+        "opcode": "JMP",
+        "writes": [],
+        "nextPc": 0,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 5,
+        "warriorId": 1,
+        "pc": 50,
+        "opcode": "MOV",
+        "writes": [
+          51
+        ],
+        "nextPc": 51,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 6,
+        "warriorId": 0,
+        "pc": 0,
+        "opcode": "ADD",
+        "writes": [
+          3
+        ],
+        "nextPc": 1,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 7,
+        "warriorId": 1,
+        "pc": 51,
+        "opcode": "MOV",
+        "writes": [
+          52
+        ],
+        "nextPc": 52,
+        "spawned": null,
+        "died": false
+      }
+    ],
+    "lastEvent": {
+      "cycle": 79,
+      "warriorId": 1,
+      "pc": 87,
+      "opcode": "MOV",
+      "writes": [
+        88
+      ],
+      "nextPc": 88,
+      "spawned": null,
+      "died": false
+    },
+    "traceSha256": "3384e58945f634c1c90c55ca82913fc36b1dd3b578d97184565bbc9e460e1f87"
+  }
+}
