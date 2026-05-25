@@ -1,1 +1,5 @@
-[x] do all the stuff (you already did before writing this doc)
+# Moved
+
+This document moved to:
+
+- docs/dev/archive/sprints/SPRINT1_scaffolding.md

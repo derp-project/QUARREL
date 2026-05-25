@@ -1,1 +1,5 @@
-This would have contained a description of the docs and direectories crated.
+# Moved
+
+This document moved to:
+
+- docs/dev/archive/epics/EPIC_scaffolding.md
