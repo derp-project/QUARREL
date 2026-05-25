@@ -3,6 +3,8 @@
 ## Sprint 2 Sanity Check Notes
 - Modifier semantics and addressing side effects can expose latent parser/assembler ambiguities.
 - We should freeze opcode runtime behavior before broadening macro support to reduce debugging variables.
+- Assembler now materializes `appliedModifier` defaults for ICWS'94 and rejects opcode modifiers for `cwg-84`.
+- Runtime now throws on malformed modifier state instead of silently continuing in normal compiled paths.
 
 Goal: complete assembler/pseudo-op behavior needed for mainstream spec-era warrior sources.
 

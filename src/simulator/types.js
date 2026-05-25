@@ -9,6 +9,8 @@
  * @typedef {Object} Instruction
  * @property {Opcode} opcode
  * @property {'A'|'B'|'AB'|'BA'|'F'|'X'|'I'|null} [modifier]
+ * @property {'A'|'B'|'AB'|'BA'|'F'|'X'|'I'|null} [appliedModifier]
+ * @property {boolean} [modifierDefaulted]
  * @property {Operand} a
  * @property {Operand} b
  * @property {number} line
@@ -46,6 +48,8 @@ export function makeDat() {
   return {
     opcode: 'DAT',
     modifier: null,
+    appliedModifier: 'F',
+    modifierDefaulted: true,
     a: { mode: '#', value: 0 },
     b: { mode: '#', value: 0 },
     line: 0

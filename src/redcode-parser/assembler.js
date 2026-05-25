@@ -1,5 +1,6 @@
 import { makeDat, mod } from '../simulator/types.js';
 import { getInstructionSet } from '../simulator/instructionSets.js';
+import { resolveInstructionModifier } from '../simulator/modifiers.js';
 
 function tokenizeExpression(raw) {
   const tokens = [];
@@ -201,7 +202,29 @@ function makeInstruction(stmt, constants, labels, errors, instructionSet) {
       }
     : { ...makeDat().b };
 
-  return { opcode, modifier: stmt.modifier ?? null, a, b, line };
+  const modifierResolution = resolveInstructionModifier(
+    {
+      opcode,
+      modifier: stmt.modifier ?? null,
+      a,
+      b
+    },
+    instructionSet.id
+  );
+  if (!modifierResolution.ok) {
+    errors.push(`Line ${line}: ${modifierResolution.error}`);
+    return null;
+  }
+
+  return {
+    opcode,
+    modifier: stmt.modifier ?? null,
+    appliedModifier: modifierResolution.modifier,
+    modifierDefaulted: modifierResolution.defaulted,
+    a,
+    b,
+    line
+  };
 }
 
 export function assembleProgram(name, parsed, coreSize = 128, options = {}) {

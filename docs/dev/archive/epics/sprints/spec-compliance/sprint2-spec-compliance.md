@@ -8,14 +8,14 @@
 Goal: implement opcode modifier semantics and default-modifier behavior for ICWS'94 while preserving CWG '84 behavior.
 
 ## Tasks
-- [ ] Extend instruction model to preserve normalized modifier and applied/defaulted modifier.
-- [ ] Implement default-modifier selection rules per opcode/mode combination for ICWS'94.
-- [ ] Implement modifier-driven operand selection/writeback behavior for `MOV`, `CMP/SEQ`, `SNE`, `SLT`.
-- [ ] Implement modifier-driven arithmetic behavior for `ADD`, `SUB`, `MUL`, `DIV`, `MOD`.
-- [ ] Implement control-flow semantics with modifier awareness for `JMZ`, `JMN`, `DJN`.
-- [ ] Keep CWG '84 behavior isolated (`JMZ`, `DJZ`, `CMP`, one-operand `JMP`) and test-locked.
-- [ ] Add tests for each opcode across representative modifiers (`.A/.B/.AB/.BA/.F/.X/.I` where applicable).
-- [ ] Add explicit invalid-combination tests and compiler diagnostics.
+- [X] Extend instruction model to preserve normalized modifier and applied/defaulted modifier.
+- [X] Implement default-modifier selection rules per opcode/mode combination for ICWS'94.
+- [X] Implement modifier-driven operand selection/writeback behavior for `MOV`, `CMP/SEQ`, `SNE`, `SLT`.
+- [X] Implement modifier-driven arithmetic behavior for `ADD`, `SUB`, `MUL`, `DIV`, `MOD`.
+- [X] Implement control-flow semantics with modifier awareness for `JMZ`, `JMN`, `DJN`.
+- [X] Keep CWG '84 behavior isolated (`JMZ`, `DJZ`, `CMP`, one-operand `JMP`) and test-locked.
+- [X] Add tests for each opcode across representative modifiers (`.A/.B/.AB/.BA/.F/.X/.I` where applicable).
+- [X] Add explicit invalid-combination tests and compiler diagnostics.
 
 ## Exit Criteria
 - ICWS'94 modifier behavior matches documented expectations for covered opcodes.

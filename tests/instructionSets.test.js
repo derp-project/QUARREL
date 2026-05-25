@@ -16,6 +16,10 @@ test('cwg-84 parser accepts DJZ and rejects ICWS-94-only opcodes', () => {
   const unsupportedMode = parseRedcode('MOV *1, 2', { instructionSet: 'cwg-84' });
   assert.equal(unsupportedMode.errors.length, 1);
   assert.ok(unsupportedMode.errors[0].includes('Address mode "*"'));
+
+  const unsupportedModifier = parseRedcode('MOV.A 1, 2', { instructionSet: 'cwg-84' });
+  assert.equal(unsupportedModifier.errors.length, 1);
+  assert.ok(unsupportedModifier.errors[0].includes('Opcode modifiers are not supported'));
 });
 
 test('icws-94 parser accepts DJN/SPL and normalizes DJZ alias to DJN', () => {
@@ -37,6 +41,29 @@ test('assembler assigns single operand to B for cwg-84 JMP and to A for icws-94 
   assert.equal(icwsProgram.errors.length, 0);
   assert.equal(icwsProgram.instructions[0].a.value, 5);
   assert.equal(icwsProgram.instructions[0].b.value, 0);
+});
+
+test('assembler applies ICWS-94 default modifiers from opcode and addressing modes', () => {
+  const parsed = parseRedcode(
+    ['MOV #1, 2', 'MOV 1, 2', 'ADD #1, 2', 'ADD 1, #2', 'ADD 1, 2', 'SLT 1, 2', 'JMN 1, 2', 'NOP 1, 2'].join('\n'),
+    { instructionSet: 'icws-94' }
+  );
+  const program = assembleProgram('defaults', parsed, 128, { instructionSet: 'icws-94' });
+
+  assert.equal(program.errors.length, 0);
+  assert.deepEqual(
+    program.instructions.map((inst) => [inst.opcode, inst.appliedModifier, inst.modifierDefaulted]),
+    [
+      ['MOV', 'AB', true],
+      ['MOV', 'I', true],
+      ['ADD', 'AB', true],
+      ['ADD', 'B', true],
+      ['ADD', 'F', true],
+      ['SLT', 'B', true],
+      ['JMN', 'B', true],
+      ['NOP', 'B', true]
+    ]
+  );
 });
 
 test('runMatch enforces instruction-set opcode constraints', () => {

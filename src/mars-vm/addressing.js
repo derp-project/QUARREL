@@ -60,11 +60,13 @@ export function applyDeferredAddressSideEffects(context, deferredPost = []) {
 }
 
 export function resolveOperandRead(context, operand, deferredPost = null) {
+  const currentAddress = mod(context.pc, context.coreSize);
   if (operand.mode === '#') {
     return {
       immediate: true,
-      address: null,
-      value: operand.value
+      address: currentAddress,
+      value: operand.value,
+      instruction: cloneInstruction(context.core[currentAddress].instruction)
     };
   }
 
@@ -72,15 +74,17 @@ export function resolveOperandRead(context, operand, deferredPost = null) {
   return {
     immediate: false,
     address,
-    value: context.core[address].instruction.b.value
+    value: context.core[address].instruction.b.value,
+    instruction: cloneInstruction(context.core[address].instruction)
   };
 }
 
 export function resolveOperandWriteAddress(context, operand, deferredPost = null) {
+  const currentAddress = mod(context.pc, context.coreSize);
   if (operand.mode === '#') {
     return {
       immediate: true,
-      address: null
+      address: currentAddress
     };
   }
   return {

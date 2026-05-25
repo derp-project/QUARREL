@@ -3,6 +3,7 @@ const INSTRUCTION_SET_DEFS = Object.freeze({
     id: 'cwg-84',
     label: 'Core War Guidelines 1984',
     opcodes: ['DAT', 'MOV', 'ADD', 'SUB', 'JMP', 'JMZ', 'DJZ', 'CMP'],
+    supportsModifiers: false,
     addressModes: ['#', '$', '@'],
     operandRules: {
       DAT: [0, 2],
@@ -23,6 +24,7 @@ const INSTRUCTION_SET_DEFS = Object.freeze({
     id: 'icws-94',
     label: "ICWS '94 Draft",
     opcodes: ['DAT', 'MOV', 'ADD', 'SUB', 'MUL', 'DIV', 'MOD', 'JMP', 'JMZ', 'JMN', 'DJN', 'CMP', 'SEQ', 'SNE', 'SLT', 'SPL', 'NOP'],
+    supportsModifiers: true,
     addressModes: ['#', '$', '*', '@', '{', '}', '<', '>'],
     operandRules: {
       DAT: [0, 2],

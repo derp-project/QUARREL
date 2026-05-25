@@ -99,6 +99,18 @@ function parseStatement(line, lineNo, instructionSet) {
   if (!opcode) {
     return null;
   }
+  if (parsedOpcode.modifier && !instructionSet.supportsModifiers) {
+    return {
+      type: 'invalid',
+      label,
+      opcode,
+      modifier: parsedOpcode.modifier,
+      operands: [],
+      line: lineNo + 1,
+      raw: clean,
+      error: `Opcode modifiers are not supported by ${instructionSet.id}`
+    };
+  }
 
   const operandText = clean
     .split(/\s+/)
