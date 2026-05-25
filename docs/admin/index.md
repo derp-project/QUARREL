@@ -1,22 +1,22 @@
-# QUARREL Admin Index
+# QUARREL Admin Docs
 
-Operational docs for hosting, security, observability, and lifecycle management.
+Operational docs for setup, security, playtest operations, and governance.
 
-## Setup and Deployment
-- [GITHUB_OPS_BOOTSTRAP](./GITHUB_OPS_BOOTSTRAP.md)
-- [LIVE_DEPLOYMENT_NOTES](./LIVE_DEPLOYMENT_NOTES.md)
-- [POSTAL_REPO_LAYOUT](./POSTAL_REPO_LAYOUT.md)
+## Setup
+- [GitHub Ops Bootstrap](./setup/github-ops-bootstrap.md)
+- [Live Deployment](./setup/live-deployment.md)
+- [Postal Repo Layout](./setup/postal-repo-layout.md)
 
-## Security and Trust
-- [LIVE_SECURITY_BASELINE](./LIVE_SECURITY_BASELINE.md)
-- [POSTAL_AUTH_TRUST_MODEL](./POSTAL_AUTH_TRUST_MODEL.md)
+## Security
+- [Postal Auth Trust Model](./security/postal-auth-trust-model.md)
+- [Live Security Baseline](./security/live-security-baseline.md)
 
-## Operations and Reliability
-- [PLAYTEST_CHECKLIST](./PLAYTEST_CHECKLIST.md)
-- [TROUBLESHOOTING_DECISION_TREES](./TROUBLESHOOTING_DECISION_TREES.md)
-- [POSTAL_OBSERVABILITY](./POSTAL_OBSERVABILITY.md)
-- [POSTAL_REPLAY_DURABILITY](./POSTAL_REPLAY_DURABILITY.md)
-- [POSTAL_SEASONAL_VERSIONING](./POSTAL_SEASONAL_VERSIONING.md)
+## Operations
+- [Playtest Checklist](./operations/playtest-checklist.md)
+- [Troubleshooting](./operations/troubleshooting.md)
+- [Observability](./operations/observability.md)
+- [Replay Durability](./operations/replay-durability.md)
+- [Seasonal Versioning](./operations/seasonal-versioning.md)
 
-## Alpha Governance
-- [LIVE_ALPHA_FEEDBACK_ROLLBACK](./LIVE_ALPHA_FEEDBACK_ROLLBACK.md)
+## Governance
+- [Live Alpha Rollback](./governance/live-alpha-rollback.md)

@@ -31,7 +31,7 @@ Purpose: provide a compact run sheet for preparing, running, and closing a Posta
 ## Tester Instructions To Send
 - Use a test repo/fork unless the operator explicitly gives canonical repo access.
 - Treat the GitHub token like a password.
-- Follow `docs/user/POSTAL_PLAYTEST_WALKTHROUGH.md`.
+- Follow `docs/user/postal-playtest.md`.
 - Report `matchId`, timestamp/timezone, clicked action, expected result, and actual result.
 
 ## During The Session

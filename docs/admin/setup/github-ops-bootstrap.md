@@ -69,13 +69,13 @@ If Postal operations regress:
 4. Re-enable schedule after fix + one successful dry run.
 
 Use:
-- `docs/admin/POSTAL_OBSERVABILITY.md`
-- `docs/admin/PLAYTEST_CHECKLIST.md`
-- `docs/admin/TROUBLESHOOTING_DECISION_TREES.md`
-- `docs/admin/LIVE_ALPHA_FEEDBACK_ROLLBACK.md`
+- `docs/admin/operations/observability.md`
+- `docs/admin/operations/playtest-checklist.md`
+- `docs/admin/operations/troubleshooting.md`
+- `docs/admin/governance/live-alpha-rollback.md`
 
 ## 8) Playtest Session Run Sheet
-Use `docs/admin/PLAYTEST_CHECKLIST.md` for each session:
+Use `docs/admin/operations/playtest-checklist.md` for each session:
 - workflow run IDs
 - queue depth before/after
 - number of matches processed

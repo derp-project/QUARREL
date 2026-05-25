@@ -38,6 +38,6 @@ These stable prefixes support log filtering and quick triage.
 4. Periodically verify replay index consistency with on-disk replay files.
 
 ## Related Runbooks
-- `docs/admin/PLAYTEST_CHECKLIST.md`
-- `docs/admin/TROUBLESHOOTING_DECISION_TREES.md`
-- `docs/dev/CONFIG_REFERENCE.md`
+- `docs/admin/operations/playtest-checklist.md`
+- `docs/admin/operations/troubleshooting.md`
+- `docs/dev/product/config-reference.md`

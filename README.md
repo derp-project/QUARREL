@@ -44,16 +44,17 @@ Build/test:
 You never need acronym expansions to use the product. They are texture and satire, not prerequisites.
 
 ## Documentation
+- Documentation hub: [`docs/index.md`](./docs/index.md)
 - Developer docs: [`docs/dev/index.md`](./docs/dev/index.md)
-- Architecture docs: [`docs/dev/arch/index.md`](./docs/dev/arch/index.md)
+- Architecture docs: [`docs/dev/architecture/index.md`](./docs/dev/architecture/index.md)
 - Admin/hosting docs: [`docs/admin/index.md`](./docs/admin/index.md)
 - User/playtest docs: [`docs/user/index.md`](./docs/user/index.md)
-- Wiki bootstrap mirror: [`docs/wiki/index.md`](./docs/wiki/index.md)
+- Wiki publishing map: [`docs/wiki-publishing-map.md`](./docs/wiki-publishing-map.md)
 - Historical references guide: [`docs/reference/index.md`](./docs/reference/index.md)
-- Current system status: [`docs/dev/CURRENT_SYSTEM_STATUS.md`](./docs/dev/CURRENT_SYSTEM_STATUS.md)
-- Config reference: [`docs/dev/CONFIG_REFERENCE.md`](./docs/dev/CONFIG_REFERENCE.md)
+- Current system status: [`docs/dev/product/system-status.md`](./docs/dev/product/system-status.md)
+- Config reference: [`docs/dev/product/config-reference.md`](./docs/dev/product/config-reference.md)
 
 ## Status
-MVP Sprints 1-7 are completed and archived in `docs/dev/completed/`.
+MVP Sprints 1-7 are completed and archived in `docs/dev/archive/sprints/`.
 
 Current focus moves beyond the completed DOCS Epic into product polish and feature iteration.

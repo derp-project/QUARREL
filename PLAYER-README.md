@@ -7,10 +7,10 @@ Write a warrior. Load an opponent. Watch it replicate, bomb, scan, gate, trap, a
 No sprites. No hit points. No mercy. Just hostile instructions in a round room.
 
 ## Start Here
-- Local instant play: [`docs/user/LOCAL_PLAY_GUIDE.md`](./docs/user/LOCAL_PLAY_GUIDE.md)
-- Warrior library, import/export, and share links: [`docs/user/WARRIOR_LIBRARY_AND_SHARING.md`](./docs/user/WARRIOR_LIBRARY_AND_SHARING.md)
-- Postal alpha playtest: [`docs/user/POSTAL_PLAYTEST_WALKTHROUGH.md`](./docs/user/POSTAL_PLAYTEST_WALKTHROUGH.md)
-- Live alpha, only when invited by an operator: [`docs/user/LIVE_ALPHA_GUIDE.md`](./docs/user/LIVE_ALPHA_GUIDE.md)
+- Local instant play: [`docs/user/local-play.md`](./docs/user/local-play.md)
+- Warrior library, import/export, and share links: [`docs/user/warrior-library-sharing.md`](./docs/user/warrior-library-sharing.md)
+- Postal alpha playtest: [`docs/user/postal-playtest.md`](./docs/user/postal-playtest.md)
+- Live alpha, only when invited by an operator: [`docs/user/live-alpha.md`](./docs/user/live-alpha.md)
 
 ## Modes In Plain Language
 - `Local`: runs in your browser for fast practice and deterministic replay.
