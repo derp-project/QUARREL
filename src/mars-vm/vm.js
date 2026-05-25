@@ -36,6 +36,37 @@ function makeFrame(cycle, core, warriors, activeWarriorId, pc, writes = []) {
   };
 }
 
+function makeEmptyCore(coreSize) {
+  return Array.from({ length: coreSize }, () => ({
+    instruction: makeDat(),
+    owner: null
+  }));
+}
+
+function placeProgram(core, program, start, owner, coreSize) {
+  program.instructions.forEach((inst, idx) => {
+    const address = mod(start + idx, coreSize);
+    core[address] = { instruction: cloneInstruction(inst), owner };
+  });
+}
+
+function initializeBattlefield(programA, programB, coreSize) {
+  const core = makeEmptyCore(coreSize);
+  const startA = mod(programA.origin || 0, coreSize);
+  const startB = mod(startA + Math.floor(coreSize / 2), coreSize);
+
+  placeProgram(core, programA, startA, 0, coreSize);
+  placeProgram(core, programB, startB, 1, coreSize);
+
+  return {
+    core,
+    warriors: [
+      { id: 0, name: programA.name, queue: [startA] },
+      { id: 1, name: programB.name, queue: [startB] }
+    ]
+  };
+}
+
 function pickWarrior(warriors, turn) {
   for (let offset = 0; offset < warriors.length; offset += 1) {
     const candidate = warriors[(turn + offset) % warriors.length];
@@ -50,37 +81,154 @@ function aliveWarriors(warriors) {
   return warriors.filter((warrior) => warrior.queue.length > 0);
 }
 
+function makeTerminalResult(live, cycle) {
+  return {
+    winnerId: live.length === 1 ? live[0].id : null,
+    reason: live.length === 1 ? 'elimination' : 'mutual_destruction',
+    cycles: cycle
+  };
+}
+
+function makeCycleLimitResult(live, cycle) {
+  return {
+    winnerId: live.length === 1 ? live[0].id : null,
+    reason: 'cycle_limit',
+    cycles: cycle
+  };
+}
+
+function makeStepOutcome(pc, coreSize) {
+  return {
+    nextPc: mod(pc + 1, coreSize),
+    writes: [],
+    died: false,
+    spawned: null
+  };
+}
+
+function executeDat({ pc, coreSize }) {
+  return {
+    ...makeStepOutcome(pc, coreSize),
+    died: true
+  };
+}
+
+function executeMov({ core, pc, instruction, warrior, coreSize }) {
+  const outcome = makeStepOutcome(pc, coreSize);
+  const dst = resolveAddress(pc, instruction.b, coreSize);
+
+  if (instruction.a.mode === '#') {
+    const target = cloneInstruction(core[dst].instruction);
+    target.b.value = instruction.a.value;
+    core[dst] = { instruction: target, owner: warrior.id };
+  } else {
+    const src = resolveAddress(pc, instruction.a, coreSize);
+    core[dst] = { instruction: cloneInstruction(core[src].instruction), owner: warrior.id };
+  }
+
+  outcome.writes.push(dst);
+  return outcome;
+}
+
+function executeAdd({ core, pc, instruction, warrior, coreSize }) {
+  const outcome = makeStepOutcome(pc, coreSize);
+  const srcVal = readValue(core, pc, instruction.a, coreSize);
+  const dst = resolveAddress(pc, instruction.b, coreSize);
+  const target = cloneInstruction(core[dst].instruction);
+
+  target.b.value += srcVal;
+  core[dst] = { instruction: target, owner: warrior.id };
+  outcome.writes.push(dst);
+
+  return outcome;
+}
+
+function executeJmp({ pc, instruction, coreSize }) {
+  return {
+    ...makeStepOutcome(pc, coreSize),
+    nextPc: resolveAddress(pc, instruction.a, coreSize)
+  };
+}
+
+function executeJmz({ core, pc, instruction, coreSize }) {
+  const outcome = makeStepOutcome(pc, coreSize);
+  const testVal = readValue(core, pc, instruction.b, coreSize);
+
+  if (testVal === 0) {
+    outcome.nextPc = resolveAddress(pc, instruction.a, coreSize);
+  }
+
+  return outcome;
+}
+
+function executeDjn({ core, pc, instruction, warrior, coreSize }) {
+  const outcome = makeStepOutcome(pc, coreSize);
+  const targetAddr = resolveAddress(pc, instruction.b, coreSize);
+  const target = cloneInstruction(core[targetAddr].instruction);
+
+  target.b.value -= 1;
+  core[targetAddr] = { instruction: target, owner: warrior.id };
+  outcome.writes.push(targetAddr);
+
+  if (target.b.value !== 0) {
+    outcome.nextPc = resolveAddress(pc, instruction.a, coreSize);
+  }
+
+  return outcome;
+}
+
+function executeSpl({ pc, instruction, warrior, coreSize, processLimit }) {
+  const outcome = makeStepOutcome(pc, coreSize);
+  const splitPc = resolveAddress(pc, instruction.a, coreSize);
+
+  if (warrior.queue.length < processLimit) {
+    warrior.queue.push(splitPc);
+    outcome.spawned = splitPc;
+  }
+
+  return outcome;
+}
+
+function executeNop({ pc, coreSize }) {
+  return makeStepOutcome(pc, coreSize);
+}
+
+const OPCODE_HANDLERS = Object.freeze({
+  ADD: executeAdd,
+  DAT: executeDat,
+  DJN: executeDjn,
+  JMP: executeJmp,
+  JMZ: executeJmz,
+  MOV: executeMov,
+  NOP: executeNop,
+  SPL: executeSpl
+});
+
+function executeInstruction(context) {
+  const handler = OPCODE_HANDLERS[context.instruction.opcode] || executeNop;
+  return handler(context);
+}
+
+function makeEvent(cycle, warriorId, pc, instruction, outcome) {
+  return {
+    cycle,
+    warriorId,
+    pc,
+    opcode: instruction.opcode,
+    writes: outcome.writes,
+    nextPc: outcome.died ? null : outcome.nextPc,
+    spawned: outcome.spawned,
+    died: outcome.died
+  };
+}
+
 export function executeMatch(programA, programB, settings = {}) {
   const mergedSettings = {
     ...DEFAULT_SETTINGS,
     ...settings
   };
-  const coreSize = mergedSettings.coreSize;
-  const maxCycles = mergedSettings.maxCycles;
-  const processLimit = mergedSettings.processLimit;
-
-  const core = Array.from({ length: coreSize }, () => ({
-    instruction: makeDat(),
-    owner: null
-  }));
-
-  const startA = mod(programA.origin || 0, coreSize);
-  const startB = mod(startA + Math.floor(coreSize / 2), coreSize);
-
-  programA.instructions.forEach((inst, idx) => {
-    const address = mod(startA + idx, coreSize);
-    core[address] = { instruction: cloneInstruction(inst), owner: 0 };
-  });
-
-  programB.instructions.forEach((inst, idx) => {
-    const address = mod(startB + idx, coreSize);
-    core[address] = { instruction: cloneInstruction(inst), owner: 1 };
-  });
-
-  const warriors = [
-    { id: 0, name: programA.name, queue: [startA] },
-    { id: 1, name: programB.name, queue: [startB] }
-  ];
+  const { coreSize, maxCycles, processLimit } = mergedSettings;
+  const { core, warriors } = initializeBattlefield(programA, programB, coreSize);
 
   const frames = [makeFrame(0, core, warriors, null, null, [])];
   const events = [];
@@ -91,11 +239,7 @@ export function executeMatch(programA, programB, settings = {}) {
   while (cycle < maxCycles) {
     const live = aliveWarriors(warriors);
     if (live.length <= 1) {
-      result = {
-        winnerId: live.length === 1 ? live[0].id : null,
-        reason: live.length === 1 ? 'elimination' : 'mutual_destruction',
-        cycles: cycle
-      };
+      result = makeTerminalResult(live, cycle);
       break;
     }
 
@@ -106,102 +250,22 @@ export function executeMatch(programA, programB, settings = {}) {
     }
 
     const pc = warrior.queue.shift();
-    const cell = core[pc];
-    const instruction = cloneInstruction(cell.instruction);
-    const writes = [];
-    let nextPc = mod(pc + 1, coreSize);
-    let died = false;
-    let spawned = null;
+    const instruction = cloneInstruction(core[pc].instruction);
+    const outcome = executeInstruction({ core, pc, instruction, warrior, coreSize, processLimit });
 
-    switch (instruction.opcode) {
-      case 'DAT': {
-        died = true;
-        break;
-      }
-      case 'MOV': {
-        const dst = resolveAddress(pc, instruction.b, coreSize);
-        if (instruction.a.mode === '#') {
-          const target = cloneInstruction(core[dst].instruction);
-          target.b.value = instruction.a.value;
-          core[dst] = { instruction: target, owner: warrior.id };
-        } else {
-          const src = resolveAddress(pc, instruction.a, coreSize);
-          core[dst] = { instruction: cloneInstruction(core[src].instruction), owner: warrior.id };
-        }
-        writes.push(dst);
-        break;
-      }
-      case 'ADD': {
-        const srcVal = readValue(core, pc, instruction.a, coreSize);
-        const dst = resolveAddress(pc, instruction.b, coreSize);
-        const target = cloneInstruction(core[dst].instruction);
-        target.b.value += srcVal;
-        core[dst] = { instruction: target, owner: warrior.id };
-        writes.push(dst);
-        break;
-      }
-      case 'JMP': {
-        nextPc = resolveAddress(pc, instruction.a, coreSize);
-        break;
-      }
-      case 'JMZ': {
-        const testVal = readValue(core, pc, instruction.b, coreSize);
-        if (testVal === 0) {
-          nextPc = resolveAddress(pc, instruction.a, coreSize);
-        }
-        break;
-      }
-      case 'DJN': {
-        const targetAddr = resolveAddress(pc, instruction.b, coreSize);
-        const target = cloneInstruction(core[targetAddr].instruction);
-        target.b.value -= 1;
-        core[targetAddr] = { instruction: target, owner: warrior.id };
-        writes.push(targetAddr);
-        if (target.b.value !== 0) {
-          nextPc = resolveAddress(pc, instruction.a, coreSize);
-        }
-        break;
-      }
-      case 'SPL': {
-        const splitPc = resolveAddress(pc, instruction.a, coreSize);
-        if (warrior.queue.length < processLimit) {
-          warrior.queue.push(splitPc);
-          spawned = splitPc;
-        }
-        break;
-      }
-      case 'NOP':
-      default:
-        break;
+    if (!outcome.died) {
+      warrior.queue.push(outcome.nextPc);
     }
 
-    if (!died) {
-      warrior.queue.push(nextPc);
-    }
-
-    events.push({
-      cycle,
-      warriorId: warrior.id,
-      pc,
-      opcode: instruction.opcode,
-      writes,
-      nextPc: died ? null : nextPc,
-      spawned,
-      died
-    });
+    events.push(makeEvent(cycle, warrior.id, pc, instruction, outcome));
 
     cycle += 1;
     turn = (turn + 1) % warriors.length;
-    frames.push(makeFrame(cycle, core, warriors, warrior.id, pc, writes));
+    frames.push(makeFrame(cycle, core, warriors, warrior.id, pc, outcome.writes));
   }
 
   if (cycle >= maxCycles) {
-    const live = aliveWarriors(warriors);
-    result = {
-      winnerId: live.length === 1 ? live[0].id : null,
-      reason: 'cycle_limit',
-      cycles: cycle
-    };
+    result = makeCycleLimitResult(aliveWarriors(warriors), cycle);
   }
 
   return {
