@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { runMatch } from '../src/mars-vm/trace.js';
+
+const STONE_SOURCE = ['ADD #4, 3', 'MOV 2, 2', 'JMP -2', 'DAT #0, #0'].join('\n');
+const IMP_SOURCE = 'MOV 0, 1';
+const GATEKEEPER_SOURCE = ['JMZ 2, 2', 'DAT #0, #0', 'JMP -2'].join('\n');
+
+const FIXTURE_SCENARIOS = Object.freeze({
+  'stone-vs-imp.icws94': {
+    archetype: 'stone',
+    warriorA: { name: 'Stone', source: STONE_SOURCE },
+    warriorB: { name: 'Imp', source: IMP_SOURCE },
+    settings: { coreSize: 96, maxCycles: 80, processLimit: 32, instructionSet: 'icws-94' },
+    seed: 0
+  },
+  'scanner-vs-gatekeeper.icws94': {
+    archetype: 'scanner',
+    warriorA: { name: 'Phoenix', source: fs.readFileSync('docs/reference/warriors/phoenix.red', 'utf8') },
+    warriorB: { name: 'Gatekeeper', source: GATEKEEPER_SOURCE },
+    settings: { coreSize: 8000, maxCycles: 80, processLimit: 64, instructionSet: 'icws-94' },
+    seed: 0
+  },
+  'paper-vs-stone.icws94': {
+    archetype: 'paper',
+    warriorA: { name: 'SilkWarrior13', source: fs.readFileSync('docs/reference/warriors/silkwarrior13.red', 'utf8') },
+    warriorB: { name: 'Stone', source: STONE_SOURCE },
+    settings: { coreSize: 8000, maxCycles: 220, processLimit: 256, instructionSet: 'icws-94' },
+    seed: 0
+  }
+});
+
+function traceSha256(trace) {
+  return crypto.createHash('sha256').update(JSON.stringify(trace)).digest('hex');
+}
+
+function summarizeTrace(trace) {
+  return {
+    result: trace.result,
+    frameCount: trace.frames.length,
+    eventCount: trace.events.length,
+    firstEvents: trace.events.slice(0, 8),
+    lastEvent: trace.events[trace.events.length - 1] || null,
+    traceSha256: traceSha256(trace)
+  };
+}
+
+function readFixture(name) {
+  const fixturePath = path.join('tests', 'fixtures', 'golden-traces', `${name}.json`);
+  return JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
+}
+
+for (const [scenarioId, scenario] of Object.entries(FIXTURE_SCENARIOS)) {
+  test(`[golden-trace][${scenario.settings.instructionSet}][${scenario.archetype}] ${scenarioId}`, () => {
+    const fixture = readFixture(scenarioId);
+    const execution = runMatch(scenario.warriorA, scenario.warriorB, scenario.settings, scenario.seed);
+
+    assert.equal(execution.ok, true, execution.errors.join('; '));
+    assert.deepEqual(
+      {
+        scenarioId: fixture.scenarioId,
+        archetype: fixture.archetype,
+        instructionSet: fixture.instructionSet,
+        seed: fixture.seed,
+        settings: fixture.settings,
+        summary: summarizeTrace(execution.trace)
+      },
+      fixture
+    );
+  });
+}
