@@ -1,15 +1,5 @@
 import { makeDat, mod } from '../simulator/types.js';
-
-const OPERAND_RULES = Object.freeze({
-  DAT: [0, 2],
-  MOV: [2, 2],
-  ADD: [2, 2],
-  JMP: [1, 1],
-  JMZ: [2, 2],
-  DJN: [2, 2],
-  SPL: [1, 1],
-  NOP: [0, 0]
-});
+import { getInstructionSet } from '../simulator/instructionSets.js';
 
 function parseNumeric(value) {
   const n = Number.parseInt(String(value), 10);
@@ -26,8 +16,8 @@ function resolveValue(raw, constants, labels, line, errors) {
   return 0;
 }
 
-function validateOperands(opcode, count, line, errors) {
-  const [min, max] = OPERAND_RULES[opcode] ?? [0, 0];
+function validateOperands(opcode, count, line, errors, instructionSet) {
+  const [min, max] = instructionSet.operandRules[opcode] ?? [0, 0];
   if (count < min || count > max) {
     errors.push(`Line ${line}: ${opcode} expects ${min === max ? min : `${min}-${max}`} operands, got ${count}.`);
     return false;
@@ -35,13 +25,26 @@ function validateOperands(opcode, count, line, errors) {
   return true;
 }
 
-function makeInstruction(stmt, constants, labels, errors) {
+function pickOperands(stmt, instructionSet) {
+  const [rawFirst, rawSecond] = stmt.operands;
+  if (stmt.operands.length !== 1) {
+    return [rawFirst, rawSecond];
+  }
+
+  const target = instructionSet.oneOperandTarget[stmt.opcode] || 'a';
+  if (target === 'b') {
+    return [null, rawFirst];
+  }
+  return [rawFirst, null];
+}
+
+function makeInstruction(stmt, constants, labels, errors, instructionSet) {
   const { opcode, operands, line } = stmt;
-  if (!validateOperands(opcode, operands.length, line, errors)) {
+  if (!validateOperands(opcode, operands.length, line, errors, instructionSet)) {
     return null;
   }
 
-  const [rawA, rawB] = operands;
+  const [rawA, rawB] = pickOperands(stmt, instructionSet);
 
   const a = rawA
     ? {
@@ -60,7 +63,8 @@ function makeInstruction(stmt, constants, labels, errors) {
   return { opcode, a, b, line };
 }
 
-export function assembleProgram(name, parsed, coreSize = 128) {
+export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
+  const instructionSet = getInstructionSet(options.instructionSet);
   const errors = [...parsed.errors];
   const constants = {};
   const labels = {};
@@ -104,7 +108,7 @@ export function assembleProgram(name, parsed, coreSize = 128) {
 
   const instructions = [];
   instructionStmts.forEach((stmt) => {
-    const instruction = makeInstruction(stmt, constants, labels, errors);
+    const instruction = makeInstruction(stmt, constants, labels, errors, instructionSet);
     if (instruction) {
       instructions.push(instruction);
     }

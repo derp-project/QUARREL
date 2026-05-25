@@ -1,17 +1,23 @@
-import { DIRECTIVES, OPCODES, normalizeOpcode } from '../simulator/types.js';
+import { DIRECTIVES, normalizeOpcode } from '../simulator/types.js';
+import { getInstructionSet, normalizeInstructionSetOpcode } from '../simulator/instructionSets.js';
 
 function stripComment(line) {
   const idx = line.indexOf(';');
   return idx >= 0 ? line.slice(0, idx) : line;
 }
 
-function looksLikeLabel(token, nextToken) {
+function isKnownOpcodeToken(token, instructionSet) {
+  const normalized = normalizeInstructionSetOpcode(token, instructionSet.id);
+  return instructionSet.opcodeSet.has(normalized);
+}
+
+function looksLikeLabel(token, nextToken, instructionSet) {
   if (!token) return false;
   if (token.endsWith(':')) return true;
   const up = normalizeOpcode(token);
   const nextUp = normalizeOpcode(nextToken);
-  if (OPCODES.has(up) || DIRECTIVES.has(up)) return false;
-  return OPCODES.has(nextUp) || DIRECTIVES.has(nextUp);
+  if (isKnownOpcodeToken(up, instructionSet) || DIRECTIVES.has(up)) return false;
+  return isKnownOpcodeToken(nextUp, instructionSet) || DIRECTIVES.has(nextUp);
 }
 
 function splitOperand(raw) {
@@ -22,7 +28,7 @@ function splitOperand(raw) {
   return { mode, value: value.trim() };
 }
 
-function parseStatement(line, lineNo) {
+function parseStatement(line, lineNo, instructionSet) {
   const clean = stripComment(line).trim();
   if (!clean) return null;
 
@@ -30,12 +36,12 @@ function parseStatement(line, lineNo) {
   let cursor = 0;
   let label = null;
 
-  if (looksLikeLabel(parts[0], parts[1])) {
+  if (looksLikeLabel(parts[0], parts[1], instructionSet)) {
     label = parts[0].replace(/:$/, '');
     cursor += 1;
   }
 
-  const opcode = normalizeOpcode(parts[cursor]);
+  const opcode = normalizeInstructionSetOpcode(parts[cursor], instructionSet.id);
   if (!opcode) {
     return null;
   }
@@ -57,19 +63,20 @@ function parseStatement(line, lineNo) {
   };
 }
 
-export function parseRedcode(source) {
+export function parseRedcode(source, options = {}) {
+  const instructionSet = getInstructionSet(options.instructionSet);
   const lines = String(source || '').split(/\r?\n/);
   const statements = [];
   const errors = [];
 
   lines.forEach((line, lineNo) => {
-    const stmt = parseStatement(line, lineNo);
+    const stmt = parseStatement(line, lineNo, instructionSet);
     if (!stmt) return;
 
     const isKnown =
       stmt.type === 'constant' ||
       stmt.type === 'directive' ||
-      OPCODES.has(stmt.opcode) ||
+      instructionSet.opcodeSet.has(stmt.opcode) ||
       DIRECTIVES.has(stmt.opcode);
 
     if (!isKnown) {

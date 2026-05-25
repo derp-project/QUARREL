@@ -45,6 +45,13 @@ app.innerHTML = `
         <input id="seed" type="number" min="0" max="9999999" value="0" title="Use the same seed + settings to replay deterministic outcomes." />
       </div>
       <div class="field">
+        <label for="instruction-set">Instruction Set</label>
+        <select id="instruction-set">
+          <option value="icws-94">ICWS '94 (extended)</option>
+          <option value="cwg-84">CWG 1984 (original 8)</option>
+        </select>
+      </div>
+      <div class="field">
         <label for="mode-select">Mode</label>
         <select id="mode-select"></select>
       </div>
@@ -208,6 +215,7 @@ const els = {
   maxCycles: document.querySelector('#max-cycles'),
   processLimit: document.querySelector('#process-limit'),
   seed: document.querySelector('#seed'),
+  instructionSet: document.querySelector('#instruction-set'),
   modeSelect: document.querySelector('#mode-select'),
   compile: document.querySelector('#compile-btn'),
   compileRun: document.querySelector('#compile-run'),
@@ -357,6 +365,9 @@ function applySharePayload(payload) {
   els.coreSize.value = String(payload.settings.coreSize);
   els.maxCycles.value = String(payload.settings.maxCycles);
   els.processLimit.value = String(payload.settings.processLimit);
+  if (payload.settings.instructionSet === 'cwg-84' || payload.settings.instructionSet === 'icws-94') {
+    els.instructionSet.value = payload.settings.instructionSet;
+  }
   els.seed.value = String(payload.seed);
 }
 
@@ -850,7 +861,8 @@ function getSettings() {
   return {
     coreSize: clampInt(els.coreSize.value, 128, 32, 1024),
     maxCycles: clampInt(els.maxCycles.value, 600, 50, 10000),
-    processLimit: clampInt(els.processLimit.value, 32, 1, 256)
+    processLimit: clampInt(els.processLimit.value, 32, 1, 256),
+    instructionSet: els.instructionSet.value === 'cwg-84' ? 'cwg-84' : 'icws-94'
   };
 }
 
@@ -896,7 +908,7 @@ function renderResults(trace, seed) {
     <p><strong>Reason:</strong> ${reasonMap[result.reason] ?? result.reason}</p>
     <p><strong>Cycles:</strong> ${result.cycles}</p>
     <p><strong>Seed:</strong> ${seed}</p>
-    <p><strong>Settings:</strong> core ${settings.coreSize}, max cycles ${settings.maxCycles}, process limit ${settings.processLimit}</p>
+    <p><strong>Settings:</strong> core ${settings.coreSize}, max cycles ${settings.maxCycles}, process limit ${settings.processLimit}, set ${settings.instructionSet}</p>
   `;
 }
 

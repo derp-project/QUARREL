@@ -5,12 +5,14 @@ import { executeInstruction } from './opcodeHandlers.js';
 import { makeEvent, makeFrame } from './recording.js';
 import { makeCycleLimitResult, makeTerminalResult } from './results.js';
 import { aliveWarriors, applyProcessOutcome, pickWarrior } from './scheduler.js';
+import { normalizeInstructionSet } from '../simulator/instructionSets.js';
 
 export function executeMatch(programA, programB, settings = {}) {
   const mergedSettings = {
     ...DEFAULT_SETTINGS,
     ...settings
   };
+  mergedSettings.instructionSet = normalizeInstructionSet(mergedSettings.instructionSet);
   const { coreSize, maxCycles, processLimit } = mergedSettings;
   const { core, warriors } = initializeBattlefield(programA, programB, coreSize);
 
@@ -35,7 +37,15 @@ export function executeMatch(programA, programB, settings = {}) {
 
     const pc = warrior.queue.shift();
     const instruction = cloneInstruction(core[pc].instruction);
-    const outcome = executeInstruction({ core, pc, instruction, warrior, coreSize, processLimit });
+    const outcome = executeInstruction({
+      core,
+      pc,
+      instruction,
+      warrior,
+      coreSize,
+      processLimit,
+      instructionSet: mergedSettings.instructionSet
+    });
     const scheduledOutcome = applyProcessOutcome(warrior, outcome, processLimit);
 
     events.push(makeEvent(cycle, warrior.id, pc, instruction, scheduledOutcome));

@@ -153,3 +153,122 @@ test('unknown opcode falls back to NOP behavior', () => {
   assert.deepEqual(warrior.queue, []);
   assert.equal(core[0].instruction.opcode, '???');
 });
+
+test('SUB immediate subtracts from destination B-field', () => {
+  const core = [cell(instruction('SUB', operand('#', 2), operand('$', 1)), 0), cell(dat(7), null)];
+  const warrior = { id: 0, queue: [] };
+
+  const outcome = executeInstruction({
+    core,
+    pc: 0,
+    instruction: core[0].instruction,
+    warrior,
+    coreSize: core.length,
+    processLimit: 8
+  });
+
+  assert.deepEqual(outcome, { nextPc: 1, writes: [1], died: false, spawned: null, spawnTarget: null });
+  assert.equal(core[1].instruction.b.value, 5);
+});
+
+test('DIV by zero kills current process and does not mutate destination', () => {
+  const core = [cell(instruction('DIV', operand('#', 0), operand('$', 1)), 0), cell(dat(9), null)];
+  const warrior = { id: 0, queue: [] };
+
+  const outcome = executeInstruction({
+    core,
+    pc: 0,
+    instruction: core[0].instruction,
+    warrior,
+    coreSize: core.length,
+    processLimit: 8
+  });
+
+  assert.deepEqual(outcome, { nextPc: 1, writes: [], died: true, spawned: null, spawnTarget: null });
+  assert.equal(core[1].instruction.b.value, 9);
+});
+
+test('CMP in ICWS-94 mode skips next instruction when values are equal', () => {
+  const core = [cell(instruction('CMP', operand('#', 4), operand('#', 4)), 0), cell(dat()), cell(dat())];
+  const warrior = { id: 0, queue: [] };
+
+  const outcome = executeInstruction({
+    core,
+    pc: 0,
+    instruction: core[0].instruction,
+    warrior,
+    coreSize: core.length,
+    processLimit: 8,
+    instructionSet: 'icws-94'
+  });
+
+  assert.equal(outcome.nextPc, 2);
+});
+
+test('SNE skips next instruction when values are not equal', () => {
+  const core = [cell(instruction('SNE', operand('#', 1), operand('#', 2)), 0), cell(dat()), cell(dat())];
+  const warrior = { id: 0, queue: [] };
+
+  const outcome = executeInstruction({
+    core,
+    pc: 0,
+    instruction: core[0].instruction,
+    warrior,
+    coreSize: core.length,
+    processLimit: 8
+  });
+
+  assert.equal(outcome.nextPc, 2);
+});
+
+test('CWG-84 JMZ checks A operand and jumps to B operand', () => {
+  const core = [cell(instruction('JMZ', operand('#', 0), operand('$', 2)), 0), cell(dat()), cell(dat())];
+  const warrior = { id: 0, queue: [] };
+
+  const outcome = executeInstruction({
+    core,
+    pc: 0,
+    instruction: core[0].instruction,
+    warrior,
+    coreSize: core.length,
+    processLimit: 8,
+    instructionSet: 'cwg-84'
+  });
+
+  assert.equal(outcome.nextPc, 2);
+});
+
+test('CWG-84 DJZ decrements A-target and jumps to B when result reaches zero', () => {
+  const core = [cell(instruction('DJZ', operand('$', 1), operand('$', 3)), 0), cell(dat(1), null), cell(dat()), cell(dat())];
+  const warrior = { id: 1, queue: [] };
+
+  const outcome = executeInstruction({
+    core,
+    pc: 0,
+    instruction: core[0].instruction,
+    warrior,
+    coreSize: core.length,
+    processLimit: 8,
+    instructionSet: 'cwg-84'
+  });
+
+  assert.deepEqual(outcome, { nextPc: 3, writes: [1], died: false, spawned: null, spawnTarget: null });
+  assert.equal(core[1].instruction.b.value, 0);
+});
+
+test('CWG-84 CMP skips next instruction when values differ', () => {
+  const core = [cell(instruction('CMP', operand('#', 1), operand('#', 2)), 0), cell(dat()), cell(dat())];
+  const warrior = { id: 0, queue: [] };
+
+  const outcome = executeInstruction({
+    core,
+    pc: 0,
+    instruction: core[0].instruction,
+    warrior,
+    coreSize: core.length,
+    processLimit: 8,
+    instructionSet: 'cwg-84'
+  });
+
+  assert.equal(outcome.nextPc, 2);
+});

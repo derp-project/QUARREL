@@ -1,5 +1,5 @@
 /**
- * @typedef {'DAT'|'MOV'|'ADD'|'JMP'|'JMZ'|'DJN'|'SPL'|'NOP'} Opcode
+ * @typedef {'DAT'|'MOV'|'ADD'|'SUB'|'JMP'|'JMZ'|'DJZ'|'DJN'|'CMP'|'SEQ'|'SNE'|'JMN'|'SLT'|'MUL'|'DIV'|'MOD'|'SPL'|'NOP'} Opcode
  * @typedef {'#'|'$'} AddressMode
  *
  * @typedef {Object} Operand
@@ -21,6 +21,7 @@
  * @property {number} coreSize
  * @property {number} maxCycles
  * @property {number} processLimit
+ * @property {'cwg-84'|'icws-94'} [instructionSet]
  *
  * @typedef {Object} CellState
  * @property {Instruction} instruction
@@ -31,7 +32,6 @@
  * @property {number[]} queue
  */
 
-export const OPCODES = new Set(['DAT', 'MOV', 'ADD', 'JMP', 'JMZ', 'DJN', 'SPL', 'NOP']);
 export const DIRECTIVES = new Set(['ORG', 'END', 'EQU']);
 
 export const DEFAULT_SETTINGS = Object.freeze({

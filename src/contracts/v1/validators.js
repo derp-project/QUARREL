@@ -119,6 +119,12 @@ export function validateMatchSpec(payload) {
     if (!isIntegerAtLeast(payload.settings.processLimit, 1)) {
       pushError(errors, 'settings.processLimit', 'expected integer >= 1');
     }
+    if (
+      payload.settings.instructionSet != null &&
+      !['cwg-84', 'icws-94'].includes(payload.settings.instructionSet)
+    ) {
+      pushError(errors, 'settings.instructionSet', 'expected one of cwg-84, icws-94');
+    }
   }
 
   validateWarriorRef(payload.warriorARef, 'warriorARef', errors);

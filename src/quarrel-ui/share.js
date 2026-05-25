@@ -50,6 +50,15 @@ export function decodeSharePayload(token) {
 }
 
 export function makeSharePayload({ warriorA, warriorB, settings, seed }) {
+  const encodedSettings = {
+    coreSize: settings.coreSize,
+    maxCycles: settings.maxCycles,
+    processLimit: settings.processLimit
+  };
+  if (settings.instructionSet != null) {
+    encodedSettings.instructionSet = settings.instructionSet;
+  }
+
   return {
     warriorA: {
       name: warriorA.name,
@@ -59,11 +68,7 @@ export function makeSharePayload({ warriorA, warriorB, settings, seed }) {
       name: warriorB.name,
       source: warriorB.source
     },
-    settings: {
-      coreSize: settings.coreSize,
-      maxCycles: settings.maxCycles,
-      processLimit: settings.processLimit
-    },
+    settings: encodedSettings,
     seed
   };
 }
@@ -82,6 +87,12 @@ export function validateSharePayload(payload) {
         errors.push(`Invalid settings.${field}`);
       }
     });
+    if (
+      payload.settings.instructionSet != null &&
+      !['cwg-84', 'icws-94'].includes(String(payload.settings.instructionSet))
+    ) {
+      errors.push('Invalid settings.instructionSet');
+    }
   }
   if (!Number.isFinite(Number(payload.seed))) {
     errors.push('Invalid seed.');

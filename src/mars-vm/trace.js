@@ -1,16 +1,19 @@
 import { assembleProgram } from '../redcode-parser/assembler.js';
 import { parseRedcode } from '../redcode-parser/parser.js';
 import { executeMatch } from './vm.js';
+import { normalizeInstructionSet } from '../simulator/instructionSets.js';
 
-function withProgram(name, source, coreSize) {
-  const parsed = parseRedcode(source);
-  return assembleProgram(name, parsed, coreSize);
+function withProgram(name, source, coreSize, instructionSet) {
+  const options = { instructionSet };
+  const parsed = parseRedcode(source, options);
+  return assembleProgram(name, parsed, coreSize, options);
 }
 
 export function runMatch(warriorA, warriorB, settings, seed = 0) {
   const coreSize = settings?.coreSize ?? 128;
-  const compiledA = withProgram(warriorA.name, warriorA.source, coreSize);
-  const compiledB = withProgram(warriorB.name, warriorB.source, coreSize);
+  const instructionSet = normalizeInstructionSet(settings?.instructionSet);
+  const compiledA = withProgram(warriorA.name, warriorA.source, coreSize, instructionSet);
+  const compiledB = withProgram(warriorB.name, warriorB.source, coreSize, instructionSet);
   const errors = [
     ...compiledA.errors.map((message) => `[${warriorA.name}] ${message}`),
     ...compiledB.errors.map((message) => `[${warriorB.name}] ${message}`)
@@ -29,6 +32,6 @@ export function runMatch(warriorA, warriorB, settings, seed = 0) {
     ok: true,
     seed,
     errors: [],
-    trace: executeMatch(compiledA, compiledB, settings)
+    trace: executeMatch(compiledA, compiledB, { ...settings, instructionSet })
   };
 }
