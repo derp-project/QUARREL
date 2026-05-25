@@ -7,7 +7,8 @@ function makeStepOutcome(pc, coreSize) {
     nextPc: mod(pc + 1, coreSize),
     writes: [],
     died: false,
-    spawned: null
+    spawned: null,
+    spawnTarget: null
   };
 }
 
@@ -82,15 +83,9 @@ function executeDjn({ core, pc, instruction, warrior, coreSize }) {
   return outcome;
 }
 
-function executeSpl({ pc, instruction, warrior, coreSize, processLimit }) {
+function executeSpl({ pc, instruction, coreSize }) {
   const outcome = makeStepOutcome(pc, coreSize);
-  const splitPc = resolveAddress(pc, instruction.a, coreSize);
-
-  if (warrior.queue.length < processLimit) {
-    warrior.queue.push(splitPc);
-    outcome.spawned = splitPc;
-  }
-
+  outcome.spawnTarget = resolveAddress(pc, instruction.a, coreSize);
   return outcome;
 }
 

@@ -11,3 +11,26 @@ export function pickWarrior(warriors, turn) {
 export function aliveWarriors(warriors) {
   return warriors.filter((warrior) => warrior.queue.length > 0);
 }
+
+export function applyProcessOutcome(warrior, outcome, processLimit) {
+  const scheduled = {
+    ...outcome,
+    spawned: null
+  };
+
+  if (outcome.died) {
+    return scheduled;
+  }
+
+  const availableSlots = processLimit - warrior.queue.length;
+  if (outcome.spawnTarget != null && availableSlots >= 2) {
+    warrior.queue.push(outcome.spawnTarget);
+    scheduled.spawned = outcome.spawnTarget;
+  }
+
+  if (warrior.queue.length < processLimit) {
+    warrior.queue.push(outcome.nextPc);
+  }
+
+  return scheduled;
+}

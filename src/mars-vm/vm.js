@@ -4,7 +4,7 @@ import { cloneInstruction } from './instructions.js';
 import { executeInstruction } from './opcodeHandlers.js';
 import { makeEvent, makeFrame } from './recording.js';
 import { makeCycleLimitResult, makeTerminalResult } from './results.js';
-import { aliveWarriors, pickWarrior } from './scheduler.js';
+import { aliveWarriors, applyProcessOutcome, pickWarrior } from './scheduler.js';
 
 export function executeMatch(programA, programB, settings = {}) {
   const mergedSettings = {
@@ -36,16 +36,13 @@ export function executeMatch(programA, programB, settings = {}) {
     const pc = warrior.queue.shift();
     const instruction = cloneInstruction(core[pc].instruction);
     const outcome = executeInstruction({ core, pc, instruction, warrior, coreSize, processLimit });
+    const scheduledOutcome = applyProcessOutcome(warrior, outcome, processLimit);
 
-    if (!outcome.died) {
-      warrior.queue.push(outcome.nextPc);
-    }
-
-    events.push(makeEvent(cycle, warrior.id, pc, instruction, outcome));
+    events.push(makeEvent(cycle, warrior.id, pc, instruction, scheduledOutcome));
 
     cycle += 1;
     turn = (turn + 1) % warriors.length;
-    frames.push(makeFrame(cycle, core, warriors, warrior.id, pc, outcome.writes));
+    frames.push(makeFrame(cycle, core, warriors, warrior.id, pc, scheduledOutcome.writes));
   }
 
   if (cycle >= maxCycles) {
