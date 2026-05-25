@@ -34,6 +34,5 @@ Documentation for contributors, maintainers, and architecture work.
 - Sprints: [docs/dev/archive/sprints](./archive/sprints/)
 
 ## Active Sprint Specs
-- [Sprint 4 - Spec Compliance](./sprint4-spec-compliance.md)
 - [Sprint 5 - Spec Compliance](./sprint5-spec-compliance.md)
 - [Sprint 6 - Spec Compliance](./sprint6-spec-compliance.md)

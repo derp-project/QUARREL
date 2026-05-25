@@ -129,3 +129,25 @@ test('[icws-94][modifiers] supports explicit and defaulted modifiers', () => {
   assert.equal(program.instructions[1].appliedModifier, 'AB');
   assert.equal(program.instructions[1].modifierDefaulted, true);
 });
+
+test('[icws-94][macros] FOR accepts EQU expressions and enforces guardrails', () => {
+  const okParsed = parseRedcode('step EQU 2\nidx FOR step+1\nDAT idx,0\nROF', { instructionSet: 'icws-94' });
+  const okProgram = assembleProgram('macro-ok', okParsed, 128, { instructionSet: 'icws-94' });
+  assert.equal(okParsed.errors.length, 0);
+  assert.equal(okProgram.errors.length, 0);
+  assert.equal(okProgram.instructions.length, 3);
+
+  const tooDeepSource = Array.from({ length: 17 }, () => 'L FOR 1')
+    .concat(['DAT 0,0'], Array.from({ length: 17 }, () => 'ROF'))
+    .join('\n');
+  const tooDeepParsed = parseRedcode(tooDeepSource, { instructionSet: 'icws-94' });
+  assert.ok(tooDeepParsed.errors.some((entry) => entry.includes('nesting limit exceeded')));
+});
+
+test('[icws-94][pseudo-op] PIN is parsed and assembly rejects unsupported p-space execution', () => {
+  const parsed = parseRedcode('PIN 3\nDAT 0,0', { instructionSet: 'icws-94' });
+  const program = assembleProgram('pin-icws', parsed, 128, { instructionSet: 'icws-94' });
+  assert.equal(parsed.errors.length, 0);
+  assert.equal(program.pin?.value, 3);
+  assert.ok(program.errors.some((entry) => entry.includes('PIN/p-space execution is not supported')));
+});

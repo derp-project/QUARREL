@@ -266,6 +266,7 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
   const instructionStmts = [];
   let originExpr = null;
   let originLine = 0;
+  let pinDirective = null;
   let ended = false;
 
   parsed.statements.forEach((stmt) => {
@@ -311,6 +312,22 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
       return;
     }
 
+    if (stmt.type === 'pseudo') {
+      if (stmt.opcode === 'PIN') {
+        if (stmt.operands.length !== 1) {
+          errors.push(`Line ${stmt.line}: PIN expects exactly 1 operand, got ${stmt.operands.length}.`);
+          return;
+        }
+        if (pinDirective) {
+          errors.push(`Line ${stmt.line}: Multiple PIN directives are not supported.`);
+          return;
+        }
+        const pinValue = resolveValue(stmt.operands[0]?.value, constants, labels, stmt.line, errors);
+        pinDirective = { line: stmt.line, value: pinValue };
+      }
+      return;
+    }
+
     instructionStmts.push(stmt);
   });
 
@@ -334,11 +351,15 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
   if (instructions.length === 0) {
     errors.push('Program contains no instructions.');
   }
+  if (pinDirective) {
+    errors.push(`Line ${pinDirective.line}: PIN/p-space execution is not supported by this simulator yet.`);
+  }
 
   return {
     name,
     origin: mod(origin, coreSize),
     instructions,
+    pin: pinDirective,
     errors
   };
 }

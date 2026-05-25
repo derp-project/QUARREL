@@ -32,6 +32,29 @@ test('cwg-84 rejects FOR/ROF with clear macro diagnostic', () => {
   assert.ok(parsed.errors[0].includes('FOR/ROF macro expansion is not supported'));
 });
 
+test('icws-94 FOR supports EQU-backed expressions and expands deterministically', () => {
+  const parsed = parseRedcode('step EQU 2\nidx FOR step+1\nDAT idx, 0\nROF', { instructionSet: 'icws-94' });
+  const program = assembleProgram('for-equ', parsed, 128, { instructionSet: 'icws-94' });
+
+  assert.equal(parsed.errors.length, 0, parsed.errors.join('; '));
+  assert.equal(program.errors.length, 0, program.errors.join('; '));
+  assert.equal(program.instructions.length, 3);
+  assert.deepEqual(
+    program.instructions.map((inst) => inst.a.value),
+    [1, 2, 3]
+  );
+});
+
+test('icws-94 FOR guardrails reject unknown expressions and oversized counts', () => {
+  const unknown = parseRedcode('loop FOR missing+1\nDAT 0,0\nROF', { instructionSet: 'icws-94' });
+  assert.equal(unknown.errors.length, 1);
+  assert.ok(unknown.errors[0].includes('known EQU symbols'));
+
+  const tooLarge = parseRedcode('loop FOR 5000\nDAT 0,0\nROF', { instructionSet: 'icws-94' });
+  assert.equal(tooLarge.errors.length, 1);
+  assert.ok(tooLarge.errors[0].includes('exceeds max'));
+});
+
 test('parser reports unmatched ROF and FOR with specific diagnostics', () => {
   const extraRof = parseRedcode('ROF', { instructionSet: 'icws-94' });
   assert.equal(extraRof.errors.length, 1);
@@ -78,8 +101,17 @@ test('cwg-84 mode legality matrix rejects invalid immediate address targets', ()
   assert.ok(program.errors.some((message) => message.includes('does not allow B-operand mode "#"')));
 });
 
-test('unsupported pseudo-op diagnostics are explicit', () => {
-  const parsed = parseRedcode('PIN 7', { instructionSet: 'icws-94' });
+test('PIN parses in icws-94 and fails assembly with explicit p-space diagnostic', () => {
+  const parsed = parseRedcode('PIN 7\nDAT 0,0', { instructionSet: 'icws-94' });
+  const program = assembleProgram('pin', parsed, 128, { instructionSet: 'icws-94' });
+
+  assert.equal(parsed.errors.length, 0);
+  assert.equal(program.pin?.value, 7);
+  assert.ok(program.errors.some((message) => message.includes('PIN/p-space execution is not supported')));
+});
+
+test('PIN remains rejected for cwg-84', () => {
+  const parsed = parseRedcode('PIN 7', { instructionSet: 'cwg-84' });
   assert.equal(parsed.errors.length, 1);
   assert.ok(parsed.errors[0].includes('Pseudo-op "PIN" is not supported'));
 });

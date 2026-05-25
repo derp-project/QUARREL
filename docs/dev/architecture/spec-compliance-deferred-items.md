@@ -6,8 +6,8 @@ Purpose: record intentional gaps so they are visible and not mistaken for regres
 
 | Item | Current State | Operational Impact | Why Deferred |
 | --- | --- | --- | --- |
-| ICWS pseudo-op `PIN` and p-space workflows | Not supported in parser/assembler | Warriors depending on pinning/p-space metadata will fail assembly with explicit diagnostics. | Out of Sprint 1-4 scope; requires additional runtime model and storage semantics. |
-| `FOR` repeat expressions beyond integer literals | Partially supported (`FOR <int>` only) | Warriors using symbolic or expression-based repeat counts are rejected. | Kept intentionally narrow to avoid implicit macro-language complexity before full macro spec pass. |
+| ICWS pseudo-op `PIN` and p-space workflows | `PIN` parses in `icws-94`, then assembly rejects due unsupported p-space runtime | Warriors depending on pinning/p-space metadata still fail assembly, but now with deterministic diagnostics and captured `PIN` metadata. | Full p-space execution model remains out of current simulator/runtime scope. |
+| Full macro-language parity beyond `FOR` expression expansion | Partially supported (`FOR` expression counts with known `EQU` symbols + guardrails) | Warriors relying on richer macro evaluation semantics may still fail preprocess/assembly. | Current implementation intentionally limits complexity (repeat caps and nesting bounds) pending broader macro spec pass. |
 | Full pMARS config variants (`94nop`, `94x`, etc.) as selectable profiles | Not exposed as runtime ruleset profiles | Users cannot select these profile-specific behavior bundles in UI/API yet. | Requires config/versioning design that should be handled as a dedicated feature epic. |
 | Seed-driven warrior placement/randomization | Seed accepted, placement currently deterministic and fixed-half-core | Seed does not currently alter start offsets; reproducibility exists, randomness profile does not. | Current product favors deterministic replay stability; randomized starts need explicit product decision and migration plan. |
 
