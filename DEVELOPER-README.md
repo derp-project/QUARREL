@@ -13,7 +13,7 @@ This document was originally intended for collaborators on github, but its prese
 
 If the files for SPRINT[1..n]_{epic_name_from_backref}.md already exist, read the first one (e.g, `SPRINT1_MVP.md`) and start implementing any open tasks within, marking the checkboxes with an [X] for each task you have completed in a pass. When there are no more open tasks in the SPRINT md file, move the completed sprint's file into `docs/dev/completed_sprints/`, then do a sanity check pass over your changes and write any discrepencies or other hand-off notes that you may have near the top of the next sprint's md file (e.g. SPRINT2_MVP.md) If there are no more SPRINTs for the EPIC, move the EPIC file in the completed_sprints/ directory as well, resolve any findings from your sanity check, nd come back so we can plan the next EPIC.
 
-If you find an EPIC md file but none of the Sprints described within it have corresponding task ("SPRINT{n}_{NAME}.md") files in either `docs/dev` or `docs/dev/completed`, take this as your cue to create the requisite SPRINT[1..n]_{name}.md files and populate them with the required task checklists. We will follow this process until app completion.
+If you find an EPIC md file but none of the Sprints described within it have corresponding task (`SPRINT{n}_{NAME}.md`) files in either `docs/dev` or `docs/dev/completed`, take this as your cue to create the requisite `SPRINT[1..n]_{name}.md` files and populate them with the required task checklists. We will follow this process until app completion.
 
 ## general guidance
 - We should aim for modularity (no "god" functions, clear separation of concerns, ease of maintenance and configurability) and use consistent style throughout, (though we have no explicit STYLE_GUIDE.md to adhere to yet.) 

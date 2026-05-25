@@ -3,6 +3,11 @@
 Audience: documentation maintainers.
 Purpose: track documentation revisions that affect onboarding, operations, or canonical guidance.
 
+## 2026-05-23 - DOCS Sprint 1
+- Added newcomer walkthrough, gap register, audience map, style baseline, and feature documentation inventory.
+- Added acronym/lore guardrails.
+- Archived completed `SPRINT1_DOCS.md`.
+
 ## 2026-05-23 - DOCS Sprint 2
 - Added developer first-30-minutes onboarding.
 - Added current system status and known limits.
@@ -29,11 +34,6 @@ Purpose: track documentation revisions that affect onboarding, operations, or ca
 - Split reference artifacts into `historical` and `warriors`.
 - Added `docs/index.md` as a canonical entry point and `docs/wiki-publishing-map.md` for wiki mirroring guidance.
 - Added temporary compatibility stubs at legacy paths to reduce link breakage during migration.
-
-## 2026-05-23 - DOCS Sprint 1
-- Added newcomer walkthrough, gap register, audience map, style baseline, and feature documentation inventory.
-- Added acronym/lore guardrails.
-- Archived completed `SPRINT1_DOCS.md`.
 
 ## Maintenance Rule
 Add an entry whenever docs change setup, operation, security/trust guidance, supported mode status, or user-facing workflows.
