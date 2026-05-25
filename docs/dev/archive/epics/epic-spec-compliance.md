@@ -6,8 +6,7 @@ Goal: bring QUARREL's Redcode parser/assembler/VM behavior into explicit, test-b
 
 ## Why This Epic Exists
 - We now support instruction-set selection and parse more real-world warrior syntax (including examples like `phoenix.red`).
-- Runtime behavior is still only partially compliant for advanced addressing and modifier semantics.
-- We need conformance by construction: ruleset-specific execution behavior, known differences documented, and regression coverage from historical examples.
+- We needed conformance by construction: ruleset-specific execution behavior, known differences documented, and regression coverage from historical examples.
 
 ## Sprints and Their Goals
 
@@ -33,7 +32,7 @@ SPEC_COMPLIANCE 4: Conformance Harness + Documentation
 
 SPEC_COMPLIANCE 5: Macro + P-Space Foundations
 - Expand ICWS'94 macro handling beyond integer-literal `FOR` counts (symbols/expressions with explicit bounds).
-- Define and implement `PIN` parsing/assembly behavior and minimum viable p-space runtime model.
+- Define `PIN` parsing/assembly behavior and explicit diagnostics, while separating full p-space runtime into a dedicated extension epic.
 - Add compliance tests and matrix updates for all newly supported macro/pseudo-op behavior.
 
 SPEC_COMPLIANCE 6: Profile Modes + Start Policy
@@ -41,8 +40,8 @@ SPEC_COMPLIANCE 6: Profile Modes + Start Policy
 - Decide and implement deterministic versus randomized start-position policy (including seeded behavior if enabled).
 - Extend parity and golden baselines to cover profile/ruleset combinations with clear migration notes.
 
-## Current Compliance Backlog (Post Sprint 4)
+## Current Compliance Backlog (Post Sprint 6)
 - `PIN`/p-space behavior is intentionally unsupported today.
-- Full p-space execution behavior remains out of scope (parser/assembler diagnostics exist; runtime model pending).
+- Full p-space execution behavior remains out of scope here (parser/assembler diagnostics exist; runtime model tracked in `docs/dev/epic-icws94-ext.md`).
 - Macro system supports expression-based `FOR` counts with guardrails; broader macro parity is still pending.
 - `94nop` profile is now available; broader pMARS profile coverage (for example `94x`) remains pending.
