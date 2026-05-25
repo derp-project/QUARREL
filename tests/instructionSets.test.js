@@ -12,6 +12,10 @@ test('cwg-84 parser accepts DJZ and rejects ICWS-94-only opcodes', () => {
   const bad = parseRedcode('SPL 1', { instructionSet: 'cwg-84' });
   assert.equal(bad.errors.length, 1);
   assert.ok(bad.errors[0].includes('Unknown opcode'));
+
+  const unsupportedMode = parseRedcode('MOV *1, 2', { instructionSet: 'cwg-84' });
+  assert.equal(unsupportedMode.errors.length, 1);
+  assert.ok(unsupportedMode.errors[0].includes('Address mode "*"'));
 });
 
 test('icws-94 parser accepts DJN/SPL and normalizes DJZ alias to DJN', () => {

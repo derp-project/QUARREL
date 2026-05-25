@@ -179,6 +179,12 @@ function makeInstruction(stmt, constants, labels, errors, instructionSet) {
     return null;
   }
 
+  const unsupportedMode = operands.find((operand) => operand && !instructionSet.addressModeSet.has(operand.mode));
+  if (unsupportedMode) {
+    errors.push(`Line ${line}: Address mode "${unsupportedMode.mode}" is not supported by ${instructionSet.id}.`);
+    return null;
+  }
+
   const [rawA, rawB] = pickOperands(stmt, instructionSet);
 
   const a = rawA

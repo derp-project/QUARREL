@@ -3,6 +3,7 @@
 ## Sprint 1 Sanity Check Notes
 - Addressing correctness is a prerequisite for opcode correctness; modifier work must use finalized addressing primitives.
 - Trace write recording now includes addressing side effects and opcode writes, which may change replay snapshots while improving fidelity.
+- `cwg-84` now gates unsupported advanced modes (`*`, `{`, `}`, `<`, `>`) at parse/assemble time.
 
 Goal: implement opcode modifier semantics and default-modifier behavior for ICWS'94 while preserving CWG '84 behavior.
 

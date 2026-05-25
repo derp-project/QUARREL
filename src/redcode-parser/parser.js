@@ -106,6 +106,19 @@ function parseStatement(line, lineNo, instructionSet) {
     .join(' ')
     .trim();
   const operands = operandText ? operandText.split(',').map((part) => splitOperand(part)) : [];
+  const unsupportedMode = operands.find((operand) => operand && !instructionSet.addressModeSet.has(operand.mode));
+  if (unsupportedMode) {
+    return {
+      type: 'invalid',
+      label,
+      opcode,
+      modifier: parsedOpcode.modifier,
+      operands,
+      line: lineNo + 1,
+      raw: clean,
+      error: `Address mode "${unsupportedMode.mode}" is not supported by ${instructionSet.id}`
+    };
+  }
 
   return {
     type: opcode === 'EQU' ? 'constant' : opcode === 'ORG' || opcode === 'END' ? 'directive' : 'instruction',

@@ -2,9 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const LIVE_DATA_DIR = path.join(ROOT, 'live-data');
-const LIVE_DB_PATH = path.join(LIVE_DATA_DIR, 'db.json');
-const LIVE_SCHEMA_PATH = path.join(LIVE_DATA_DIR, 'schema.json');
+const LIVE_DATA_ENV_VAR = 'QUARREL_LIVE_DATA_DIR';
 
 export const LIVE_SCHEMA_VERSION = 'v1';
 
@@ -27,7 +25,18 @@ function nowIso() {
   return new Date().toISOString();
 }
 
+function resolveLiveDataPaths() {
+  const configuredRoot = String(process.env[LIVE_DATA_ENV_VAR] || '').trim();
+  const liveDataDir = configuredRoot ? path.resolve(configuredRoot) : path.join(ROOT, 'live-data');
+  return {
+    LIVE_DATA_DIR: liveDataDir,
+    LIVE_DB_PATH: path.join(liveDataDir, 'db.json'),
+    LIVE_SCHEMA_PATH: path.join(liveDataDir, 'schema.json')
+  };
+}
+
 export function ensureLiveDataStore() {
+  const { LIVE_DATA_DIR, LIVE_DB_PATH, LIVE_SCHEMA_PATH } = resolveLiveDataPaths();
   fs.mkdirSync(LIVE_DATA_DIR, { recursive: true });
   if (!fs.existsSync(LIVE_SCHEMA_PATH)) {
     fs.writeFileSync(
@@ -58,6 +67,7 @@ export function ensureLiveDataStore() {
 }
 
 export function loadLiveDb() {
+  const { LIVE_DB_PATH } = resolveLiveDataPaths();
   ensureLiveDataStore();
   const parsed = JSON.parse(fs.readFileSync(LIVE_DB_PATH, 'utf8'));
   return {
@@ -72,6 +82,7 @@ export function loadLiveDb() {
 }
 
 export function saveLiveDb(db) {
+  const { LIVE_DB_PATH } = resolveLiveDataPaths();
   const safe = {
     ...cloneDefault(),
     ...db,
@@ -81,9 +92,5 @@ export function saveLiveDb(db) {
 }
 
 export function liveDataPaths() {
-  return {
-    LIVE_DATA_DIR,
-    LIVE_DB_PATH,
-    LIVE_SCHEMA_PATH
-  };
+  return resolveLiveDataPaths();
 }

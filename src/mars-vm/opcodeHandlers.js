@@ -1,6 +1,6 @@
 import { mod } from '../simulator/types.js';
 import { normalizeInstructionSet } from '../simulator/instructionSets.js';
-import { readValue, resolveAddress } from './addressing.js';
+import { applyDeferredAddressSideEffects, resolveAddress, resolveOperandRead, resolveOperandWriteAddress } from './addressing.js';
 import { cloneInstruction } from './instructions.js';
 
 function makeStepOutcome(pc, coreSize) {
@@ -13,6 +13,37 @@ function makeStepOutcome(pc, coreSize) {
   };
 }
 
+function makeAddressingContext({ core, pc, warrior, coreSize }, outcome) {
+  return {
+    core,
+    pc,
+    coreSize,
+    warriorId: warrior?.id ?? null,
+    writes: outcome.writes
+  };
+}
+
+function resolveReadOperand(addressing, operand) {
+  const deferredPost = [];
+  const resolved = resolveOperandRead(addressing, operand, deferredPost);
+  applyDeferredAddressSideEffects(addressing, deferredPost);
+  return resolved;
+}
+
+function resolveWriteOperand(addressing, operand) {
+  const deferredPost = [];
+  const resolved = resolveOperandWriteAddress(addressing, operand, deferredPost);
+  applyDeferredAddressSideEffects(addressing, deferredPost);
+  return resolved;
+}
+
+function toTargetAddress(pc, coreSize, operand, resolved) {
+  if (resolved.address == null) {
+    return resolveAddress(pc, operand, coreSize);
+  }
+  return resolved.address;
+}
+
 function executeDat({ pc, coreSize }) {
   return {
     ...makeStepOutcome(pc, coreSize),
@@ -20,35 +51,41 @@ function executeDat({ pc, coreSize }) {
   };
 }
 
-function executeMov({ core, pc, instruction, warrior, coreSize }) {
+function executeMov(context) {
+  const { core, pc, instruction, warrior, coreSize } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const dst = resolveAddress(pc, instruction.b, coreSize);
+  const addressing = makeAddressingContext(context, outcome);
+  const source = resolveReadOperand(addressing, instruction.a);
+  const destination = resolveWriteOperand(addressing, instruction.b);
+  const dst = toTargetAddress(pc, coreSize, instruction.b, destination);
 
-  if (instruction.a.mode === '#') {
+  if (source.immediate) {
     const target = cloneInstruction(core[dst].instruction);
-    target.b.value = instruction.a.value;
+    target.b.value = source.value;
     core[dst] = { instruction: target, owner: warrior.id };
   } else {
-    const src = resolveAddress(pc, instruction.a, coreSize);
-    core[dst] = { instruction: cloneInstruction(core[src].instruction), owner: warrior.id };
+    core[dst] = { instruction: cloneInstruction(core[source.address].instruction), owner: warrior.id };
   }
 
   outcome.writes.push(dst);
   return outcome;
 }
 
-function executeMath({ core, pc, instruction, warrior, coreSize, op, dieOnZeroDivisor = false }) {
+function executeMath(context, op, dieOnZeroDivisor = false) {
+  const { core, pc, instruction, warrior, coreSize } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const srcVal = readValue(core, pc, instruction.a, coreSize);
-  if (dieOnZeroDivisor && srcVal === 0) {
+  const addressing = makeAddressingContext(context, outcome);
+  const source = resolveReadOperand(addressing, instruction.a);
+  const destination = resolveWriteOperand(addressing, instruction.b);
+  const dst = toTargetAddress(pc, coreSize, instruction.b, destination);
+
+  if (dieOnZeroDivisor && source.value === 0) {
     outcome.died = true;
     return outcome;
   }
 
-  const dst = resolveAddress(pc, instruction.b, coreSize);
   const target = cloneInstruction(core[dst].instruction);
-
-  target.b.value = op(target.b.value, srcVal);
+  target.b.value = op(target.b.value, source.value);
   core[dst] = { instruction: target, owner: warrior.id };
   outcome.writes.push(dst);
 
@@ -56,74 +93,82 @@ function executeMath({ core, pc, instruction, warrior, coreSize, op, dieOnZeroDi
 }
 
 function executeAdd(context) {
-  return executeMath({ ...context, op: (dst, src) => dst + src });
+  return executeMath(context, (dst, src) => dst + src);
 }
 
 function executeSub(context) {
-  return executeMath({ ...context, op: (dst, src) => dst - src });
+  return executeMath(context, (dst, src) => dst - src);
 }
 
 function executeMul(context) {
-  return executeMath({ ...context, op: (dst, src) => dst * src });
+  return executeMath(context, (dst, src) => dst * src);
 }
 
 function executeDiv(context) {
-  return executeMath({
-    ...context,
-    op: (dst, src) => Math.trunc(dst / src),
-    dieOnZeroDivisor: true
-  });
+  return executeMath(context, (dst, src) => Math.trunc(dst / src), true);
 }
 
 function executeMod(context) {
-  return executeMath({
-    ...context,
-    op: (dst, src) => dst % src,
-    dieOnZeroDivisor: true
-  });
+  return executeMath(context, (dst, src) => dst % src, true);
 }
 
-function executeJmp({ pc, instruction, coreSize, instructionSet }) {
+function executeJmp(context) {
+  const { pc, instruction, coreSize, instructionSet } = context;
+  const outcome = makeStepOutcome(pc, coreSize);
+  const addressing = makeAddressingContext(context, outcome);
   const setId = normalizeInstructionSet(instructionSet);
   const targetOperand = setId === 'cwg-84' ? instruction.b : instruction.a;
-  return {
-    ...makeStepOutcome(pc, coreSize),
-    nextPc: resolveAddress(pc, targetOperand, coreSize)
-  };
+  const resolvedTarget = resolveWriteOperand(addressing, targetOperand);
+  outcome.nextPc = toTargetAddress(pc, coreSize, targetOperand, resolvedTarget);
+  return outcome;
 }
 
-function executeJmz({ core, pc, instruction, coreSize, instructionSet }) {
+function executeJmz(context) {
+  const { pc, instruction, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
+  const addressing = makeAddressingContext(context, outcome);
   const setId = normalizeInstructionSet(instructionSet);
   const testOperand = setId === 'cwg-84' ? instruction.a : instruction.b;
   const jumpOperand = setId === 'cwg-84' ? instruction.b : instruction.a;
-  const testVal = readValue(core, pc, testOperand, coreSize);
+  const aValue = resolveReadOperand(addressing, instruction.a);
+  const bValue = resolveReadOperand(addressing, instruction.b);
+  const testValue = testOperand === instruction.a ? aValue.value : bValue.value;
 
-  if (testVal === 0) {
-    outcome.nextPc = resolveAddress(pc, jumpOperand, coreSize);
+  if (testValue === 0) {
+    const jumpResolution = jumpOperand === instruction.a ? aValue : bValue;
+    outcome.nextPc = toTargetAddress(pc, coreSize, jumpOperand, jumpResolution);
   }
 
   return outcome;
 }
 
-function executeJmn({ core, pc, instruction, coreSize }) {
+function executeJmn(context) {
+  const { pc, instruction, coreSize } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const testVal = readValue(core, pc, instruction.b, coreSize);
+  const addressing = makeAddressingContext(context, outcome);
+  const aValue = resolveReadOperand(addressing, instruction.a);
+  const bValue = resolveReadOperand(addressing, instruction.b);
 
-  if (testVal !== 0) {
-    outcome.nextPc = resolveAddress(pc, instruction.a, coreSize);
+  if (bValue.value !== 0) {
+    outcome.nextPc = toTargetAddress(pc, coreSize, instruction.a, aValue);
   }
 
   return outcome;
 }
 
-function executeDjn({ core, pc, instruction, warrior, coreSize, instructionSet }) {
+function executeDjn(context) {
+  const { core, pc, instruction, warrior, coreSize, instructionSet } = context;
   const setId = normalizeInstructionSet(instructionSet);
   const outcome = makeStepOutcome(pc, coreSize);
+  const addressing = makeAddressingContext(context, outcome);
+  const aValue = resolveReadOperand(addressing, instruction.a);
+  const bValue = resolveReadOperand(addressing, instruction.b);
   const decrementOperand = setId === 'cwg-84' ? instruction.a : instruction.b;
   const jumpOperand = setId === 'cwg-84' ? instruction.b : instruction.a;
   const jumpWhenZero = setId === 'cwg-84';
-  const targetAddr = resolveAddress(pc, decrementOperand, coreSize);
+  const decrementResolution = decrementOperand === instruction.a ? aValue : bValue;
+  const jumpResolution = jumpOperand === instruction.a ? aValue : bValue;
+  const targetAddr = toTargetAddress(pc, coreSize, decrementOperand, decrementResolution);
   const target = cloneInstruction(core[targetAddr].instruction);
 
   target.b.value -= 1;
@@ -131,47 +176,56 @@ function executeDjn({ core, pc, instruction, warrior, coreSize, instructionSet }
   outcome.writes.push(targetAddr);
 
   if ((jumpWhenZero && target.b.value === 0) || (!jumpWhenZero && target.b.value !== 0)) {
-    outcome.nextPc = resolveAddress(pc, jumpOperand, coreSize);
+    outcome.nextPc = toTargetAddress(pc, coreSize, jumpOperand, jumpResolution);
   }
 
   return outcome;
 }
 
-function executeCmp({ core, pc, instruction, coreSize, instructionSet }) {
+function executeCmp(context) {
+  const { instruction, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const left = readValue(core, pc, instruction.a, coreSize);
-  const right = readValue(core, pc, instruction.b, coreSize);
+  const addressing = makeAddressingContext(context, outcome);
+  const aValue = resolveReadOperand(addressing, instruction.a);
+  const bValue = resolveReadOperand(addressing, instruction.b);
   const setId = normalizeInstructionSet(instructionSet);
-  const shouldSkip = setId === 'cwg-84' ? left !== right : left === right;
+  const shouldSkip = setId === 'cwg-84' ? aValue.value !== bValue.value : aValue.value === bValue.value;
   if (shouldSkip) {
     outcome.nextPc = mod(pc + 2, coreSize);
   }
   return outcome;
 }
 
-function executeSne({ core, pc, instruction, coreSize }) {
+function executeSne(context) {
+  const { instruction, pc, coreSize } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const left = readValue(core, pc, instruction.a, coreSize);
-  const right = readValue(core, pc, instruction.b, coreSize);
-  if (left !== right) {
+  const addressing = makeAddressingContext(context, outcome);
+  const aValue = resolveReadOperand(addressing, instruction.a);
+  const bValue = resolveReadOperand(addressing, instruction.b);
+  if (aValue.value !== bValue.value) {
     outcome.nextPc = mod(pc + 2, coreSize);
   }
   return outcome;
 }
 
-function executeSlt({ core, pc, instruction, coreSize }) {
+function executeSlt(context) {
+  const { instruction, pc, coreSize } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const left = readValue(core, pc, instruction.a, coreSize);
-  const right = readValue(core, pc, instruction.b, coreSize);
-  if (left < right) {
+  const addressing = makeAddressingContext(context, outcome);
+  const aValue = resolveReadOperand(addressing, instruction.a);
+  const bValue = resolveReadOperand(addressing, instruction.b);
+  if (aValue.value < bValue.value) {
     outcome.nextPc = mod(pc + 2, coreSize);
   }
   return outcome;
 }
 
-function executeSpl({ pc, instruction, coreSize }) {
+function executeSpl(context) {
+  const { pc, instruction, coreSize } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  outcome.spawnTarget = resolveAddress(pc, instruction.a, coreSize);
+  const addressing = makeAddressingContext(context, outcome);
+  const spawnOperand = resolveWriteOperand(addressing, instruction.a);
+  outcome.spawnTarget = toTargetAddress(pc, coreSize, instruction.a, spawnOperand);
   return outcome;
 }
 

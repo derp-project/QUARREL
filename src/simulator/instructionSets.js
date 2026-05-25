@@ -3,6 +3,7 @@ const INSTRUCTION_SET_DEFS = Object.freeze({
     id: 'cwg-84',
     label: 'Core War Guidelines 1984',
     opcodes: ['DAT', 'MOV', 'ADD', 'SUB', 'JMP', 'JMZ', 'DJZ', 'CMP'],
+    addressModes: ['#', '$', '@'],
     operandRules: {
       DAT: [0, 2],
       MOV: [2, 2],
@@ -22,6 +23,7 @@ const INSTRUCTION_SET_DEFS = Object.freeze({
     id: 'icws-94',
     label: "ICWS '94 Draft",
     opcodes: ['DAT', 'MOV', 'ADD', 'SUB', 'MUL', 'DIV', 'MOD', 'JMP', 'JMZ', 'JMN', 'DJN', 'CMP', 'SEQ', 'SNE', 'SLT', 'SPL', 'NOP'],
+    addressModes: ['#', '$', '*', '@', '{', '}', '<', '>'],
     operandRules: {
       DAT: [0, 2],
       MOV: [2, 2],
@@ -62,6 +64,8 @@ function freezeInstructionSet(def) {
     ...def,
     opcodes: Object.freeze([...def.opcodes]),
     opcodeSet: new Set(def.opcodes),
+    addressModes: Object.freeze([...def.addressModes]),
+    addressModeSet: new Set(def.addressModes),
     operandRules: Object.freeze({ ...def.operandRules }),
     oneOperandTarget: Object.freeze({ ...def.oneOperandTarget })
   });
