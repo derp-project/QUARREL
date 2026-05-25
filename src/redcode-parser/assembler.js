@@ -161,6 +161,32 @@ function validateOperands(opcode, count, line, errors, instructionSet) {
   return true;
 }
 
+function validateOperandModeMatrix(opcode, a, b, line, errors, instructionSet) {
+  if (instructionSet.id !== 'cwg-84') {
+    return true;
+  }
+
+  const modeError = (operandName, mode) =>
+    `Line ${line}: ${opcode} does not allow ${operandName}-operand mode "${mode}" in ${instructionSet.id}.`;
+
+  if (['MOV', 'ADD', 'SUB', 'CMP', 'JMP', 'JMZ'].includes(opcode) && b.mode === '#') {
+    errors.push(modeError('B', b.mode));
+    return false;
+  }
+  if (opcode === 'DJZ') {
+    if (a.mode === '#') {
+      errors.push(modeError('A', a.mode));
+      return false;
+    }
+    if (b.mode === '#') {
+      errors.push(modeError('B', b.mode));
+      return false;
+    }
+  }
+
+  return true;
+}
+
 function pickOperands(stmt, instructionSet) {
   const [rawFirst, rawSecond] = stmt.operands;
   if (stmt.operands.length !== 1) {
@@ -216,6 +242,10 @@ function makeInstruction(stmt, constants, labels, errors, instructionSet) {
     return null;
   }
 
+  if (!validateOperandModeMatrix(opcode, a, b, line, errors, instructionSet)) {
+    return null;
+  }
+
   return {
     opcode,
     modifier: stmt.modifier ?? null,
@@ -232,10 +262,15 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
   const errors = [...parsed.errors];
   const constants = {};
   const labels = {};
+  const constantDefs = [];
   const instructionStmts = [];
-  let origin = 0;
+  let originExpr = null;
+  let originLine = 0;
+  let ended = false;
 
   parsed.statements.forEach((stmt) => {
+    if (ended) return;
+
     if (stmt.label) {
       labels[stmt.label] = instructionStmts.length;
     }
@@ -249,22 +284,44 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
         errors.push(`Line ${stmt.line}: EQU requires a label name.`);
         return;
       }
-      const constantValue = stmt.operands[0]?.value;
-      constants[stmt.label] = resolveValue(constantValue, constants, labels, stmt.line, errors);
+      if (stmt.operands.length !== 1) {
+        errors.push(`Line ${stmt.line}: EQU expects exactly 1 operand, got ${stmt.operands.length}.`);
+        return;
+      }
+      constantDefs.push({
+        name: stmt.label,
+        expr: stmt.operands[0]?.value,
+        line: stmt.line
+      });
       return;
     }
 
     if (stmt.type === 'directive') {
       if (stmt.opcode === 'ORG' || stmt.opcode === 'END') {
-        if (stmt.operands.length > 0) {
-          origin = resolveValue(stmt.operands[0]?.value, constants, labels, stmt.line, errors);
+        if (stmt.operands.length > 1) {
+          errors.push(`Line ${stmt.line}: ${stmt.opcode} expects at most 1 operand, got ${stmt.operands.length}.`);
+        } else if (stmt.operands.length === 1) {
+          originExpr = stmt.operands[0]?.value;
+          originLine = stmt.line;
         }
+      }
+      if (stmt.opcode === 'END') {
+        ended = true;
       }
       return;
     }
 
     instructionStmts.push(stmt);
   });
+
+  constantDefs.forEach((entry) => {
+    constants[entry.name] = resolveValue(entry.expr, constants, labels, entry.line, errors);
+  });
+
+  let origin = 0;
+  if (originExpr != null) {
+    origin = resolveValue(originExpr, constants, labels, originLine, errors);
+  }
 
   const instructions = [];
   instructionStmts.forEach((stmt) => {

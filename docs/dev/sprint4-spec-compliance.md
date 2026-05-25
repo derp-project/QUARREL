@@ -3,6 +3,9 @@
 ## Sprint 3 Sanity Check Notes
 - At this stage, most remaining risk should be behavioral drift, not missing syntax.
 - We should resist adding new features without expanding the conformance matrix in the same PR.
+- Parser now expands ICWS'94 `FOR`/`ROF` macros (integer-literal repeat counts) and emits explicit diagnostics for unmatched or unsupported macro usage.
+- Assembler now enforces CWG'84 operand-mode legality checks and applies `END` as an assembly terminator.
+- Historical fixture coverage now includes successful `phoenix.red`, `silkwarrior13.red`, `timescape.red` and expected-failure macro gating under `cwg-84`.
 
 Goal: establish a durable conformance harness and documentation baseline for both specs.
 

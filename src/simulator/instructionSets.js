@@ -34,7 +34,7 @@ const INSTRUCTION_SET_DEFS = Object.freeze({
       MUL: [2, 2],
       DIV: [2, 2],
       MOD: [2, 2],
-      JMP: [1, 1],
+      JMP: [1, 2],
       JMZ: [2, 2],
       JMN: [2, 2],
       DJN: [2, 2],
