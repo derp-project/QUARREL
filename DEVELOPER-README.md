@@ -12,7 +12,7 @@ If the files for SPRINT[1..n]_{epic_name_from_backref}.md already exist, read th
 If you find an EPIC md file but none of the Sprints described within it have corresponding task ("SPRINT{n}_{NAME}.md") files in either `docs/dev` or `docs/dev/completed`, take this as your cue to create the requisite SPRINT[1..n]_{name}.md files and populate them with the required task checklists. We will follow this process until app completion.
 
 ## general guidiance
-- We should aim for modularity (no "god" functions, clear separation of concerns, easae of maintenance and configurability) and use consistent style throughout, (though we have no explicit STYLE_GUIDE.md to adhere to yet.) 
+- We should aim for modularity (no "god" functions, clear separation of concerns, ease of maintenance and configurability) and use consistent style throughout, (though we have no explicit STYLE_GUIDE.md to adhere to yet.) 
 - We should not bring in extraneous frameworks without prior justification; if you see a pattern or cconcept that would benefit by using a certain framework or library, stop for discussion of the topic before writing code that would make use of it. 
 - You can keep a "scratchpad" md file you append to as needed if you find yourself making  a choice that you think documenting would bve helpful to new devs - LLMs or humans and future us! 
 - If you find a place where some automated testing makes sense, you may write those tests for which we will setup CI/CD, pre-commit hooks, etc at some point later.
