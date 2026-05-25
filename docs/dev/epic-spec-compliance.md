@@ -30,3 +30,19 @@ SPEC_COMPLIANCE 4: Conformance Harness + Documentation
 - Build a corpus-driven conformance suite (historical warriors + targeted fixtures).
 - Add pass/fail matrix by spec and feature area.
 - Document intentionally unsupported features (if any) and migration notes.
+
+SPEC_COMPLIANCE 5: Macro + P-Space Foundations
+- Expand ICWS'94 macro handling beyond integer-literal `FOR` counts (symbols/expressions with explicit bounds).
+- Define and implement `PIN` parsing/assembly behavior and minimum viable p-space runtime model.
+- Add compliance tests and matrix updates for all newly supported macro/pseudo-op behavior.
+
+SPEC_COMPLIANCE 6: Profile Modes + Start Policy
+- Introduce selectable compatibility profiles (for example `94nop`/`94x`) with explicit feature flags and docs.
+- Decide and implement deterministic versus randomized start-position policy (including seeded behavior if enabled).
+- Extend parity and golden baselines to cover profile/ruleset combinations with clear migration notes.
+
+## Current Compliance Backlog (Post Sprint 4)
+- `PIN`/p-space behavior is intentionally unsupported today.
+- `FOR` currently accepts only non-negative integer literals.
+- pMARS profile variants are not yet surfaced as selectable runtime profiles.
+- Match seed is accepted but does not currently influence warrior placement.

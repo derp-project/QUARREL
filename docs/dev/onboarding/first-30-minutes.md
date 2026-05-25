@@ -56,6 +56,9 @@ Opcode/ruleset path (high-signal for simulator work):
 - `src/redcode-parser/assembler.js`: label/constant resolution and instruction object assembly.
 - `src/mars-vm/opcodeHandlers.js`: runtime opcode semantics.
 - `tests/instructionSets.test.js` and `tests/marsVmOpcodes.test.js`: instruction-set and opcode behavior coverage.
+- `tests/specComplianceBuckets.test.js`: tagged coverage by ruleset and feature category.
+- `tests/goldenTraces.test.js`: strategy-archetype golden baselines.
+- `tests/parity.test.js`: Local/Postal/Live contract parity checks under both instruction sets.
 
 ## 15-20 Minutes: Understand Operations
 Postal mode:
@@ -75,6 +78,8 @@ Live alpha:
 - Admin/operator docs: `docs/admin/index.md`
 - Developer docs: `docs/dev/index.md`
 - Architecture docs: `docs/dev/architecture/index.md`
+- Conformance matrix: `docs/dev/architecture/spec-compliance-matrix.md`
+- Deferred items: `docs/dev/architecture/spec-compliance-deferred-items.md`
 - Documentation process archive: `docs/dev/archive/`
 - Gap register: `docs/dev/docs-program/quality/gap-register.md`
 - Feature inventory: `docs/dev/product/feature-coverage-matrix.md`
@@ -89,10 +94,10 @@ Before handing off:
 1. Run `npm test`.
 2. If you touched docs, run a local Markdown link check or manually inspect changed links.
 3. Check `git status --short`.
-4. If tests touched `live-data/db.json`, restore it unless the data change is intentional.
+4. If a test must target a specific datastore path, set `QUARREL_LIVE_DATA_DIR` explicitly before running it.
 
 ## Common First-Hour Snags
 - If Postal returns `Postal mode not configured`, save token/repo settings in `Postal Controls` first.
 - If Live appears as `Live (coming soon)`, enable `Live Alpha Enabled` and save Live config, then refresh if needed.
-- If a Live test rewrites `live-data/db.json`, that is a test artifact, not usually a source change.
+- Tests default to a temporary live-data directory via `tests/global.setup.mjs`, so committed `live-data/` files should remain unchanged.
 - If a docs page uses a QU* acronym, look for the plain-language label nearby. Acronyms are flavor, not required protocol knowledge.

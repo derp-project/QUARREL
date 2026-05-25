@@ -25,7 +25,15 @@ Documentation for contributors, maintainers, and architecture work.
 
 ## Architecture
 - [Architecture Index](./architecture/index.md)
+- [Spec Compliance Matrix](./architecture/spec-compliance-matrix.md)
+- [Spec Compliance Deferred Items](./architecture/spec-compliance-deferred-items.md)
+- [Spec Compliance Handoff Checklist](./architecture/spec-compliance-handoff-checklist.md)
 
 ## Archive
 - Epics: [docs/dev/archive/epics](./archive/epics/)
 - Sprints: [docs/dev/archive/sprints](./archive/sprints/)
+
+## Active Sprint Specs
+- [Sprint 4 - Spec Compliance](./sprint4-spec-compliance.md)
+- [Sprint 5 - Spec Compliance](./sprint5-spec-compliance.md)
+- [Sprint 6 - Spec Compliance](./sprint6-spec-compliance.md)
