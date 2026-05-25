@@ -18,6 +18,10 @@ If you find an EPIC md file but none of the Sprints described within it have cor
 ## general guidance
 - We should aim for modularity (no "god" functions, clear separation of concerns, ease of maintenance and configurability) and use consistent style throughout, (though we have no explicit STYLE_GUIDE.md to adhere to yet.) 
 - We should not bring in extraneous frameworks without prior justification; if you see a pattern or cconcept that would benefit by using a certain framework or library, stop for discussion of the topic before writing code that would make use of it. 
+- Prefer thin orchestration over blunt dispatch blocks. Large `switch`/`case` or `if/else` dispatchers should usually be replaced with lookup tables, handler registries, or small strategy modules.
+- Core loops should coordinate state flow, not embed every behavior inline.
+- Opcode/command/protocol-specific behavior should live in named handlers with narrow inputs and explicit outputs.
+- A function is becoming too large when adding one new behavior requires reading unrelated cases, setup, event recording, and result handling in the same body.
 - You can keep a "scratchpad" md file you append to as needed if you find yourself making  a choice that you think documenting would bve helpful to new devs - LLMs or humans and future us! 
 - If you find a place where some automated testing makes sense, you may write those tests for which we will setup CI/CD, pre-commit hooks, etc at some point later.
 
