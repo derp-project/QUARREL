@@ -32,3 +32,14 @@ DOCS 3: Wiki/bootstrap publishing and legacy references
 - Admin can bootstrap and operate scheduled adjudication from docs alone.
 - Developers can find architecture, contracts, and runbooks from indexes quickly.
 - Wiki or equivalent published structure exists and is linked from repo docs.
+
+## Completion Summary (2026-05-24)
+- DOCS Sprint 1 completed newcomer audit, gap register, audience mapping, and style baseline.
+- DOCS Sprint 2 delivered onboarding expansion, runbooks, status/config references, and troubleshooting guides.
+- DOCS Sprint 3 delivered wiki/equivalent bootstrap pages, curated historical references, finalized feature matrix, QA pass, maintenance SOP, and limitations/future-work tracking.
+
+## Next Epic Recommendations
+1. Align docs with Postal auth migration and trust model changes when OAuth/GitHub App is implemented.
+2. Introduce automated docs checks in CI (link validation and docs-impact policy checks).
+3. Add a first-class Redcode primer/tutorial path for new competitors.
+4. Revisit Live-mode docs only when security hardening and production readiness milestones are met.

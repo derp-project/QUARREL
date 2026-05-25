@@ -37,3 +37,8 @@ No broken local Markdown links were found in the current docs/index set during S
 - `DOC-M2` resolved for alpha scope by `docs/user/LIVE_ALPHA_GUIDE.md` plus admin rollback links.
 - `DOC-M3` resolved by `docs/dev/CONFIG_REFERENCE.md`.
 - `DOC-M4` resolved by `docs/dev/DOCS_CHANGELOG.md`.
+
+## Sprint 3 Resolution Notes
+- `DOC-H5` resolved by finalizing `docs/dev/FEATURE_DOC_INVENTORY.md` as the canonical coverage matrix and adding explicit remaining gaps.
+- `DOC-M5` resolved by curated reference guidance in `docs/reference/index.md`.
+- `DOC-L1` revalidated in Sprint 3 QA and maintained via `docs/dev/DOCS_MAINTENANCE_SOP.md` acceptance criteria.

@@ -12,6 +12,15 @@ Purpose: track documentation revisions that affect onboarding, operations, or ca
 - Added admin playtest checklist and troubleshooting decision trees.
 - Updated user/admin/developer indexes and player README routing.
 
+## 2026-05-24 - DOCS Sprint 3
+- Added wiki/equivalent mirror structure under `docs/wiki/` with audience landing pages.
+- Added canonical repo-to-wiki link map.
+- Curated historical references with context and relevance tags in `docs/reference/index.md`.
+- Finalized feature coverage matrix and recorded remaining documentation gaps.
+- Added Sprint 3 newcomer QA findings and docs maintenance SOP.
+- Added explicit Postal/Live limitations and future-work tracker.
+- Archived completed `SPRINT3_DOCS.md` and `EPIC_DOCS.md`.
+
 ## 2026-05-23 - DOCS Sprint 1
 - Added newcomer walkthrough, gap register, audience map, style baseline, and feature documentation inventory.
 - Added acronym/lore guardrails.

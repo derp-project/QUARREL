@@ -48,10 +48,12 @@ You never need acronym expansions to use the product. They are texture and satir
 - Architecture docs: [`docs/dev/arch/index.md`](./docs/dev/arch/index.md)
 - Admin/hosting docs: [`docs/admin/index.md`](./docs/admin/index.md)
 - User/playtest docs: [`docs/user/index.md`](./docs/user/index.md)
+- Wiki bootstrap mirror: [`docs/wiki/index.md`](./docs/wiki/index.md)
+- Historical references guide: [`docs/reference/index.md`](./docs/reference/index.md)
 - Current system status: [`docs/dev/CURRENT_SYSTEM_STATUS.md`](./docs/dev/CURRENT_SYSTEM_STATUS.md)
 - Config reference: [`docs/dev/CONFIG_REFERENCE.md`](./docs/dev/CONFIG_REFERENCE.md)
 
 ## Status
 MVP Sprints 1-7 are completed and archived in `docs/dev/completed/`.
 
-Current focus is DOCS Sprint 2: onboarding, playtest runbooks, troubleshooting, and configuration clarity.
+Current focus moves beyond the completed DOCS Epic into product polish and feature iteration.
