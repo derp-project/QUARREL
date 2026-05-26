@@ -57,16 +57,19 @@ body {
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.18em;
-  font-size: 0.68rem;
+  font-size: 0.78rem;
   color: var(--muted);
 }
 
 h1 {
   margin: 0.18rem 0 0.3rem;
   font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 500;
   font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  text-transform: uppercase;
   letter-spacing: 0.02em;
-  color: #f0e1b5;
+  color: #e4d3a0;
+  /*color: #f0e1b5; */
 }
 
 h2 {
@@ -88,6 +91,12 @@ h2 {
   display: flex;
   align-items: center;
   gap: 0.38rem;
+}
+
+.hero-nav {
+  display: grid;
+  justify-items: end;
+  gap: 0.28rem;
 }
 
 .tab-btn {
@@ -309,6 +318,37 @@ button:hover,
   gap: 0.5rem;
 }
 
+.config-subtabs {
+  margin-top: 0;
+  display: none;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.config-subtabs .tab-btn {
+  padding: 0.2rem 0.42rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  border-radius: 4px;
+  line-height: 1.1;
+}
+
+.config-subtabs.is-visible {
+  display: flex;
+}
+
+.config-subtabs[hidden] {
+  display: none !important;
+}
+
+.config-pane {
+  display: none;
+}
+
+.config-pane.is-active {
+  display: block;
+}
+
 .span-all {
   grid-column: 1 / -1;
 }
@@ -494,6 +534,14 @@ button:hover,
   }
 
   .top-tabs {
+    justify-content: flex-start;
+  }
+
+  .hero-nav {
+    justify-items: start;
+  }
+
+  .config-subtabs {
     justify-content: flex-start;
   }
 

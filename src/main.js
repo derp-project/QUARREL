@@ -37,10 +37,16 @@ app.innerHTML = `
         <h1>Redcode Arena</h1>
 <!-- //        <p class="lede">Deterministic duel playback with a compact, old-school arena debugger.</p> // -->
       </div>
-      <nav class="top-tabs" aria-label="Primary views">
-        <button id="tab-arena-btn" class="tab-btn is-active" data-tab-target="arena">Arena</button>
-        <button id="tab-config-btn" class="tab-btn" data-tab-target="configuration">Configuration</button>
-      </nav>
+      <div class="hero-nav">
+        <nav class="top-tabs" aria-label="Primary views">
+          <button id="tab-arena-btn" class="tab-btn is-active" data-tab-target="arena">Arena</button>
+          <button id="tab-config-btn" class="tab-btn" data-tab-target="configuration">Configuration</button>
+        </nav>
+        <nav id="config-subtabs" class="config-subtabs" aria-label="Configuration sections" hidden>
+          <button id="config-warrior-btn" class="tab-btn is-active" data-config-pane="warrior">Warrior</button>
+          <button id="config-postal-btn" class="tab-btn" data-config-pane="postal">Postal</button>
+        </nav>
+      </div>
     </header>
 
     <section id="tab-arena" class="tab-page is-active" data-tab-page="arena">
@@ -138,111 +144,115 @@ app.innerHTML = `
         <p class="hint span-all">Flow: set options, tune warriors, then switch to Arena for compile/playback.</p>
       </section>
 
-      <section class="editors">
-        <article class="panel editor-card editor-a">
-          <h2>Warrior A</h2>
-          <input id="name-a" value="Alpha" />
-          <textarea id="src-a" spellcheck="false"></textarea>
-        </article>
-        <article class="panel editor-card editor-b">
-          <h2>Warrior B</h2>
-          <input id="name-b" value="Bravo" />
-          <textarea id="src-b" spellcheck="false"></textarea>
-        </article>
+      <section id="config-pane-warrior" class="config-pane is-active" data-config-pane="warrior">
+        <section class="editors">
+          <article class="panel editor-card editor-a">
+            <h2>Warrior A</h2>
+            <input id="name-a" value="Alpha" />
+            <textarea id="src-a" spellcheck="false"></textarea>
+          </article>
+          <article class="panel editor-card editor-b">
+            <h2>Warrior B</h2>
+            <input id="name-b" value="Bravo" />
+            <textarea id="src-b" spellcheck="false"></textarea>
+          </article>
+        </section>
+
+        <section class="panel library">
+          <h2>Warrior Library</h2>
+          <p class="hint">Built-ins are read-only. Duplicate one to customize your own variant.</p>
+          <select id="library-list" size="7"></select>
+          <div class="library-actions">
+            <button id="load-a">Load -> A</button>
+            <button id="load-b">Load -> B</button>
+            <button id="save-a">Save A</button>
+            <button id="save-b">Save B</button>
+            <button id="new-warrior">New</button>
+            <button id="rename-warrior">Rename</button>
+            <button id="duplicate-warrior">Duplicate</button>
+            <button id="delete-warrior">Delete</button>
+            <button id="export-warrior">Export .red</button>
+            <button id="import-warrior">Import .red</button>
+          </div>
+          <input id="import-input" type="file" accept=".red,.txt,text/plain" hidden />
+          <p id="library-message" class="hint"></p>
+        </section>
       </section>
 
-      <section class="panel library">
-        <h2>Warrior Library</h2>
-        <p class="hint">Built-ins are read-only. Duplicate one to customize your own variant.</p>
-        <select id="library-list" size="7"></select>
-        <div class="library-actions">
-          <button id="load-a">Load -> A</button>
-          <button id="load-b">Load -> B</button>
-          <button id="save-a">Save A</button>
-          <button id="save-b">Save B</button>
-          <button id="new-warrior">New</button>
-          <button id="rename-warrior">Rename</button>
-          <button id="duplicate-warrior">Duplicate</button>
-          <button id="delete-warrior">Delete</button>
-          <button id="export-warrior">Export .red</button>
-          <button id="import-warrior">Import .red</button>
-        </div>
-        <input id="import-input" type="file" accept=".red,.txt,text/plain" hidden />
-        <p id="library-message" class="hint"></p>
-      </section>
-
-      <section id="postal-panel" class="panel postal">
-        <h2>Postal Controls</h2>
-        <p class="hint">Used in Postal mode to configure GitHub repo/token and submit ranked operations.</p>
-        <ol id="postal-timeline" class="postal-timeline">
-          <li data-stage="config">Configured</li>
-          <li data-stage="submit">Warriors Submitted</li>
-          <li data-stage="queue">Match Queued</li>
-          <li data-stage="running">Adjudicating</li>
-          <li data-stage="complete">Completed</li>
-        </ol>
-        <p id="postal-guide" class="hint"></p>
-        <div class="postal-grid">
-          <div class="field">
-            <label for="postal-token">GitHub Token</label>
-            <input id="postal-token" type="password" placeholder="ghp_..." />
+      <section id="config-pane-postal" class="config-pane" data-config-pane="postal">
+        <section id="postal-panel" class="panel postal">
+          <h2>Postal Controls</h2>
+          <p class="hint">Used in Postal mode to configure GitHub repo/token and submit ranked operations.</p>
+          <ol id="postal-timeline" class="postal-timeline">
+            <li data-stage="config">Configured</li>
+            <li data-stage="submit">Warriors Submitted</li>
+            <li data-stage="queue">Match Queued</li>
+            <li data-stage="running">Adjudicating</li>
+            <li data-stage="complete">Completed</li>
+          </ol>
+          <p id="postal-guide" class="hint"></p>
+          <div class="postal-grid">
+            <div class="field">
+              <label for="postal-token">GitHub Token</label>
+              <input id="postal-token" type="password" placeholder="ghp_..." />
+            </div>
+            <div class="field">
+              <label for="postal-owner">Repo Owner</label>
+              <input id="postal-owner" placeholder="owner" />
+            </div>
+            <div class="field">
+              <label for="postal-repo">Repo Name</label>
+              <input id="postal-repo" placeholder="repo" />
+            </div>
+            <div class="field">
+              <label for="postal-branch">Branch</label>
+              <input id="postal-branch" value="main" />
+            </div>
           </div>
-          <div class="field">
-            <label for="postal-owner">Repo Owner</label>
-            <input id="postal-owner" placeholder="owner" />
+          <div class="postal-grid">
+            <div class="field">
+              <label for="live-base-url">Live Base URL</label>
+              <input id="live-base-url" value="http://127.0.0.1:8787" />
+            </div>
+            <div class="field">
+              <label for="live-alpha-enabled">Live Alpha Enabled</label>
+              <select id="live-alpha-enabled">
+                <option value="0">Disabled</option>
+                <option value="1">Enabled</option>
+              </select>
+            </div>
           </div>
-          <div class="field">
-            <label for="postal-repo">Repo Name</label>
-            <input id="postal-repo" placeholder="repo" />
+          <div class="postal-grid">
+            <div class="field">
+              <label for="postal-author">Submit Author Login</label>
+              <input id="postal-author" placeholder="github login" />
+            </div>
+            <div class="field">
+              <label for="postal-owner-a">Warrior A Owner</label>
+              <input id="postal-owner-a" placeholder="owner for A warrior ref" />
+            </div>
+            <div class="field">
+              <label for="postal-owner-b">Warrior B Owner</label>
+              <input id="postal-owner-b" placeholder="owner for B warrior ref" />
+            </div>
+            <div class="field">
+              <label for="postal-match-id">Match ID</label>
+              <input id="postal-match-id" placeholder="last queued match id" />
+            </div>
           </div>
-          <div class="field">
-            <label for="postal-branch">Branch</label>
-            <input id="postal-branch" value="main" />
+          <div class="library-actions">
+            <button id="postal-save-config">Save Postal Config</button>
+            <button id="live-save-config">Save Live Config</button>
+            <button id="postal-submit-a">Submit A</button>
+            <button id="postal-submit-b">Submit B</button>
+            <button id="postal-queue-match">Queue A vs B</button>
+            <button id="postal-status">Check Status</button>
+            <button id="postal-leaderboard">Load Leaderboard</button>
+            <button id="postal-replay">Load Replay</button>
           </div>
-        </div>
-        <div class="postal-grid">
-          <div class="field">
-            <label for="live-base-url">Live Base URL</label>
-            <input id="live-base-url" value="http://127.0.0.1:8787" />
-          </div>
-          <div class="field">
-            <label for="live-alpha-enabled">Live Alpha Enabled</label>
-            <select id="live-alpha-enabled">
-              <option value="0">Disabled</option>
-              <option value="1">Enabled</option>
-            </select>
-          </div>
-        </div>
-        <div class="postal-grid">
-          <div class="field">
-            <label for="postal-author">Submit Author Login</label>
-            <input id="postal-author" placeholder="github login" />
-          </div>
-          <div class="field">
-            <label for="postal-owner-a">Warrior A Owner</label>
-            <input id="postal-owner-a" placeholder="owner for A warrior ref" />
-          </div>
-          <div class="field">
-            <label for="postal-owner-b">Warrior B Owner</label>
-            <input id="postal-owner-b" placeholder="owner for B warrior ref" />
-          </div>
-          <div class="field">
-            <label for="postal-match-id">Match ID</label>
-            <input id="postal-match-id" placeholder="last queued match id" />
-          </div>
-        </div>
-        <div class="library-actions">
-          <button id="postal-save-config">Save Postal Config</button>
-          <button id="live-save-config">Save Live Config</button>
-          <button id="postal-submit-a">Submit A</button>
-          <button id="postal-submit-b">Submit B</button>
-          <button id="postal-queue-match">Queue A vs B</button>
-          <button id="postal-status">Check Status</button>
-          <button id="postal-leaderboard">Load Leaderboard</button>
-          <button id="postal-replay">Load Replay</button>
-        </div>
-        <pre id="postal-diagnostics" class="diagnostics"></pre>
-        <pre id="postal-output" class="diagnostics"></pre>
+          <pre id="postal-diagnostics" class="diagnostics"></pre>
+          <pre id="postal-output" class="diagnostics"></pre>
+        </section>
       </section>
     </section>
   </main>
@@ -251,8 +261,13 @@ app.innerHTML = `
 const els = {
   tabArenaBtn: document.querySelector('#tab-arena-btn'),
   tabConfigBtn: document.querySelector('#tab-config-btn'),
+  configSubtabs: document.querySelector('#config-subtabs'),
+  configWarriorBtn: document.querySelector('#config-warrior-btn'),
+  configPostalBtn: document.querySelector('#config-postal-btn'),
   tabArena: document.querySelector('#tab-arena'),
   tabConfiguration: document.querySelector('#tab-configuration'),
+  configPaneWarrior: document.querySelector('#config-pane-warrior'),
+  configPanePostal: document.querySelector('#config-pane-postal'),
   srcA: document.querySelector('#src-a'),
   srcB: document.querySelector('#src-b'),
   nameA: document.querySelector('#name-a'),
@@ -331,6 +346,7 @@ const state = {
   adapters: createModeAdapters(),
   activeMode: 'local',
   activeTab: 'arena',
+  activeConfigPane: 'warrior',
   library: seedLibraryIfMissing(window.localStorage),
   selectedWarriorId: null,
   settingsOverrides: {
@@ -363,16 +379,29 @@ function activeAdapter() {
 function setActiveTab(tabId) {
   const nextTab = tabId === 'configuration' ? 'configuration' : 'arena';
   state.activeTab = nextTab;
+  const showConfigSubtabs = nextTab === 'configuration';
+  els.configSubtabs.hidden = !showConfigSubtabs;
+  els.configSubtabs.classList.toggle('is-visible', showConfigSubtabs);
   els.tabArena.classList.toggle('is-active', nextTab === 'arena');
   els.tabConfiguration.classList.toggle('is-active', nextTab === 'configuration');
   els.tabArenaBtn.classList.toggle('is-active', nextTab === 'arena');
   els.tabConfigBtn.classList.toggle('is-active', nextTab === 'configuration');
 }
 
+function setActiveConfigPane(paneId) {
+  const nextPane = paneId === 'postal' ? 'postal' : 'warrior';
+  state.activeConfigPane = nextPane;
+  els.configPaneWarrior.classList.toggle('is-active', nextPane === 'warrior');
+  els.configPanePostal.classList.toggle('is-active', nextPane === 'postal');
+  els.configWarriorBtn.classList.toggle('is-active', nextPane === 'warrior');
+  els.configPostalBtn.classList.toggle('is-active', nextPane === 'postal');
+}
+
 function persistUiState() {
   state.uiState = saveUiState(window.localStorage, {
     ...state.uiState,
     activeTab: state.activeTab,
+    activeConfigPane: state.activeConfigPane,
     activeMode: state.activeMode,
     coreSize: els.coreSize.value,
     maxCycles: els.maxCycles.value,
@@ -395,6 +424,7 @@ function syncRuntimeInputs({ persist = true } = {}) {
   state.uiState = normalizeUiState({
     ...state.uiState,
     activeTab: state.activeTab,
+    activeConfigPane: state.activeConfigPane,
     activeMode: state.activeMode,
     coreSize: els.coreSize.value,
     maxCycles: els.maxCycles.value,
@@ -469,7 +499,6 @@ function initModeSelector() {
       els.modeSelect.value = mode;
       if (announce) setLibraryMessage(`Switched to ${activeAdapter().name} mode.`);
     }
-    postalEls.panel.hidden = !(state.activeMode === 'postal' || state.activeMode === 'live');
     persistUiState();
     renderRuntimeHud();
   }
@@ -565,7 +594,16 @@ function initTabs() {
     setActiveTab('configuration');
     persistUiState();
   });
+  els.configWarriorBtn.addEventListener('click', () => {
+    setActiveConfigPane('warrior');
+    persistUiState();
+  });
+  els.configPostalBtn.addEventListener('click', () => {
+    setActiveConfigPane('postal');
+    persistUiState();
+  });
   setActiveTab(state.activeTab);
+  setActiveConfigPane(state.activeConfigPane);
 }
 
 function initUiState() {
@@ -573,6 +611,7 @@ function initUiState() {
   state.uiState = loaded.state;
   state.activeMode = loaded.state.activeMode;
   state.activeTab = loaded.state.activeTab;
+  state.activeConfigPane = loaded.state.activeConfigPane;
   els.coreSize.value = String(loaded.state.coreSize);
   els.maxCycles.value = String(loaded.state.maxCycles);
   els.processLimit.value = String(loaded.state.processLimit);
