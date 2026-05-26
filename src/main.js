@@ -54,12 +54,14 @@ app.innerHTML = `
         <section class="panel arena-core">
           <div class="arena-core-layout">
             <div class="arena-core-main">
-              <h2>Core Memory</h2>
+              <div class="core-header">
+                <h2>Core Memory</h2>
+                <button id="core-overlay-open" title="Open full core overlay map">Overview</button>
+              </div>
               <div class="core-pager">
                 <button id="core-page-prev">Prev Page</button>
                 <p id="core-page-label" class="hint">Page 1/1</p>
                 <button id="core-page-next">Next Page</button>
-                <button id="core-overlay-open" title="Open full core overlay map">Overview</button>
               </div>
               <div id="memory-grid" class="memory-grid"></div>
               <p class="hint">Glyphs are condensed opcodes (hover for full mnemonic). Tint = owner. Border = pointer. Glow = write. Pulse = currently executing cell.</p>
@@ -90,7 +92,7 @@ app.innerHTML = `
                 </label>
                 <label class="range-wrap">
                   <span>Frame</span>
-                  <input id="frame-slider" type="range" min="0" max="0" value="0" />
+                  <input id="frame-slider" class="range-colorizer" type="range" min="0" max="0" value="0" />
                 </label>
               </div>
             </aside>
@@ -1413,6 +1415,7 @@ function renderFrame(index) {
 
   state.frame = index;
   els.slider.value = String(index);
+  els.slider.style.setProperty('--range-percent', `${(index / Math.max(1, trace.frames.length - 1)) * 100}%`);  
 
   const pointers = new Map();
   frame.processes.forEach((process) => {
@@ -1581,6 +1584,7 @@ window.addEventListener('keydown', (event) => {
 els.slider.addEventListener('input', (event) => {
   pausePlayback();
   renderFrame(Number(event.target.value));
+
 });
 
 initUiState();
