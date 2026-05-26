@@ -16,197 +16,243 @@ import {
   makeSharePayload,
   validateSharePayload
 } from './quarrel-ui/share.js';
+import { loadUiState, normalizeUiState, saveUiState } from './quarrel-ui/sessionState.js';
 
 const app = document.querySelector('#app');
+
+// Core density knobs:
+// - Cell dimensions are CSS-first: tune --cell-w-px / --cell-h-px / --cell-font-px in style.css.
+// - These constants only control page balancing behavior.
+const CORE_LAYOUT_TUNING = Object.freeze({
+  targetCellsPerPage: 600,
+  gridAspectRatio: 4.0,
+  minCols: 8
+});
 
 app.innerHTML = `
   <main class="shell">
     <header class="hero">
-      <p class="eyebrow">QUARREL MVP</p>
-      <h1>Redcode Arena</h1>
-      <p class="lede">Paste two warriors, run a deterministic duel, and scrub through the memory carnage.</p>
+      <div>
+        <p class="eyebrow">QUARREL MVP</p>
+        <h1>Redcode Arena</h1>
+        <p class="lede">Deterministic duel playback with a compact, old-school arena debugger.</p>
+      </div>
+      <nav class="top-tabs" aria-label="Primary views">
+        <button id="tab-arena-btn" class="tab-btn is-active" data-tab-target="arena">Arena</button>
+        <button id="tab-config-btn" class="tab-btn" data-tab-target="configuration">Configuration</button>
+      </nav>
     </header>
 
-    <section class="panel controls">
-      <div class="field">
-        <label for="core-size">Core Size</label>
-        <input id="core-size" type="number" min="32" max="1024" value="128" />
+    <section id="tab-arena" class="tab-page is-active" data-tab-page="arena">
+      <div class="arena-layout">
+        <section class="panel arena-core">
+          <div class="arena-core-layout">
+            <div class="arena-core-main">
+              <h2>Core Memory</h2>
+              <div class="core-pager">
+                <button id="core-page-prev">Prev Page</button>
+                <p id="core-page-label" class="hint">Page 1/1</p>
+                <button id="core-page-next">Next Page</button>
+              </div>
+              <div id="memory-grid" class="memory-grid"></div>
+              <p class="hint">Glyphs are condensed opcodes (hover for full mnemonic). Tint = owner. Border = pointer. Glow = write. Pulse = currently executing cell.</p>
+            </div>
+
+            <aside class="arena-hud">
+              <h2>Arena HUD</h2>
+              <p id="hud-mode" class="hint">Mode: Local</p>
+              <p id="hud-runtime" class="hint">Set: icws-94 | Core: 128 | Cycles: 600 | Seed: 0 | Start: deterministic-fixed</p>
+              <p class="hint">Compile generates a fresh trace. Play animates the loaded trace.</p>
+              <div class="playback-row">
+                <button id="compile-btn" title="Compile and load a fresh trace without auto-play.">Compile</button>
+                <button id="compile-run" class="primary" title="Compile a fresh trace and start playback immediately.">Compile + Play</button>
+                <button id="step-btn">Step</button>
+                <button id="run-btn">Play</button>
+                <button id="pause-btn">Pause</button>
+                <button id="reset-btn">Reset</button>
+                <button id="copy-share">Copy Share Link</button>
+                <label>
+                  <span>Speed</span>
+                  <select id="speed-select">
+                    <option value="1">1x</option>
+                    <option value="2">2x</option>
+                    <option value="4">4x</option>
+                    <option value="8">8x</option>
+                  </select>
+                </label>
+                <label class="range-wrap">
+                  <span>Frame</span>
+                  <input id="frame-slider" type="range" min="0" max="0" value="0" />
+                </label>
+              </div>
+              <p id="status-line">No match loaded yet.</p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="panel arena-debugger">
+          <h2>Debugger / Results</h2>
+          <div id="results">Run a match to see winner and termination reason.</div>
+          <pre id="diagnostics" class="diagnostics"></pre>
+          <pre id="run-meta" class="diagnostics"></pre>
+        </section>
       </div>
-      <div class="field">
-        <label for="max-cycles">Max Cycles</label>
-        <input id="max-cycles" type="number" min="50" max="10000" value="600" />
-      </div>
-      <div class="field">
-        <label for="process-limit">Process Limit</label>
-        <input id="process-limit" type="number" min="1" max="256" value="32" title="Maximum simultaneous processes per warrior." />
-      </div>
-      <div class="field">
-        <label for="seed">Seed</label>
-        <input id="seed" type="number" min="0" max="9999999" value="0" title="Use the same seed + settings to replay deterministic outcomes." />
-      </div>
-      <div class="field">
-        <label for="instruction-set">Instruction Set</label>
-        <select id="instruction-set">
-          <option value="icws-94">ICWS '94 (extended)</option>
-          <option value="cwg-84">CWG 1984 (original 8)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="mode-select">Mode</label>
-        <select id="mode-select"></select>
-      </div>
-      <p class="hint span-all">Quick Start: 1) Edit/load warriors. 2) Click <strong>Compile + Play</strong>. 3) Step, pause, and scrub frames below.</p>
     </section>
 
-    <section class="editors">
-      <article class="panel">
-        <h2>Warrior A</h2>
-        <input id="name-a" value="Alpha" />
-        <textarea id="src-a" spellcheck="false"></textarea>
-      </article>
-      <article class="panel">
-        <h2>Warrior B</h2>
-        <input id="name-b" value="Bravo" />
-        <textarea id="src-b" spellcheck="false"></textarea>
-      </article>
-    </section>
-
-    <section class="panel library">
-      <h2>Warrior Library</h2>
-      <p class="hint">Built-ins are read-only. Duplicate one to customize your own variant.</p>
-      <select id="library-list" size="7"></select>
-      <div class="library-actions">
-        <button id="load-a">Load -> A</button>
-        <button id="load-b">Load -> B</button>
-        <button id="save-a">Save A</button>
-        <button id="save-b">Save B</button>
-        <button id="new-warrior">New</button>
-        <button id="rename-warrior">Rename</button>
-        <button id="duplicate-warrior">Duplicate</button>
-        <button id="delete-warrior">Delete</button>
-        <button id="export-warrior">Export .red</button>
-        <button id="import-warrior">Import .red</button>
-      </div>
-      <input id="import-input" type="file" accept=".red,.txt,text/plain" hidden />
-      <p id="library-message" class="hint"></p>
-    </section>
-
-    <section id="postal-panel" class="panel postal">
-      <h2>Postal Controls</h2>
-      <p class="hint">Used in Postal mode to configure GitHub repo/token and submit ranked operations.</p>
-      <ol id="postal-timeline" class="postal-timeline">
-        <li data-stage="config">Configured</li>
-        <li data-stage="submit">Warriors Submitted</li>
-        <li data-stage="queue">Match Queued</li>
-        <li data-stage="running">Adjudicating</li>
-        <li data-stage="complete">Completed</li>
-      </ol>
-      <p id="postal-guide" class="hint"></p>
-      <div class="postal-grid">
+    <section id="tab-configuration" class="tab-page" data-tab-page="configuration">
+      <section class="panel controls">
         <div class="field">
-          <label for="postal-token">GitHub Token</label>
-          <input id="postal-token" type="password" placeholder="ghp_..." />
+          <label for="core-size">Core Size</label>
+          <input id="core-size" type="number" min="32" max="1024" value="128" />
         </div>
         <div class="field">
-          <label for="postal-owner">Repo Owner</label>
-          <input id="postal-owner" placeholder="owner" />
+          <label for="max-cycles">Max Cycles</label>
+          <input id="max-cycles" type="number" min="50" max="10000" value="600" />
         </div>
         <div class="field">
-          <label for="postal-repo">Repo Name</label>
-          <input id="postal-repo" placeholder="repo" />
+          <label for="process-limit">Process Limit</label>
+          <input id="process-limit" type="number" min="1" max="256" value="32" title="Maximum simultaneous processes per warrior." />
         </div>
         <div class="field">
-          <label for="postal-branch">Branch</label>
-          <input id="postal-branch" value="main" />
-        </div>
-      </div>
-      <div class="postal-grid">
-        <div class="field">
-          <label for="live-base-url">Live Base URL</label>
-          <input id="live-base-url" value="http://127.0.0.1:8787" />
+          <label for="seed">Seed</label>
+          <input id="seed" type="number" min="-1" max="9999999" value="0" title="-1 means random seed per compile. Seed changes outcomes when start policy is seeded-randomized." />
         </div>
         <div class="field">
-          <label for="live-alpha-enabled">Live Alpha Enabled</label>
-          <select id="live-alpha-enabled">
-            <option value="0">Disabled</option>
-            <option value="1">Enabled</option>
+          <label for="start-policy">Start Policy</label>
+          <select id="start-policy" title="Choose seeded-randomized if you want seed to change start offsets.">
+            <option value="deterministic-fixed">Deterministic Fixed</option>
+            <option value="seeded-randomized">Seeded Randomized</option>
           </select>
         </div>
-      </div>
-      <div class="postal-grid">
         <div class="field">
-          <label for="postal-author">Submit Author Login</label>
-          <input id="postal-author" placeholder="github login" />
-        </div>
-        <div class="field">
-          <label for="postal-owner-a">Warrior A Owner</label>
-          <input id="postal-owner-a" placeholder="owner for A warrior ref" />
-        </div>
-        <div class="field">
-          <label for="postal-owner-b">Warrior B Owner</label>
-          <input id="postal-owner-b" placeholder="owner for B warrior ref" />
-        </div>
-        <div class="field">
-          <label for="postal-match-id">Match ID</label>
-          <input id="postal-match-id" placeholder="last queued match id" />
-        </div>
-      </div>
-      <div class="library-actions">
-        <button id="postal-save-config">Save Postal Config</button>
-        <button id="live-save-config">Save Live Config</button>
-        <button id="postal-submit-a">Submit A</button>
-        <button id="postal-submit-b">Submit B</button>
-        <button id="postal-queue-match">Queue A vs B</button>
-        <button id="postal-status">Check Status</button>
-        <button id="postal-leaderboard">Load Leaderboard</button>
-        <button id="postal-replay">Load Replay</button>
-      </div>
-      <pre id="postal-diagnostics" class="diagnostics"></pre>
-      <pre id="postal-output" class="diagnostics"></pre>
-    </section>
-
-    <section class="panel playback">
-      <p class="hint">Compile generates a fresh deterministic trace. Play animates the currently loaded trace.</p>
-      <div class="playback-row">
-        <button id="compile-btn" title="Compile and load a fresh trace without auto-play.">Compile</button>
-        <button id="compile-run" class="primary" title="Compile a fresh trace and start playback immediately.">Compile + Play</button>
-        <button id="step-btn">Step</button>
-        <button id="run-btn">Play</button>
-        <button id="pause-btn">Pause</button>
-        <button id="reset-btn">Reset</button>
-        <button id="copy-share">Copy Share Link</button>
-        <label>
-          <span>Speed</span>
-          <select id="speed-select">
-            <option value="1">1x</option>
-            <option value="2">2x</option>
-            <option value="4">4x</option>
-            <option value="8">8x</option>
+          <label for="instruction-set">Instruction Set</label>
+          <select id="instruction-set">
+            <option value="icws-94">ICWS '94 (extended)</option>
+            <option value="cwg-84">CWG 1984 (original 8)</option>
           </select>
-        </label>
-        <label class="range-wrap">
-          <span>Frame</span>
-          <input id="frame-slider" type="range" min="0" max="0" value="0" />
-        </label>
-      </div>
-      <p id="status-line">No match loaded yet.</p>
-    </section>
+        </div>
+        <div class="field">
+          <label for="mode-select">Mode</label>
+          <select id="mode-select"></select>
+        </div>
+        <p class="hint span-all">Flow: set options, tune warriors, then switch to Arena for compile/playback.</p>
+      </section>
 
-    <section class="panel">
-      <h2>Memory Core</h2>
-      <div id="memory-grid" class="memory-grid"></div>
-      <p class="hint">Cell tint shows current owner. Bright pulse marks current instruction pointer. Outline marks recent writes.</p>
-    </section>
+      <section class="editors">
+        <article class="panel">
+          <h2>Warrior A</h2>
+          <input id="name-a" value="Alpha" />
+          <textarea id="src-a" spellcheck="false"></textarea>
+        </article>
+        <article class="panel">
+          <h2>Warrior B</h2>
+          <input id="name-b" value="Bravo" />
+          <textarea id="src-b" spellcheck="false"></textarea>
+        </article>
+      </section>
 
-    <section class="panel">
-      <h2>Results</h2>
-      <div id="results">Run a match to see winner and termination reason.</div>
-      <pre id="diagnostics" class="diagnostics"></pre>
+      <section class="panel library">
+        <h2>Warrior Library</h2>
+        <p class="hint">Built-ins are read-only. Duplicate one to customize your own variant.</p>
+        <select id="library-list" size="7"></select>
+        <div class="library-actions">
+          <button id="load-a">Load -> A</button>
+          <button id="load-b">Load -> B</button>
+          <button id="save-a">Save A</button>
+          <button id="save-b">Save B</button>
+          <button id="new-warrior">New</button>
+          <button id="rename-warrior">Rename</button>
+          <button id="duplicate-warrior">Duplicate</button>
+          <button id="delete-warrior">Delete</button>
+          <button id="export-warrior">Export .red</button>
+          <button id="import-warrior">Import .red</button>
+        </div>
+        <input id="import-input" type="file" accept=".red,.txt,text/plain" hidden />
+        <p id="library-message" class="hint"></p>
+      </section>
+
+      <section id="postal-panel" class="panel postal">
+        <h2>Postal Controls</h2>
+        <p class="hint">Used in Postal mode to configure GitHub repo/token and submit ranked operations.</p>
+        <ol id="postal-timeline" class="postal-timeline">
+          <li data-stage="config">Configured</li>
+          <li data-stage="submit">Warriors Submitted</li>
+          <li data-stage="queue">Match Queued</li>
+          <li data-stage="running">Adjudicating</li>
+          <li data-stage="complete">Completed</li>
+        </ol>
+        <p id="postal-guide" class="hint"></p>
+        <div class="postal-grid">
+          <div class="field">
+            <label for="postal-token">GitHub Token</label>
+            <input id="postal-token" type="password" placeholder="ghp_..." />
+          </div>
+          <div class="field">
+            <label for="postal-owner">Repo Owner</label>
+            <input id="postal-owner" placeholder="owner" />
+          </div>
+          <div class="field">
+            <label for="postal-repo">Repo Name</label>
+            <input id="postal-repo" placeholder="repo" />
+          </div>
+          <div class="field">
+            <label for="postal-branch">Branch</label>
+            <input id="postal-branch" value="main" />
+          </div>
+        </div>
+        <div class="postal-grid">
+          <div class="field">
+            <label for="live-base-url">Live Base URL</label>
+            <input id="live-base-url" value="http://127.0.0.1:8787" />
+          </div>
+          <div class="field">
+            <label for="live-alpha-enabled">Live Alpha Enabled</label>
+            <select id="live-alpha-enabled">
+              <option value="0">Disabled</option>
+              <option value="1">Enabled</option>
+            </select>
+          </div>
+        </div>
+        <div class="postal-grid">
+          <div class="field">
+            <label for="postal-author">Submit Author Login</label>
+            <input id="postal-author" placeholder="github login" />
+          </div>
+          <div class="field">
+            <label for="postal-owner-a">Warrior A Owner</label>
+            <input id="postal-owner-a" placeholder="owner for A warrior ref" />
+          </div>
+          <div class="field">
+            <label for="postal-owner-b">Warrior B Owner</label>
+            <input id="postal-owner-b" placeholder="owner for B warrior ref" />
+          </div>
+          <div class="field">
+            <label for="postal-match-id">Match ID</label>
+            <input id="postal-match-id" placeholder="last queued match id" />
+          </div>
+        </div>
+        <div class="library-actions">
+          <button id="postal-save-config">Save Postal Config</button>
+          <button id="live-save-config">Save Live Config</button>
+          <button id="postal-submit-a">Submit A</button>
+          <button id="postal-submit-b">Submit B</button>
+          <button id="postal-queue-match">Queue A vs B</button>
+          <button id="postal-status">Check Status</button>
+          <button id="postal-leaderboard">Load Leaderboard</button>
+          <button id="postal-replay">Load Replay</button>
+        </div>
+        <pre id="postal-diagnostics" class="diagnostics"></pre>
+        <pre id="postal-output" class="diagnostics"></pre>
+      </section>
     </section>
   </main>
 `;
 
 const els = {
+  tabArenaBtn: document.querySelector('#tab-arena-btn'),
+  tabConfigBtn: document.querySelector('#tab-config-btn'),
+  tabArena: document.querySelector('#tab-arena'),
+  tabConfiguration: document.querySelector('#tab-configuration'),
   srcA: document.querySelector('#src-a'),
   srcB: document.querySelector('#src-b'),
   nameA: document.querySelector('#name-a'),
@@ -215,6 +261,7 @@ const els = {
   maxCycles: document.querySelector('#max-cycles'),
   processLimit: document.querySelector('#process-limit'),
   seed: document.querySelector('#seed'),
+  startPolicy: document.querySelector('#start-policy'),
   instructionSet: document.querySelector('#instruction-set'),
   modeSelect: document.querySelector('#mode-select'),
   compile: document.querySelector('#compile-btn'),
@@ -227,9 +274,15 @@ const els = {
   speed: document.querySelector('#speed-select'),
   slider: document.querySelector('#frame-slider'),
   status: document.querySelector('#status-line'),
+  hudMode: document.querySelector('#hud-mode'),
+  hudRuntime: document.querySelector('#hud-runtime'),
+  corePagePrev: document.querySelector('#core-page-prev'),
+  corePageNext: document.querySelector('#core-page-next'),
+  corePageLabel: document.querySelector('#core-page-label'),
   grid: document.querySelector('#memory-grid'),
   results: document.querySelector('#results'),
-  diagnostics: document.querySelector('#diagnostics')
+  diagnostics: document.querySelector('#diagnostics'),
+  runMeta: document.querySelector('#run-meta')
 };
 
 const libraryEls = {
@@ -277,14 +330,27 @@ const postalEls = {
 const state = {
   adapters: createModeAdapters(),
   activeMode: 'local',
+  activeTab: 'arena',
   library: seedLibraryIfMissing(window.localStorage),
   selectedWarriorId: null,
   settingsOverrides: {
     instructionProfile: 'default',
     startPolicy: 'deterministic-fixed'
   },
+  refreshModeSelector: () => {},
+  uiState: normalizeUiState(),
   postalStage: 'config',
+  pagination: {
+    totalCells: 0,
+    pageIndex: 0,
+    pageCount: 1,
+    cellsPerPage: 0,
+    pageStart: 0,
+    pageEnd: 0,
+    cols: 12
+  },
   match: null,
+  traceDirty: true,
   frame: 0,
   timer: null,
   cells: []
@@ -294,51 +360,147 @@ function activeAdapter() {
   return state.adapters[state.activeMode];
 }
 
-function getSeed() {
-  return clampInt(els.seed.value, 0, 0, 9_999_999);
+function setActiveTab(tabId) {
+  const nextTab = tabId === 'configuration' ? 'configuration' : 'arena';
+  state.activeTab = nextTab;
+  els.tabArena.classList.toggle('is-active', nextTab === 'arena');
+  els.tabConfiguration.classList.toggle('is-active', nextTab === 'configuration');
+  els.tabArenaBtn.classList.toggle('is-active', nextTab === 'arena');
+  els.tabConfigBtn.classList.toggle('is-active', nextTab === 'configuration');
+}
+
+function persistUiState() {
+  state.uiState = saveUiState(window.localStorage, {
+    ...state.uiState,
+    activeTab: state.activeTab,
+    activeMode: state.activeMode,
+    coreSize: els.coreSize.value,
+    maxCycles: els.maxCycles.value,
+    processLimit: els.processLimit.value,
+    seed: els.seed.value,
+    startPolicy: els.startPolicy.value,
+    instructionSet: els.instructionSet.value,
+    speed: els.speed.value
+  });
+}
+
+function markTraceDirty(reason = 'Configuration changed') {
+  state.traceDirty = true;
+  if (state.match) {
+    els.status.textContent = `${reason}. Compile to apply.`;
+  }
+}
+
+function syncRuntimeInputs({ persist = true } = {}) {
+  state.uiState = normalizeUiState({
+    ...state.uiState,
+    activeTab: state.activeTab,
+    activeMode: state.activeMode,
+    coreSize: els.coreSize.value,
+    maxCycles: els.maxCycles.value,
+    processLimit: els.processLimit.value,
+    seed: els.seed.value,
+    startPolicy: els.startPolicy.value,
+    instructionSet: els.instructionSet.value,
+    speed: els.speed.value
+  });
+
+  els.coreSize.value = String(state.uiState.coreSize);
+  els.maxCycles.value = String(state.uiState.maxCycles);
+  els.processLimit.value = String(state.uiState.processLimit);
+  els.seed.value = String(state.uiState.seed);
+  els.startPolicy.value = state.uiState.startPolicy;
+  els.instructionSet.value = state.uiState.instructionSet;
+  els.speed.value = String(state.uiState.speed);
+  state.settingsOverrides.startPolicy = state.uiState.startPolicy;
+
+  if (persist) persistUiState();
+  renderRuntimeHud();
+  markTraceDirty('Runtime settings changed');
+}
+
+function getSeedInput() {
+  return state.uiState.seed;
+}
+
+function randomSeed() {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const values = new Uint32Array(1);
+    crypto.getRandomValues(values);
+    return values[0] % 10_000_000;
+  }
+  return Math.floor(Math.random() * 10_000_000);
+}
+
+function resolveSeedForRun(inputSeed) {
+  return inputSeed === -1 ? randomSeed() : inputSeed;
+}
+
+function renderRuntimeHud() {
+  const settings = getSettings();
+  const seed = getSeedInput();
+  const seedText = seed === -1 ? 'random(-1)' : String(seed);
+  const modeName = activeAdapter()?.name || state.activeMode;
+  els.hudMode.textContent = `Mode: ${modeName}`;
+  els.hudRuntime.textContent = `Set: ${settings.instructionSet} | Core: ${settings.coreSize} | Cycles: ${settings.maxCycles} | Seed: ${seedText} | Start: ${settings.startPolicy}`;
 }
 
 function initModeSelector() {
-  const liveAlpha = window.localStorage.getItem('quarrel.live.alpha') === '1';
-  const effectiveFlags = {
-    ...MODE_FLAGS,
-    live: {
-      ...MODE_FLAGS.live,
-      enabled: Boolean(MODE_FLAGS.live.enabled || liveAlpha)
-    }
-  };
+  function effectiveFlags() {
+    const liveAlpha = window.localStorage.getItem('quarrel.live.alpha') === '1';
+    return {
+      ...MODE_FLAGS,
+      live: {
+        ...MODE_FLAGS.live,
+        enabled: Boolean(MODE_FLAGS.live.enabled || liveAlpha)
+      }
+    };
+  }
 
-  els.modeSelect.innerHTML = '';
-  Object.entries(state.adapters).forEach(([mode, adapter]) => {
-    const flags = effectiveFlags[mode] || { enabled: false, visible: false };
-    if (!flags.visible) return;
-    const option = document.createElement('option');
-    option.value = mode;
-    option.textContent = flags.enabled ? adapter.name : `${adapter.name} (coming soon)`;
-    option.disabled = !flags.enabled;
-    if (mode === state.activeMode) option.selected = true;
-    els.modeSelect.append(option);
-  });
+  function applyMode(mode, announce = false) {
+    const flags = effectiveFlags();
+    const canUse = Boolean(flags[mode]?.enabled);
+    if (!canUse || !state.adapters[mode]) {
+      state.activeMode = 'local';
+      els.modeSelect.value = 'local';
+      if (announce) setLibraryMessage('Selected mode is currently disabled. Switched to Local.', true);
+    } else {
+      state.activeMode = mode;
+      els.modeSelect.value = mode;
+      if (announce) setLibraryMessage(`Switched to ${activeAdapter().name} mode.`);
+    }
+    postalEls.panel.hidden = !(state.activeMode === 'postal' || state.activeMode === 'live');
+    persistUiState();
+    renderRuntimeHud();
+  }
+
+  function renderModeOptions() {
+    const flags = effectiveFlags();
+    els.modeSelect.innerHTML = '';
+    Object.entries(state.adapters).forEach(([mode, adapter]) => {
+      const modeFlags = flags[mode] || { enabled: false, visible: false };
+      if (!modeFlags.visible) return;
+      const option = document.createElement('option');
+      option.value = mode;
+      option.textContent = modeFlags.enabled ? adapter.name : `${adapter.name} (coming soon)`;
+      option.disabled = !modeFlags.enabled;
+      if (mode === state.activeMode) option.selected = true;
+      els.modeSelect.append(option);
+    });
+    applyMode(state.activeMode, false);
+  }
 
   els.modeSelect.addEventListener('change', () => {
-    const selected = els.modeSelect.value;
-    if (!state.adapters[selected] || effectiveFlags[selected]?.enabled === false) {
-      setLibraryMessage('Selected mode is currently disabled.', true);
-      return;
-    }
-    state.activeMode = selected;
-    const adapter = activeAdapter();
-    const showPostalPanel = selected === 'postal' || selected === 'live';
-    postalEls.panel.hidden = !showPostalPanel;
-    setLibraryMessage(`Switched to ${adapter.name} mode.`);
+    applyMode(els.modeSelect.value, true);
+    markTraceDirty('Mode changed');
   });
 
-  const showPostalPanel = state.activeMode === 'postal' || state.activeMode === 'live';
-  postalEls.panel.hidden = !showPostalPanel;
+  state.refreshModeSelector = renderModeOptions;
+  renderModeOptions();
 }
 
 function getPlaybackIntervalMs() {
-  const speed = clampInt(els.speed.value, 1, 1, 8);
+  const speed = state.uiState.speed;
   return Math.max(20, Math.floor(85 / speed));
 }
 
@@ -348,7 +510,7 @@ function currentShareUrl() {
     warriorA: { name: els.nameA.value.trim() || 'Warrior A', source: els.srcA.value },
     warriorB: { name: els.nameB.value.trim() || 'Warrior B', source: els.srcB.value },
     settings,
-    seed: getSeed()
+    seed: getSeedInput()
   });
   const encoded = encodeSharePayload(payload);
   const url = new URL(window.location.href);
@@ -369,6 +531,8 @@ function applySharePayload(payload) {
   els.coreSize.value = String(payload.settings.coreSize);
   els.maxCycles.value = String(payload.settings.maxCycles);
   els.processLimit.value = String(payload.settings.processLimit);
+  els.startPolicy.value =
+    payload.settings.startPolicy === 'seeded-randomized' ? 'seeded-randomized' : 'deterministic-fixed';
   if (payload.settings.instructionSet === 'cwg-84' || payload.settings.instructionSet === 'icws-94') {
     els.instructionSet.value = payload.settings.instructionSet;
   }
@@ -377,6 +541,7 @@ function applySharePayload(payload) {
   state.settingsOverrides.startPolicy =
     payload.settings.startPolicy === 'seeded-randomized' ? 'seeded-randomized' : 'deterministic-fixed';
   els.seed.value = String(payload.seed);
+  syncRuntimeInputs({ persist: true });
 }
 
 function hydrateFromUrl() {
@@ -389,6 +554,45 @@ function hydrateFromUrl() {
   } catch (error) {
     els.diagnostics.textContent = `Could not decode shared URL payload: ${error.message}`;
   }
+}
+
+function initTabs() {
+  els.tabArenaBtn.addEventListener('click', () => {
+    setActiveTab('arena');
+    persistUiState();
+  });
+  els.tabConfigBtn.addEventListener('click', () => {
+    setActiveTab('configuration');
+    persistUiState();
+  });
+  setActiveTab(state.activeTab);
+}
+
+function initUiState() {
+  const loaded = loadUiState(window.localStorage);
+  state.uiState = loaded.state;
+  state.activeMode = loaded.state.activeMode;
+  state.activeTab = loaded.state.activeTab;
+  els.coreSize.value = String(loaded.state.coreSize);
+  els.maxCycles.value = String(loaded.state.maxCycles);
+  els.processLimit.value = String(loaded.state.processLimit);
+  els.seed.value = String(loaded.state.seed);
+  els.startPolicy.value = loaded.state.startPolicy;
+  els.instructionSet.value = loaded.state.instructionSet;
+  els.speed.value = String(loaded.state.speed);
+  state.settingsOverrides.startPolicy = loaded.state.startPolicy;
+  if (loaded.repaired) {
+    saveUiState(window.localStorage, loaded.state);
+  }
+}
+
+function initRuntimeInputPersistence() {
+  const controls = [els.coreSize, els.maxCycles, els.processLimit, els.seed, els.startPolicy, els.instructionSet, els.speed];
+  controls.forEach((control) => {
+    control.addEventListener('change', () => syncRuntimeInputs({ persist: true }));
+    control.addEventListener('blur', () => syncRuntimeInputs({ persist: true }));
+  });
+  syncRuntimeInputs({ persist: false });
 }
 
 function librarySelection() {
@@ -476,6 +680,7 @@ function putWarriorInSlot(warrior, slot) {
     els.nameB.value = warrior.name;
     els.srcB.value = warrior.source;
   }
+  markTraceDirty('Warrior source changed');
 }
 
 function addWarriorFromSlot(slot) {
@@ -753,7 +958,7 @@ function makeQueuedMatchSpec() {
     requestedBy: postalEls.authorLogin.value.trim() || ownerA || 'unknown',
     requestedAt: new Date().toISOString(),
     rulesetVersion: 'mvp-1',
-    seed: getSeed(),
+    seed: resolveSeedForRun(getSeedInput()),
     settings: getSettings(),
     warriorARef: {
       warriorId: warriorAId,
@@ -782,7 +987,8 @@ function initPostalControls() {
 
   postalEls.saveLiveConfig.addEventListener('click', () => {
     saveLiveConfigFromInputs();
-    setPostalDiagnostics('[save-live-config] ok\nLive alpha config persisted. Re-open mode selector to refresh flags.');
+    state.refreshModeSelector();
+    setPostalDiagnostics('[save-live-config] ok\nLive alpha config persisted and mode flags refreshed.');
     setPostalOutput(
       JSON.stringify(
         {
@@ -866,11 +1072,11 @@ function initPostalControls() {
 }
 
 function getSettings() {
-  const instructionSet = els.instructionSet.value === 'cwg-84' ? 'cwg-84' : 'icws-94';
+  const instructionSet = state.uiState.instructionSet === 'cwg-84' ? 'cwg-84' : 'icws-94';
   return {
-    coreSize: clampInt(els.coreSize.value, 128, 32, 1024),
-    maxCycles: clampInt(els.maxCycles.value, 600, 50, 10000),
-    processLimit: clampInt(els.processLimit.value, 32, 1, 256),
+    coreSize: state.uiState.coreSize,
+    maxCycles: state.uiState.maxCycles,
+    processLimit: state.uiState.processLimit,
     instructionSet,
     instructionProfile:
       instructionSet === 'icws-94' && state.settingsOverrides.instructionProfile === '94nop' ? '94nop' : 'default',
@@ -885,21 +1091,129 @@ function pausePlayback() {
   }
 }
 
-function ensureGrid(size) {
-  if (state.cells.length === size) return;
+function cssPxVar(name, fallback) {
+  const raw = getComputedStyle(els.grid).getPropertyValue(name);
+  const parsed = Number.parseFloat(String(raw).trim());
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function computePaginationLayout(totalCells) {
+  const targetCellsPerPage = CORE_LAYOUT_TUNING.targetCellsPerPage;
+  const gapPx = 1;
+  const aspect = CORE_LAYOUT_TUNING.gridAspectRatio;
+  const availableWidth = Math.max(220, els.grid.clientWidth || els.grid.parentElement?.clientWidth || 960);
+  const cellWidthPx = cssPxVar('--cell-w-px', 8);
+
+  let pageCount = Math.max(1, Math.ceil(totalCells / targetCellsPerPage));
+  let cellsPerPage = Math.ceil(totalCells / pageCount);
+  let cols = 1;
+  let rows = 1;
+
+  while (true) {
+    rows = Math.max(1, Math.round(Math.sqrt(cellsPerPage / aspect)));
+    cols = Math.max(1, Math.ceil(cellsPerPage / rows));
+    const requiredWidth = cols * cellWidthPx + gapPx * (cols - 1);
+    if (requiredWidth <= availableWidth || pageCount >= totalCells) {
+      break;
+    }
+    pageCount += 1;
+    cellsPerPage = Math.ceil(totalCells / pageCount);
+  }
+
+  cols = Math.max(CORE_LAYOUT_TUNING.minCols, cols);
+  return { pageCount, cellsPerPage, cols };
+}
+
+function updatePageControls() {
+  const { totalCells, pageCount, pageIndex, pageStart, pageEnd } = state.pagination;
+  if (totalCells <= 0) {
+    els.corePagePrev.disabled = true;
+    els.corePageNext.disabled = true;
+    els.corePageLabel.textContent = 'Page 1/1';
+    return;
+  }
+  els.corePagePrev.disabled = pageIndex <= 0;
+  els.corePageNext.disabled = pageIndex >= pageCount - 1;
+  els.corePageLabel.textContent = `Page ${pageIndex + 1}/${pageCount} | Cells ${pageStart}-${Math.max(pageStart, pageEnd - 1)}`;
+}
+
+function ensureGrid(visibleCount) {
+  if (state.cells.length === visibleCount) return;
   state.cells = [];
   els.grid.innerHTML = '';
-  const cols = Math.ceil(Math.sqrt(size));
-  els.grid.style.setProperty('--cols', String(cols));
+  if (visibleCount <= 0) return;
 
-  for (let i = 0; i < size; i += 1) {
+  for (let i = 0; i < visibleCount; i += 1) {
     const cell = document.createElement('div');
     cell.className = 'cell';
-    cell.textContent = 'DAT';
-    cell.title = `Cell ${i}`;
+    cell.textContent = 'D';
+    cell.title = 'DAT';
     state.cells.push(cell);
     els.grid.appendChild(cell);
   }
+}
+
+function syncPagination(totalCells, { resetPage = false } = {}) {
+  const { pageCount, cellsPerPage, cols } = computePaginationLayout(totalCells);
+  const pageIndex = resetPage ? 0 : Math.min(state.pagination.pageIndex, pageCount - 1);
+  const pageStart = pageIndex * cellsPerPage;
+  const pageEnd = Math.min(totalCells, pageStart + cellsPerPage);
+  const visibleCount = Math.max(0, pageEnd - pageStart);
+
+  state.pagination = {
+    totalCells,
+    pageIndex,
+    pageCount,
+    cellsPerPage,
+    pageStart,
+    pageEnd,
+    cols
+  };
+
+  els.grid.style.setProperty('--cols', String(cols));
+  ensureGrid(visibleCount);
+  updatePageControls();
+}
+
+function setPage(pageIndex) {
+  if (!state.match) return;
+  const clamped = Math.max(0, Math.min(state.pagination.pageCount - 1, pageIndex));
+  if (clamped === state.pagination.pageIndex) return;
+  state.pagination.pageIndex = clamped;
+  const pageStart = clamped * state.pagination.cellsPerPage;
+  const pageEnd = Math.min(state.pagination.totalCells, pageStart + state.pagination.cellsPerPage);
+  state.pagination.pageStart = pageStart;
+  state.pagination.pageEnd = pageEnd;
+  ensureGrid(Math.max(0, pageEnd - pageStart));
+  updatePageControls();
+  renderFrame(state.frame);
+}
+
+const OPCODE_GLYPH = Object.freeze({
+  DAT: 'D',
+  MOV: 'M',
+  ADD: 'A',
+  SUB: 'S',
+  JMP: 'J',
+  JMZ: 'Z',
+  DJZ: 'K',
+  DJN: 'K',
+  CMP: 'C',
+  SEQ: 'Q',
+  SNE: 'N',
+  JMN: 'Y',
+  SLT: 'T',
+  MUL: 'U',
+  DIV: 'V',
+  MOD: 'O',
+  SPL: 'P',
+  NOP: '.'
+});
+
+function opcodeGlyph(opcode) {
+  const normalized = String(opcode || 'DAT').toUpperCase();
+  if (OPCODE_GLYPH[normalized]) return OPCODE_GLYPH[normalized];
+  return normalized.slice(0, 1) || '?';
 }
 
 function renderResults(trace, seed) {
@@ -924,6 +1238,19 @@ function renderResults(trace, seed) {
   `;
 }
 
+function renderRunMeta({ mode, settings, seed }) {
+  const seedNote =
+    settings.startPolicy === 'seeded-randomized'
+      ? 'seed affects randomized load offsets.'
+      : 'seed is informational in deterministic-fixed start policy.';
+  els.runMeta.textContent = [
+    `[run] mode=${mode}`,
+    `[run] instructionSet=${settings.instructionSet}`,
+    `[run] coreSize=${settings.coreSize} maxCycles=${settings.maxCycles} processLimit=${settings.processLimit}`,
+    `[run] seed=${seed} (${seedNote})`
+  ].join('\n');
+}
+
 function renderFrame(index) {
   if (!state.match) return;
   const trace = state.match.trace;
@@ -942,19 +1269,21 @@ function renderFrame(index) {
 
   for (let i = 0; i < state.cells.length; i += 1) {
     const cell = state.cells[i];
-    const owner = frame.owners[i];
-    const opcode = frame.opcodes[i] || 'DAT';
-    cell.textContent = opcode;
+    const globalIdx = state.pagination.pageStart + i;
+    const owner = frame.owners[globalIdx];
+    const opcode = frame.opcodes[globalIdx] || 'DAT';
+    cell.textContent = opcodeGlyph(opcode);
+    cell.title = `Cell ${globalIdx} | ${opcode}`;
     cell.className = 'cell';
     if (owner === 0) cell.classList.add('owner-a');
     if (owner === 1) cell.classList.add('owner-b');
-    if (pointers.has(i)) {
-      cell.classList.add(pointers.get(i) === 0 ? 'ptr-a' : 'ptr-b');
+    if (pointers.has(globalIdx)) {
+      cell.classList.add(pointers.get(globalIdx) === 0 ? 'ptr-a' : 'ptr-b');
     }
-    if (frame.writes.includes(i)) {
+    if (frame.writes.includes(globalIdx)) {
       cell.classList.add('written');
     }
-    if (frame.pc === i) {
+    if (frame.pc === globalIdx) {
       cell.classList.add('active');
     }
   }
@@ -974,7 +1303,7 @@ function loadMatch(match) {
   state.frame = 0;
 
   const frameCount = match.trace.frames.length;
-  ensureGrid(match.trace.settings.coreSize);
+  syncPagination(match.trace.settings.coreSize, { resetPage: true });
   els.slider.max = String(Math.max(0, frameCount - 1));
   renderResults(match.trace, match.seed);
   renderFrame(0);
@@ -982,8 +1311,11 @@ function loadMatch(match) {
 
 async function compileMatch({ autoPlay = false } = {}) {
   pausePlayback();
+  syncRuntimeInputs({ persist: true });
   const settings = getSettings();
-  const seed = getSeed();
+  const seed = resolveSeedForRun(getSeedInput());
+  const mode = state.activeMode;
+  const adapter = activeAdapter();
   const warriorA = {
     name: els.nameA.value.trim() || 'Warrior A',
     source: els.srcA.value
@@ -993,7 +1325,9 @@ async function compileMatch({ autoPlay = false } = {}) {
     source: els.srcB.value
   };
 
-  const execution = await activeAdapter().compileAndRunFromEditor({
+  renderRunMeta({ mode, settings, seed });
+
+  const execution = await adapter.compileAndRunFromEditor({
     warriorA,
     warriorB,
     settings,
@@ -1002,14 +1336,16 @@ async function compileMatch({ autoPlay = false } = {}) {
 
   if (!execution.ok) {
     state.match = null;
+    state.traceDirty = true;
     els.diagnostics.textContent = execution.errors.join('\n');
-    els.status.textContent = `Execution unavailable in ${activeAdapter().name} mode.`;
-    els.results.textContent = 'Switch to Local mode for immediate simulation or wait for ranked queue integration.';
+    els.status.textContent = `Execution unavailable in ${adapter.name} mode.`;
+    els.results.textContent = `Compile request failed in ${adapter.name} mode. Review diagnostics for details.`;
     return;
   }
 
   els.diagnostics.textContent = '';
   loadMatch(execution);
+  state.traceDirty = false;
   if (autoPlay) {
     runPlayback();
   }
@@ -1049,20 +1385,50 @@ els.copyShare.addEventListener('click', async () => {
     setLibraryMessage(`Copy failed. Manual link: ${link}`, true);
   }
 });
-els.step.addEventListener('click', stepFrame);
-els.run.addEventListener('click', runPlayback);
+els.step.addEventListener('click', () => {
+  if ((!state.match || state.traceDirty) && state.activeMode === 'local') {
+    void compileMatch({ autoPlay: false }).then(() => stepFrame());
+    return;
+  }
+  stepFrame();
+});
+els.run.addEventListener('click', () => {
+  if ((!state.match || state.traceDirty) && state.activeMode === 'local') {
+    void compileMatch({ autoPlay: true });
+    return;
+  }
+  runPlayback();
+});
 els.pause.addEventListener('click', pausePlayback);
 els.reset.addEventListener('click', () => {
   pausePlayback();
   renderFrame(0);
 });
+els.corePagePrev.addEventListener('click', () => setPage(state.pagination.pageIndex - 1));
+els.corePageNext.addEventListener('click', () => setPage(state.pagination.pageIndex + 1));
 els.slider.addEventListener('input', (event) => {
   pausePlayback();
   renderFrame(Number(event.target.value));
 });
 
+initUiState();
 initLibraryHandlers();
 initModeSelector();
+initTabs();
+initRuntimeInputPersistence();
 initPostalControls();
 hydrateFromUrl();
+syncRuntimeInputs({ persist: true });
+updatePageControls();
+['input', 'change'].forEach((eventName) => {
+  els.srcA.addEventListener(eventName, () => markTraceDirty('Warrior source changed'));
+  els.srcB.addEventListener(eventName, () => markTraceDirty('Warrior source changed'));
+  els.nameA.addEventListener(eventName, () => markTraceDirty('Warrior metadata changed'));
+  els.nameB.addEventListener(eventName, () => markTraceDirty('Warrior metadata changed'));
+});
+window.addEventListener('resize', () => {
+  if (!state.match) return;
+  syncPagination(state.match.trace.settings.coreSize);
+  renderFrame(state.frame);
+});
 void compileMatch({ autoPlay: false });
