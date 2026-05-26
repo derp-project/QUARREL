@@ -37,7 +37,7 @@ test('normalizeUiState clamps and sanitizes values', () => {
 
   assert.equal(normalized.activeTab, 'arena');
   assert.equal(normalized.activeMode, 'local');
-  assert.equal(normalized.coreSize, 1024);
+  assert.equal(normalized.coreSize, 8196);
   assert.equal(normalized.maxCycles, 50);
   assert.equal(normalized.processLimit, 1);
   assert.equal(normalized.seed, 0);

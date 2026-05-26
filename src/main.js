@@ -59,6 +59,7 @@ app.innerHTML = `
                 <button id="core-page-prev">Prev Page</button>
                 <p id="core-page-label" class="hint">Page 1/1</p>
                 <button id="core-page-next">Next Page</button>
+                <button id="core-overlay-open" title="Open full core overlay map">Overview</button>
               </div>
               <div id="memory-grid" class="memory-grid"></div>
               <p class="hint">Glyphs are condensed opcodes (hover for full mnemonic). Tint = owner. Border = pointer. Glow = write. Pulse = currently executing cell.</p>
@@ -109,7 +110,7 @@ app.innerHTML = `
       <section class="panel controls">
         <div class="field">
           <label for="core-size">Core Size</label>
-          <input id="core-size" type="number" min="32" max="1024" value="128" />
+          <input id="core-size" type="number" min="32" max="8196" value="128" />
         </div>
         <div class="field">
           <label for="max-cycles">Max Cycles</label>
@@ -255,6 +256,21 @@ app.innerHTML = `
         </section>
       </section>
     </section>
+
+    <section id="core-overlay" class="core-overlay" hidden>
+      <div class="core-overlay-backdrop"></div>
+      <div class="core-overlay-panel" role="dialog" aria-modal="true" aria-label="Full core memory overlay">
+        <div class="core-overlay-header">
+          <h2>Core Overview</h2>
+          <button id="core-overlay-close" class="core-overlay-close" aria-label="Close core overlay">X</button>
+        </div>
+        <p id="core-overlay-meta" class="hint">Core map unavailable until a match is loaded.</p>
+        <div class="core-overlay-canvas-wrap">
+          <canvas id="core-overlay-canvas" aria-label="Core memory overview"></canvas>
+        </div>
+        <p class="hint">Color-only full-core map. White = executing, amber = write, red/teal = owned cells.</p>
+      </div>
+    </section>
   </main>
 `;
 
@@ -293,6 +309,11 @@ const els = {
   hudRuntime: document.querySelector('#hud-runtime'),
   corePagePrev: document.querySelector('#core-page-prev'),
   corePageNext: document.querySelector('#core-page-next'),
+  coreOverlayOpen: document.querySelector('#core-overlay-open'),
+  coreOverlay: document.querySelector('#core-overlay'),
+  coreOverlayClose: document.querySelector('#core-overlay-close'),
+  coreOverlayMeta: document.querySelector('#core-overlay-meta'),
+  coreOverlayCanvas: document.querySelector('#core-overlay-canvas'),
   corePageLabel: document.querySelector('#core-page-label'),
   grid: document.querySelector('#memory-grid'),
   results: document.querySelector('#results'),
@@ -367,6 +388,7 @@ const state = {
   },
   match: null,
   traceDirty: true,
+  coreOverlayOpen: false,
   frame: 0,
   timer: null,
   cells: []
@@ -446,6 +468,9 @@ function syncRuntimeInputs({ persist = true } = {}) {
 
   if (persist) persistUiState();
   renderRuntimeHud();
+  if (state.coreOverlayOpen && !state.match) {
+    drawCoreOverlay(null);
+  }
   markTraceDirty('Runtime settings changed');
 }
 
@@ -1114,7 +1139,7 @@ function getSettings() {
   const instructionSet = els.instructionSet.value === 'cwg-84' ? 'cwg-84' : 'icws-94';
   const startPolicy = els.startPolicy.value === 'seeded-randomized' ? 'seeded-randomized' : 'deterministic-fixed';
   return {
-    coreSize: clampInt(els.coreSize.value, 128, 32, 1024),
+    coreSize: clampInt(els.coreSize.value, 128, 32, 8196),
     maxCycles: clampInt(els.maxCycles.value, 600, 50, 10000),
     processLimit: clampInt(els.processLimit.value, 32, 1, 256),
     instructionSet,
@@ -1229,6 +1254,96 @@ function setPage(pageIndex) {
   renderFrame(state.frame);
 }
 
+function overlayGrid(totalCells) {
+  const aspect = 3 / 4;
+  const cols = Math.max(1, Math.ceil(Math.sqrt(Math.max(1, totalCells) * aspect)));
+  const rows = Math.max(1, Math.ceil(totalCells / cols));
+  return { cols, rows };
+}
+
+function overlayCanvasSize() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = els.coreOverlayCanvas.getBoundingClientRect();
+  const width = Math.max(1, Math.floor(rect.width * dpr));
+  const height = Math.max(1, Math.floor(rect.height * dpr));
+  if (els.coreOverlayCanvas.width !== width || els.coreOverlayCanvas.height !== height) {
+    els.coreOverlayCanvas.width = width;
+    els.coreOverlayCanvas.height = height;
+  }
+  return { width, height };
+}
+
+function drawCoreOverlay(frame = null) {
+  if (!state.coreOverlayOpen) return;
+  const ctx = els.coreOverlayCanvas.getContext('2d', { alpha: false, desynchronized: true });
+  if (!ctx) return;
+
+  const totalCells = state.match?.trace?.settings?.coreSize || getSettings().coreSize;
+  const { cols, rows } = overlayGrid(totalCells);
+  const { width, height } = overlayCanvasSize();
+  const cellW = Math.max(1, Math.floor(width / cols));
+  const cellH = Math.max(1, Math.floor(height / rows));
+  const drawW = cellW * cols;
+  const drawH = cellH * rows;
+  const offsetX = Math.floor((width - drawW) / 2);
+  const offsetY = Math.floor((height - drawH) / 2);
+  const hasFrame = Boolean(frame);
+
+  ctx.fillStyle = '#020303';
+  ctx.fillRect(0, 0, width, height);
+
+  let pointerOwners = null;
+  let written = null;
+  if (hasFrame) {
+    pointerOwners = new Map();
+    frame.processes.forEach((process) => {
+      process.queue.forEach((pc) => {
+        pointerOwners.set(pc, process.warriorId);
+      });
+    });
+    written = new Set(frame.writes);
+  }
+
+  for (let idx = 0; idx < totalCells; idx += 1) {
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
+    const x = offsetX + col * cellW;
+    const y = offsetY + row * cellH;
+
+    let fill = '#040606';
+    if (hasFrame) {
+      const owner = frame.owners[idx];
+      if (owner === 0) fill = '#4c2424';
+      if (owner === 1) fill = '#1b4e43';
+      if (pointerOwners.has(idx)) {
+        fill = pointerOwners.get(idx) === 0 ? '#d46461' : '#4bc6ad';
+      }
+      if (written.has(idx)) {
+        fill = '#c9aa3f';
+      }
+      if (frame.pc === idx) {
+        fill = '#f0f2f3';
+      }
+    }
+    ctx.fillStyle = fill;
+    ctx.fillRect(x, y, cellW, cellH);
+  }
+
+  const frameText = state.match ? `${state.frame}/${state.match.trace.frames.length - 1}` : 'n/a';
+  els.coreOverlayMeta.textContent = `Core ${totalCells} cells | Grid ${cols} x ${rows} | Frame ${frameText}`;
+}
+
+function setCoreOverlayOpen(open) {
+  const nextOpen = Boolean(open);
+  state.coreOverlayOpen = nextOpen;
+  els.coreOverlay.hidden = !nextOpen;
+  if (nextOpen) {
+    const frame = state.match?.trace?.frames?.[state.frame] || null;
+    drawCoreOverlay(frame);
+    els.coreOverlayClose.focus();
+  }
+}
+
 const OPCODE_GLYPH = Object.freeze({
   DAT: 'D',
   MOV: 'M',
@@ -1327,6 +1442,10 @@ function renderFrame(index) {
     }
   }
 
+  if (state.coreOverlayOpen) {
+    drawCoreOverlay(frame);
+  }
+
   const event = trace.events[index - 1];
   if (!event) {
     els.status.textContent = `Frame ${index}/${trace.frames.length - 1} | initial load`;
@@ -1379,6 +1498,7 @@ async function compileMatch({ autoPlay = false } = {}) {
     els.diagnostics.textContent = execution.errors.join('\n');
     els.status.textContent = `Execution unavailable in ${adapter.name} mode.`;
     els.results.textContent = `Compile request failed in ${adapter.name} mode. Review diagnostics for details.`;
+    if (state.coreOverlayOpen) drawCoreOverlay(null);
     return;
   }
 
@@ -1445,6 +1565,19 @@ els.reset.addEventListener('click', () => {
 });
 els.corePagePrev.addEventListener('click', () => setPage(state.pagination.pageIndex - 1));
 els.corePageNext.addEventListener('click', () => setPage(state.pagination.pageIndex + 1));
+els.coreOverlayOpen.addEventListener('click', () => setCoreOverlayOpen(true));
+els.coreOverlayClose.addEventListener('click', () => setCoreOverlayOpen(false));
+els.coreOverlay.addEventListener('click', (event) => {
+  if (event.target === els.coreOverlay || event.target.classList.contains('core-overlay-backdrop')) {
+    setCoreOverlayOpen(false);
+  }
+});
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && state.coreOverlayOpen) {
+    event.preventDefault();
+    setCoreOverlayOpen(false);
+  }
+});
 els.slider.addEventListener('input', (event) => {
   pausePlayback();
   renderFrame(Number(event.target.value));
@@ -1466,8 +1599,11 @@ updatePageControls();
   els.nameB.addEventListener(eventName, () => markTraceDirty('Warrior metadata changed'));
 });
 window.addEventListener('resize', () => {
-  if (!state.match) return;
-  syncPagination(state.match.trace.settings.coreSize);
-  renderFrame(state.frame);
+  if (state.match) {
+    syncPagination(state.match.trace.settings.coreSize);
+    renderFrame(state.frame);
+    return;
+  }
+  if (state.coreOverlayOpen) drawCoreOverlay(null);
 });
 void compileMatch({ autoPlay: false });

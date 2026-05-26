@@ -46,7 +46,7 @@ export function normalizeUiState(raw = {}, fallback = makeDefaultUiState()) {
     activeTab: ALLOWED_TABS.has(activeTab) ? activeTab : fallback.activeTab,
     activeConfigPane: ALLOWED_CONFIG_PANES.has(activeConfigPane) ? activeConfigPane : fallback.activeConfigPane,
     activeMode: ALLOWED_MODES.has(activeMode) ? activeMode : fallback.activeMode,
-    coreSize: clampInt(source.coreSize, fallback.coreSize, 32, 1024),
+    coreSize: clampInt(source.coreSize, fallback.coreSize, 32, 8196),
     maxCycles: clampInt(source.maxCycles, fallback.maxCycles, 50, 10000),
     processLimit: clampInt(source.processLimit, fallback.processLimit, 1, 256),
     seed: clampInt(source.seed, fallback.seed, -1, 9_999_999),
