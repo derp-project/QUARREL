@@ -35,7 +35,7 @@ app.innerHTML = `
       <div>
         <p class="eyebrow">QUARREL MVP</p>
         <h1>Redcode Arena</h1>
-        <p class="lede">Deterministic duel playback with a compact, old-school arena debugger.</p>
+<!-- //        <p class="lede">Deterministic duel playback with a compact, old-school arena debugger.</p> // -->
       </div>
       <nav class="top-tabs" aria-label="Primary views">
         <button id="tab-arena-btn" class="tab-btn is-active" data-tab-target="arena">Arena</button>
