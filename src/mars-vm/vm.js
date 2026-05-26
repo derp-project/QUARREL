@@ -24,6 +24,15 @@ export function executeMatch(programA, programB, settings = {}) {
     startPolicy: mergedSettings.startPolicy,
     seed: mergedSettings.seed
   });
+  const processBook = new Map(
+    warriors.map((warrior) => [
+      warrior.id,
+      {
+        queueIds: warrior.queue.map((_, idx) => idx + 1),
+        nextId: warrior.queue.length + 1
+      }
+    ])
+  );
 
   const frames = [makeFrame(0, core, warriors, null, null, [])];
   const events = [];
@@ -44,7 +53,18 @@ export function executeMatch(programA, programB, settings = {}) {
       break;
     }
 
+    const processState = processBook.get(warrior.id) || { queueIds: [], nextId: 1 };
+    while (processState.queueIds.length < warrior.queue.length) {
+      processState.queueIds.push(processState.nextId);
+      processState.nextId += 1;
+    }
+
     const pc = warrior.queue.shift();
+    let processId = processState.queueIds.shift();
+    if (processId == null) {
+      processId = processState.nextId;
+      processState.nextId += 1;
+    }
     const instruction = cloneInstruction(core[pc].instruction);
     const outcome = executeInstruction({
       core,
@@ -56,8 +76,16 @@ export function executeMatch(programA, programB, settings = {}) {
       instructionSet: mergedSettings.instructionSet
     });
     const scheduledOutcome = applyProcessOutcome(warrior, outcome, processLimit);
+    if (scheduledOutcome.spawned != null) {
+      processState.queueIds.push(processState.nextId);
+      processState.nextId += 1;
+    }
+    if (!scheduledOutcome.died) {
+      processState.queueIds.push(processId);
+    }
+    processBook.set(warrior.id, processState);
 
-    events.push(makeEvent(cycle, warrior.id, pc, instruction, scheduledOutcome));
+    events.push(makeEvent(cycle, warrior.id, processId, pc, instruction, scheduledOutcome));
 
     cycle += 1;
     turn = (turn + 1) % warriors.length;
@@ -69,6 +97,8 @@ export function executeMatch(programA, programB, settings = {}) {
   }
 
   return {
+    traceVersion: 2,
+    traceFormat: 'quarrel-trace-v2',
     settings: mergedSettings,
     frames,
     events,

@@ -23,8 +23,22 @@
       {
         "cycle": 0,
         "warriorId": 0,
+        "processId": 1,
         "pc": 0,
         "opcode": "ADD",
+        "instruction": {
+          "opcode": "ADD",
+          "modifier": "AB",
+          "a": {
+            "mode": "#",
+            "value": 4
+          },
+          "b": {
+            "mode": "$",
+            "value": 3
+          },
+          "rendered": "ADD.AB #4, $3"
+        },
         "writes": [
           3
         ],
@@ -35,8 +49,22 @@
       {
         "cycle": 1,
         "warriorId": 1,
+        "processId": 1,
         "pc": 48,
         "opcode": "MOV",
+        "instruction": {
+          "opcode": "MOV",
+          "modifier": "I",
+          "a": {
+            "mode": "$",
+            "value": 0
+          },
+          "b": {
+            "mode": "$",
+            "value": 1
+          },
+          "rendered": "MOV.I $0, $1"
+        },
         "writes": [
           49
         ],
@@ -47,8 +75,22 @@
       {
         "cycle": 2,
         "warriorId": 0,
+        "processId": 1,
         "pc": 1,
         "opcode": "MOV",
+        "instruction": {
+          "opcode": "MOV",
+          "modifier": "I",
+          "a": {
+            "mode": "$",
+            "value": 2
+          },
+          "b": {
+            "mode": "$",
+            "value": 2
+          },
+          "rendered": "MOV.I $2, $2"
+        },
         "writes": [
           3
         ],
@@ -59,8 +101,22 @@
       {
         "cycle": 3,
         "warriorId": 1,
+        "processId": 1,
         "pc": 49,
         "opcode": "MOV",
+        "instruction": {
+          "opcode": "MOV",
+          "modifier": "I",
+          "a": {
+            "mode": "$",
+            "value": 0
+          },
+          "b": {
+            "mode": "$",
+            "value": 1
+          },
+          "rendered": "MOV.I $0, $1"
+        },
         "writes": [
           50
         ],
@@ -71,8 +127,22 @@
       {
         "cycle": 4,
         "warriorId": 0,
+        "processId": 1,
         "pc": 2,
         "opcode": "JMP",
+        "instruction": {
+          "opcode": "JMP",
+          "modifier": "B",
+          "a": {
+            "mode": "$",
+            "value": -2
+          },
+          "b": {
+            "mode": "#",
+            "value": 0
+          },
+          "rendered": "JMP.B $-2, #0"
+        },
         "writes": [],
         "nextPc": 0,
         "spawned": null,
@@ -81,8 +151,22 @@
       {
         "cycle": 5,
         "warriorId": 1,
+        "processId": 1,
         "pc": 50,
         "opcode": "MOV",
+        "instruction": {
+          "opcode": "MOV",
+          "modifier": "I",
+          "a": {
+            "mode": "$",
+            "value": 0
+          },
+          "b": {
+            "mode": "$",
+            "value": 1
+          },
+          "rendered": "MOV.I $0, $1"
+        },
         "writes": [
           51
         ],
@@ -93,8 +177,22 @@
       {
         "cycle": 6,
         "warriorId": 0,
+        "processId": 1,
         "pc": 0,
         "opcode": "ADD",
+        "instruction": {
+          "opcode": "ADD",
+          "modifier": "AB",
+          "a": {
+            "mode": "#",
+            "value": 4
+          },
+          "b": {
+            "mode": "$",
+            "value": 3
+          },
+          "rendered": "ADD.AB #4, $3"
+        },
         "writes": [
           3
         ],
@@ -105,8 +203,22 @@
       {
         "cycle": 7,
         "warriorId": 1,
+        "processId": 1,
         "pc": 51,
         "opcode": "MOV",
+        "instruction": {
+          "opcode": "MOV",
+          "modifier": "I",
+          "a": {
+            "mode": "$",
+            "value": 0
+          },
+          "b": {
+            "mode": "$",
+            "value": 1
+          },
+          "rendered": "MOV.I $0, $1"
+        },
         "writes": [
           52
         ],
@@ -118,8 +230,22 @@
     "lastEvent": {
       "cycle": 79,
       "warriorId": 1,
+      "processId": 1,
       "pc": 87,
       "opcode": "MOV",
+      "instruction": {
+        "opcode": "MOV",
+        "modifier": "I",
+        "a": {
+          "mode": "$",
+          "value": 0
+        },
+        "b": {
+          "mode": "$",
+          "value": 1
+        },
+        "rendered": "MOV.I $0, $1"
+      },
       "writes": [
         88
       ],
@@ -127,6 +253,6 @@
       "spawned": null,
       "died": false
     },
-    "traceSha256": "3384e58945f634c1c90c55ca82913fc36b1dd3b578d97184565bbc9e460e1f87"
+    "traceSha256": "6879b8616e417e05a38b5dc330e46eb8b52bf011c4e4b99cfc73a82bfbc9c121"
   }
 }
