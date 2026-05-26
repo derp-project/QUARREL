@@ -555,10 +555,10 @@ button:hover,
 
 .memory-grid {
   /* Easy knobs: width/height/font of each memory cell. */
-  --cols: 24;
-  --cell-w-px: 16px;
+  --cols: 60;
+  --cell-w-px: 18px;
   --cell-h-px: 16px;
-  --cell-font-px: 11px;
+  --cell-font-px: 12px;
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--cell-w-px));
   grid-auto-rows: var(--cell-h-px);

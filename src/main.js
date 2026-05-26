@@ -25,7 +25,7 @@ const app = document.querySelector('#app');
 // - These constants only control page balancing behavior.
 const CORE_LAYOUT_TUNING = Object.freeze({
   targetCellsPerPage: 600,
-  gridAspectRatio: 4.0,
+  gridAspectRatio: 6.0,
   minCols: 8
 });
 
@@ -386,7 +386,7 @@ const state = {
     cellsPerPage: 0,
     pageStart: 0,
     pageEnd: 0,
-    cols: 12
+    cols: 60
   },
   match: null,
   traceDirty: true,
@@ -1168,7 +1168,7 @@ function computePaginationLayout(totalCells) {
   const targetCellsPerPage = CORE_LAYOUT_TUNING.targetCellsPerPage;
   const gapPx = 1;
   const aspect = CORE_LAYOUT_TUNING.gridAspectRatio;
-  const availableWidth = Math.max(220, els.grid.clientWidth || els.grid.parentElement?.clientWidth || 960);
+  const availableWidth = Math.max(220, els.grid.clientWidth || els.grid.parentElement?.clientWidth || i1024);
   const cellWidthPx = cssPxVar('--cell-w-px', 8);
 
   let pageCount = Math.max(1, Math.ceil(totalCells / targetCellsPerPage));
