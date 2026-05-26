@@ -29,6 +29,11 @@ const CORE_LAYOUT_TUNING = Object.freeze({
   minCols: 8
 });
 
+const ARENA_LOG_LIMIT = Object.freeze({
+  warrior: 9,
+  system: 12
+});
+
 app.innerHTML = `
   <main class="shell">
     <header class="hero">
@@ -99,11 +104,25 @@ app.innerHTML = `
           </div>
         </section>
 
-        <section class="panel arena-debugger">
-          <h2>Debugger / Results</h2>
-          <div id="results">Run a match to see winner and termination reason.</div>
-          <pre id="diagnostics" class="diagnostics"></pre>
-          <pre id="run-meta" class="diagnostics"></pre>
+        <section class="arena-debugger">
+          <article class="panel event-card results-card">
+            <h2>Results</h2>
+            <div id="results">Run a match to see winner and termination reason.</div>
+          </article>
+          <article class="panel event-card warrior-card warrior-a-card">
+            <h2>Warrior A</h2>
+            <p id="warrior-a-meta" class="hint">No execution yet.</p>
+            <pre id="warrior-a-log" class="event-log event-log-a">...</pre>
+          </article>
+          <article class="panel event-card warrior-card warrior-b-card">
+            <h2>Warrior B</h2>
+            <p id="warrior-b-meta" class="hint">No execution yet.</p>
+            <pre id="warrior-b-log" class="event-log event-log-b">...</pre>
+          </article>
+          <article class="panel event-card system-card">
+            <h2>System Feed</h2>
+            <pre id="system-log" class="event-log event-log-system">Ready. Compile to generate trace.</pre>
+          </article>
         </section>
       </div>
     </section>
@@ -319,8 +338,11 @@ const els = {
   corePageLabel: document.querySelector('#core-page-label'),
   grid: document.querySelector('#memory-grid'),
   results: document.querySelector('#results'),
-  diagnostics: document.querySelector('#diagnostics'),
-  runMeta: document.querySelector('#run-meta')
+  warriorAMeta: document.querySelector('#warrior-a-meta'),
+  warriorBMeta: document.querySelector('#warrior-b-meta'),
+  warriorALog: document.querySelector('#warrior-a-log'),
+  warriorBLog: document.querySelector('#warrior-b-log'),
+  systemLog: document.querySelector('#system-log')
 };
 
 const libraryEls = {
@@ -391,6 +413,12 @@ const state = {
   match: null,
   traceDirty: true,
   coreOverlayOpen: false,
+  executionLogs: {
+    a: [],
+    b: [],
+    system: ['Ready. Compile to generate trace.'],
+    lastFrame: -1
+  },
   frame: 0,
   timer: null,
   cells: []
@@ -398,6 +426,88 @@ const state = {
 
 function activeAdapter() {
   return state.adapters[state.activeMode];
+}
+
+function padInt(value, width) {
+  return String(Math.max(0, Number(value) || 0)).padStart(width, '0');
+}
+
+function pushBoundedLine(lines, nextLine, limit) {
+  lines.push(nextLine);
+  if (lines.length > limit) {
+    lines.splice(0, lines.length - limit);
+  }
+}
+
+function pushSystemLog(message, { isError = false } = {}) {
+  const prefix = isError ? 'ERR' : 'LOG';
+  pushBoundedLine(state.executionLogs.system, `[${prefix}] ${message}`, ARENA_LOG_LIMIT.system);
+  els.systemLog.textContent = state.executionLogs.system.join('\n');
+  els.systemLog.classList.toggle('is-error', isError);
+}
+
+function formatExecutionRow(event, frameIndex) {
+  const cycle = padInt(event.cycle, 5);
+  const pc = padInt(event.pc, 7);
+  const frame = padInt(frameIndex, 4);
+  const opcode = String(event.opcode || 'DAT').toUpperCase().padEnd(4, ' ');
+  return `F${frame} | C${cycle} | [${pc}] | ${opcode}`;
+}
+
+function resetExecutionFeeds() {
+  state.executionLogs.a = [];
+  state.executionLogs.b = [];
+  state.executionLogs.lastFrame = -1;
+}
+
+function syncWarriorMeta() {
+  const nameA = els.nameA.value.trim() || 'Warrior A';
+  const nameB = els.nameB.value.trim() || 'Warrior B';
+  els.warriorAMeta.textContent = `${nameA} | rows ${state.executionLogs.a.length}/${ARENA_LOG_LIMIT.warrior}`;
+  els.warriorBMeta.textContent = `${nameB} | rows ${state.executionLogs.b.length}/${ARENA_LOG_LIMIT.warrior}`;
+}
+
+function renderExecutionFeeds() {
+  els.warriorALog.textContent = state.executionLogs.a.join('\n') || '...';
+  els.warriorBLog.textContent = state.executionLogs.b.join('\n') || '...';
+  syncWarriorMeta();
+}
+
+function appendExecutionEvent(event, frameIndex) {
+  const line = formatExecutionRow(event, frameIndex);
+  if (event.warriorId === 0) {
+    pushBoundedLine(state.executionLogs.a, line, ARENA_LOG_LIMIT.warrior);
+  } else if (event.warriorId === 1) {
+    pushBoundedLine(state.executionLogs.b, line, ARENA_LOG_LIMIT.warrior);
+  }
+}
+
+function syncExecutionFeeds(frameIndex) {
+  if (!state.match) {
+    resetExecutionFeeds();
+    renderExecutionFeeds();
+    return;
+  }
+
+  const events = state.match.trace.events;
+  const clampedFrame = Math.max(0, Math.min(frameIndex, events.length));
+  if (clampedFrame === state.executionLogs.lastFrame) {
+    return;
+  }
+
+  if (clampedFrame === state.executionLogs.lastFrame + 1 && clampedFrame > 0) {
+    appendExecutionEvent(events[clampedFrame - 1], clampedFrame);
+    state.executionLogs.lastFrame = clampedFrame;
+    renderExecutionFeeds();
+    return;
+  }
+
+  resetExecutionFeeds();
+  for (let idx = 0; idx < clampedFrame; idx += 1) {
+    appendExecutionEvent(events[idx], idx + 1);
+  }
+  state.executionLogs.lastFrame = clampedFrame;
+  renderExecutionFeeds();
 }
 
 function setActiveTab(tabId) {
@@ -577,7 +687,7 @@ function currentShareUrl() {
 function applySharePayload(payload) {
   const validity = validateSharePayload(payload);
   if (!validity.ok) {
-    els.diagnostics.textContent = validity.errors.join('\n');
+    pushSystemLog(`Share payload invalid: ${validity.errors.join(' | ')}`, { isError: true });
     return;
   }
   els.nameA.value = payload.warriorA.name;
@@ -598,6 +708,7 @@ function applySharePayload(payload) {
     payload.settings.startPolicy === 'seeded-randomized' ? 'seeded-randomized' : 'deterministic-fixed';
   els.seed.value = String(payload.seed);
   syncRuntimeInputs({ persist: true });
+  syncWarriorMeta();
 }
 
 function hydrateFromUrl() {
@@ -607,8 +718,9 @@ function hydrateFromUrl() {
     const payload = decodeSharePayload(token);
     applySharePayload(payload);
     setLibraryMessage('Loaded warriors/settings from shared URL.');
+    pushSystemLog('Loaded warriors/settings from shared URL.');
   } catch (error) {
-    els.diagnostics.textContent = `Could not decode shared URL payload: ${error.message}`;
+    pushSystemLog(`Could not decode shared URL payload: ${error.message}`, { isError: true });
   }
 }
 
@@ -746,6 +858,7 @@ function putWarriorInSlot(warrior, slot) {
     els.nameB.value = warrior.name;
     els.srcB.value = warrior.source;
   }
+  syncWarriorMeta();
   markTraceDirty('Warrior source changed');
 }
 
@@ -1168,7 +1281,7 @@ function computePaginationLayout(totalCells) {
   const targetCellsPerPage = CORE_LAYOUT_TUNING.targetCellsPerPage;
   const gapPx = 1;
   const aspect = CORE_LAYOUT_TUNING.gridAspectRatio;
-  const availableWidth = Math.max(220, els.grid.clientWidth || els.grid.parentElement?.clientWidth || i1024);
+  const availableWidth = Math.max(220, els.grid.clientWidth || els.grid.parentElement?.clientWidth || 1024);
   const cellWidthPx = cssPxVar('--cell-w-px', 8);
 
   let pageCount = Math.max(1, Math.ceil(totalCells / targetCellsPerPage));
@@ -1399,12 +1512,11 @@ function renderRunMeta({ mode, settings, seed }) {
     settings.startPolicy === 'seeded-randomized'
       ? 'seed affects randomized load offsets.'
       : 'seed is informational in deterministic-fixed start policy.';
-  els.runMeta.textContent = [
-    `[run] mode=${mode}`,
-    `[run] instructionSet=${settings.instructionSet}`,
-    `[run] coreSize=${settings.coreSize} maxCycles=${settings.maxCycles} processLimit=${settings.processLimit}`,
-    `[run] seed=${seed} (${seedNote})`
-  ].join('\n');
+  [
+    `mode=${mode} | set=${settings.instructionSet}`,
+    `core=${settings.coreSize} | cycles=${settings.maxCycles} | proc=${settings.processLimit}`,
+    `seed=${seed} | ${seedNote}`
+  ].forEach((line) => pushSystemLog(line));
 }
 
 function renderFrame(index) {
@@ -1414,6 +1526,7 @@ function renderFrame(index) {
   if (!frame) return;
 
   state.frame = index;
+  syncExecutionFeeds(index);
   els.slider.value = String(index);
   els.slider.style.setProperty('--range-percent', `${(index / Math.max(1, trace.frames.length - 1)) * 100}%`);  
 
@@ -1451,22 +1564,25 @@ function renderFrame(index) {
 
   const event = trace.events[index - 1];
   if (!event) {
-    els.status.textContent = `Frame ${index}/${trace.frames.length - 1} | initial load`;
+    els.status.textContent = `Frame ${index}/${trace.frames.length - 1} | initial load (runtime feed below)`;
     return;
   }
   const warriorName = event.warriorId === 0 ? els.nameA.value || 'Warrior A' : els.nameB.value || 'Warrior B';
-  els.status.textContent = `Frame ${index}/${trace.frames.length - 1} | cycle ${event.cycle} | ${warriorName} executed ${event.opcode} at ${event.pc}`;
+  els.status.textContent = `Frame ${index}/${trace.frames.length - 1} | cycle ${event.cycle} | ${warriorName} @ ${event.pc} (${event.opcode})`;
 }
 
 function loadMatch(match) {
   pausePlayback();
   state.match = match;
   state.frame = 0;
+  resetExecutionFeeds();
+  syncWarriorMeta();
 
   const frameCount = match.trace.frames.length;
   syncPagination(match.trace.settings.coreSize, { resetPage: true });
   els.slider.max = String(Math.max(0, frameCount - 1));
   renderResults(match.trace, match.seed);
+  pushSystemLog(`Trace loaded: ${frameCount} frames.`);
   renderFrame(0);
 }
 
@@ -1498,14 +1614,15 @@ async function compileMatch({ autoPlay = false } = {}) {
   if (!execution.ok) {
     state.match = null;
     state.traceDirty = true;
-    els.diagnostics.textContent = execution.errors.join('\n');
+    resetExecutionFeeds();
+    renderExecutionFeeds();
+    pushSystemLog(`Compile failed in ${adapter.name} mode: ${execution.errors.join(' | ')}`, { isError: true });
     els.status.textContent = `Execution unavailable in ${adapter.name} mode.`;
-    els.results.textContent = `Compile request failed in ${adapter.name} mode. Review diagnostics for details.`;
+    els.results.textContent = `Compile request failed in ${adapter.name} mode. Review System Feed for details.`;
     if (state.coreOverlayOpen) drawCoreOverlay(null);
     return;
   }
 
-  els.diagnostics.textContent = '';
   loadMatch(execution);
   state.traceDirty = false;
   if (autoPlay) {
@@ -1543,8 +1660,10 @@ els.copyShare.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(link);
     setLibraryMessage('Share link copied to clipboard.');
+    pushSystemLog('Share link copied to clipboard.');
   } catch {
     setLibraryMessage(`Copy failed. Manual link: ${link}`, true);
+    pushSystemLog(`Share copy failed. Manual link: ${link}`, { isError: true });
   }
 });
 els.step.addEventListener('click', () => {
@@ -1595,12 +1714,19 @@ initRuntimeInputPersistence();
 initPostalControls();
 hydrateFromUrl();
 syncRuntimeInputs({ persist: true });
+renderExecutionFeeds();
 updatePageControls();
 ['input', 'change'].forEach((eventName) => {
   els.srcA.addEventListener(eventName, () => markTraceDirty('Warrior source changed'));
   els.srcB.addEventListener(eventName, () => markTraceDirty('Warrior source changed'));
-  els.nameA.addEventListener(eventName, () => markTraceDirty('Warrior metadata changed'));
-  els.nameB.addEventListener(eventName, () => markTraceDirty('Warrior metadata changed'));
+  els.nameA.addEventListener(eventName, () => {
+    markTraceDirty('Warrior metadata changed');
+    syncWarriorMeta();
+  });
+  els.nameB.addEventListener(eventName, () => {
+    markTraceDirty('Warrior metadata changed');
+    syncWarriorMeta();
+  });
 });
 window.addEventListener('resize', () => {
   if (state.match) {
