@@ -56,6 +56,7 @@ app.innerHTML = `
               </div>
               <div id="memory-grid" class="memory-grid"></div>
               <p class="hint">Glyphs are condensed opcodes (hover for full mnemonic). Tint = owner. Border = pointer. Glow = write. Pulse = currently executing cell.</p>
+              <p id="status-line">No match loaded yet.</p>
             </div>
 
             <aside class="arena-hud">
@@ -85,7 +86,6 @@ app.innerHTML = `
                   <input id="frame-slider" type="range" min="0" max="0" value="0" />
                 </label>
               </div>
-              <p id="status-line">No match loaded yet.</p>
             </aside>
           </div>
         </section>
@@ -139,12 +139,12 @@ app.innerHTML = `
       </section>
 
       <section class="editors">
-        <article class="panel">
+        <article class="panel editor-card editor-a">
           <h2>Warrior A</h2>
           <input id="name-a" value="Alpha" />
           <textarea id="src-a" spellcheck="false"></textarea>
         </article>
-        <article class="panel">
+        <article class="panel editor-card editor-b">
           <h2>Warrior B</h2>
           <input id="name-b" value="Bravo" />
           <textarea id="src-b" spellcheck="false"></textarea>
@@ -420,7 +420,7 @@ function syncRuntimeInputs({ persist = true } = {}) {
 }
 
 function getSeedInput() {
-  return state.uiState.seed;
+  return clampInt(els.seed.value, 0, -1, 9_999_999);
 }
 
 function randomSeed() {
@@ -1072,15 +1072,16 @@ function initPostalControls() {
 }
 
 function getSettings() {
-  const instructionSet = state.uiState.instructionSet === 'cwg-84' ? 'cwg-84' : 'icws-94';
+  const instructionSet = els.instructionSet.value === 'cwg-84' ? 'cwg-84' : 'icws-94';
+  const startPolicy = els.startPolicy.value === 'seeded-randomized' ? 'seeded-randomized' : 'deterministic-fixed';
   return {
-    coreSize: state.uiState.coreSize,
-    maxCycles: state.uiState.maxCycles,
-    processLimit: state.uiState.processLimit,
+    coreSize: clampInt(els.coreSize.value, 128, 32, 1024),
+    maxCycles: clampInt(els.maxCycles.value, 600, 50, 10000),
+    processLimit: clampInt(els.processLimit.value, 32, 1, 256),
     instructionSet,
     instructionProfile:
       instructionSet === 'icws-94' && state.settingsOverrides.instructionProfile === '94nop' ? '94nop' : 'default',
-    startPolicy: state.settingsOverrides.startPolicy
+    startPolicy
   };
 }
 
@@ -1232,9 +1233,8 @@ function renderResults(trace, seed) {
   els.results.innerHTML = `
     <p><strong>Winner:</strong> ${winner}</p>
     <p><strong>Reason:</strong> ${reasonMap[result.reason] ?? result.reason}</p>
-    <p><strong>Cycles:</strong> ${result.cycles}</p>
+    <p><strong>Cycles:</strong> ${result.cycles} / max ${settings.maxCycles}</p>
     <p><strong>Seed:</strong> ${seed}</p>
-    <p><strong>Settings:</strong> core ${settings.coreSize}, max cycles ${settings.maxCycles}, process limit ${settings.processLimit}, set ${settings.instructionSet}, profile ${settings.instructionProfile || 'default'}, start ${settings.startPolicy || 'deterministic-fixed'}</p>
   `;
 }
 
