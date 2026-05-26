@@ -112,12 +112,12 @@ app.innerHTML = `
           <article class="panel event-card warrior-card warrior-a-card">
             <h2>Warrior A</h2>
             <p id="warrior-a-meta" class="hint">No execution yet.</p>
-            <pre id="warrior-a-log" class="event-log event-log-a">...</pre>
+            <div id="warrior-a-log" class="event-log event-log-a">...</div>
           </article>
           <article class="panel event-card warrior-card warrior-b-card">
             <h2>Warrior B</h2>
             <p id="warrior-b-meta" class="hint">No execution yet.</p>
-            <pre id="warrior-b-log" class="event-log event-log-b">...</pre>
+            <div id="warrior-b-log" class="event-log event-log-b">...</div>
           </article>
           <article class="panel event-card system-card">
             <h2>System Feed</h2>
@@ -279,13 +279,16 @@ app.innerHTML = `
     </section>
 
     <section id="core-overlay" class="core-overlay" hidden>
-      <div class="core-overlay-backdrop"></div>
-      <div class="core-overlay-panel" role="dialog" aria-modal="true" aria-label="Full core memory overlay">
-        <div class="core-overlay-header">
+      <div class="core-overlay-panel" role="dialog" aria-modal="false" aria-label="Full core memory overlay">
+        <div id="core-overlay-header" class="core-overlay-header">
           <h2>Core Overview</h2>
           <button id="core-overlay-close" class="core-overlay-close" aria-label="Close core overlay">X</button>
         </div>
         <p id="core-overlay-meta" class="hint">Core map unavailable until a match is loaded.</p>
+        <label class="core-overlay-range">
+          <span>Frame</span>
+          <input id="core-overlay-slider" class="range-colorizer" type="range" min="0" max="0" value="0" />
+        </label>
         <div class="core-overlay-canvas-wrap">
           <canvas id="core-overlay-canvas" aria-label="Core memory overview"></canvas>
         </div>
@@ -332,8 +335,11 @@ const els = {
   corePageNext: document.querySelector('#core-page-next'),
   coreOverlayOpen: document.querySelector('#core-overlay-open'),
   coreOverlay: document.querySelector('#core-overlay'),
+  coreOverlayPanel: document.querySelector('.core-overlay-panel'),
+  coreOverlayHeader: document.querySelector('#core-overlay-header'),
   coreOverlayClose: document.querySelector('#core-overlay-close'),
   coreOverlayMeta: document.querySelector('#core-overlay-meta'),
+  coreOverlaySlider: document.querySelector('#core-overlay-slider'),
   coreOverlayCanvas: document.querySelector('#core-overlay-canvas'),
   corePageLabel: document.querySelector('#core-page-label'),
   grid: document.querySelector('#memory-grid'),
@@ -419,6 +425,15 @@ const state = {
     system: ['Ready. Compile to generate trace.'],
     lastFrame: -1
   },
+  coreOverlayPosition: { x: 0, y: 0 },
+  coreOverlayDrag: {
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    startOffsetX: 0,
+    startOffsetY: 0
+  },
   frame: 0,
   timer: null,
   cells: []
@@ -451,7 +466,9 @@ function formatExecutionRow(event, frameIndex) {
   const pc = padInt(event.pc, 7);
   const frame = padInt(frameIndex, 4);
   const opcode = String(event.opcode || 'DAT').toUpperCase().padEnd(4, ' ');
-  return `F${frame} | C${cycle} | [${pc}] | ${opcode}`;
+  const processWidth = String(state.match?.trace?.settings?.processLimit || getSettings().processLimit).length;
+  const processId = padInt(event.processId || 1, processWidth);
+  return `P${processId} | F${frame} | C${cycle} | [${pc}] | ${opcode}`;
 }
 
 function resetExecutionFeeds() {
@@ -468,17 +485,61 @@ function syncWarriorMeta() {
 }
 
 function renderExecutionFeeds() {
-  els.warriorALog.textContent = state.executionLogs.a.join('\n') || '...';
-  els.warriorBLog.textContent = state.executionLogs.b.join('\n') || '...';
+  const renderRows = (container, rows) => {
+    container.innerHTML = '';
+    if (rows.length === 0) {
+      container.textContent = '...';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    rows.forEach((row) => {
+      const line = document.createElement('div');
+      line.className = 'event-log-row';
+      line.textContent = row.text;
+      line.title = row.hover;
+      frag.appendChild(line);
+    });
+    container.appendChild(frag);
+  };
+
+  renderRows(els.warriorALog, state.executionLogs.a);
+  renderRows(els.warriorBLog, state.executionLogs.b);
   syncWarriorMeta();
 }
 
-function appendExecutionEvent(event, frameIndex) {
-  const line = formatExecutionRow(event, frameIndex);
+function appendExecutionEvent(event, frameIndex, processId) {
+  const effectiveProcessId = event.processId || processId || 1;
+  const enrichedEvent = { ...event, processId: effectiveProcessId };
+  const text = formatExecutionRow(enrichedEvent, frameIndex);
+  const nextPc = event.nextPc == null ? 'none' : String(event.nextPc);
+  const writes = event.writes?.length ? event.writes.join(', ') : 'none';
+  const renderedInstruction = event.instruction?.rendered || `${String(event.opcode || 'DAT').toUpperCase()} (operands unavailable)`;
+  const hover = `Proc ${effectiveProcessId} | PC ${event.pc} | ${renderedInstruction} | Next ${nextPc} | Writes ${writes}`;
+  const row = { text, hover };
   if (event.warriorId === 0) {
-    pushBoundedLine(state.executionLogs.a, line, ARENA_LOG_LIMIT.warrior);
+    pushBoundedLine(state.executionLogs.a, row, ARENA_LOG_LIMIT.warrior);
   } else if (event.warriorId === 1) {
-    pushBoundedLine(state.executionLogs.b, line, ARENA_LOG_LIMIT.warrior);
+    pushBoundedLine(state.executionLogs.b, row, ARENA_LOG_LIMIT.warrior);
+  }
+}
+
+function seededProcessQueues(frame0) {
+  const queues = new Map();
+  if (!frame0) return queues;
+  frame0.processes.forEach((process) => {
+    const queueIds = process.queue.map((_, idx) => idx + 1);
+    queues.set(process.warriorId, { queueIds, nextId: queueIds.length + 1 });
+  });
+  return queues;
+}
+
+function normalizeQueueState(queueState, desiredLength) {
+  while (queueState.queueIds.length > desiredLength) {
+    queueState.queueIds.pop();
+  }
+  while (queueState.queueIds.length < desiredLength) {
+    queueState.queueIds.push(queueState.nextId);
+    queueState.nextId += 1;
   }
 }
 
@@ -490,21 +551,48 @@ function syncExecutionFeeds(frameIndex) {
   }
 
   const events = state.match.trace.events;
+  const frames = state.match.trace.frames;
   const clampedFrame = Math.max(0, Math.min(frameIndex, events.length));
   if (clampedFrame === state.executionLogs.lastFrame) {
     return;
   }
 
-  if (clampedFrame === state.executionLogs.lastFrame + 1 && clampedFrame > 0) {
-    appendExecutionEvent(events[clampedFrame - 1], clampedFrame);
-    state.executionLogs.lastFrame = clampedFrame;
-    renderExecutionFeeds();
-    return;
-  }
-
   resetExecutionFeeds();
+  const processQueues = seededProcessQueues(frames[0]);
   for (let idx = 0; idx < clampedFrame; idx += 1) {
-    appendExecutionEvent(events[idx], idx + 1);
+    const event = events[idx];
+    const before = frames[idx];
+    const after = frames[idx + 1];
+
+    before.processes.forEach((snapshot) => {
+      const current = processQueues.get(snapshot.warriorId) || { queueIds: [], nextId: 1 };
+      normalizeQueueState(current, snapshot.queue.length);
+      processQueues.set(snapshot.warriorId, current);
+    });
+
+    const active = processQueues.get(event.warriorId) || { queueIds: [], nextId: 1 };
+    normalizeQueueState(active, before.processes.find((p) => p.warriorId === event.warriorId)?.queue.length || 0);
+    let processId = active.queueIds.shift();
+    if (processId == null) {
+      processId = active.nextId;
+      active.nextId += 1;
+    }
+    if (event.spawned != null) {
+      active.queueIds.push(active.nextId);
+      active.nextId += 1;
+    }
+    if (!event.died) {
+      active.queueIds.push(processId);
+    }
+    processQueues.set(event.warriorId, active);
+
+    after.processes.forEach((snapshot) => {
+      const current = processQueues.get(snapshot.warriorId) || { queueIds: [], nextId: 1 };
+      normalizeQueueState(current, snapshot.queue.length);
+      processQueues.set(snapshot.warriorId, current);
+    });
+
+    appendExecutionEvent(event, idx + 1, processId);
   }
   state.executionLogs.lastFrame = clampedFrame;
   renderExecutionFeeds();
@@ -1369,6 +1457,61 @@ function setPage(pageIndex) {
   renderFrame(state.frame);
 }
 
+function applyCoreOverlayPosition() {
+  const { x, y } = state.coreOverlayPosition;
+  els.coreOverlayPanel.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+}
+
+function startCoreOverlayDrag(event) {
+  if (event.target.closest('#core-overlay-close')) return;
+  state.coreOverlayDrag.active = true;
+  state.coreOverlayDrag.pointerId = event.pointerId;
+  state.coreOverlayDrag.startX = event.clientX;
+  state.coreOverlayDrag.startY = event.clientY;
+  state.coreOverlayDrag.startOffsetX = state.coreOverlayPosition.x;
+  state.coreOverlayDrag.startOffsetY = state.coreOverlayPosition.y;
+  els.coreOverlayHeader.setPointerCapture(event.pointerId);
+}
+
+function moveCoreOverlayDrag(event) {
+  if (!state.coreOverlayDrag.active || event.pointerId !== state.coreOverlayDrag.pointerId) return;
+  const dx = event.clientX - state.coreOverlayDrag.startX;
+  const dy = event.clientY - state.coreOverlayDrag.startY;
+  state.coreOverlayPosition.x = state.coreOverlayDrag.startOffsetX + dx;
+  state.coreOverlayPosition.y = state.coreOverlayDrag.startOffsetY + dy;
+  applyCoreOverlayPosition();
+}
+
+function stopCoreOverlayDrag(event) {
+  if (!state.coreOverlayDrag.active || event.pointerId !== state.coreOverlayDrag.pointerId) return;
+  state.coreOverlayDrag.active = false;
+  els.coreOverlayHeader.releasePointerCapture(event.pointerId);
+  state.coreOverlayDrag.pointerId = null;
+}
+
+function shouldIgnoreGlobalHotkey(event) {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  return ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName);
+}
+
+function togglePlaybackHotkey() {
+  if (state.timer) {
+    pausePlayback();
+    return;
+  }
+
+  if ((!state.match || state.traceDirty) && state.activeMode === 'local') {
+    void compileMatch({ autoPlay: true });
+    return;
+  }
+
+  if (state.match) {
+    runPlayback();
+  }
+}
+
 function overlayGrid(totalCells) {
   const aspect = 3 / 4;
   const cols = Math.max(1, Math.ceil(Math.sqrt(Math.max(1, totalCells) * aspect)));
@@ -1454,6 +1597,7 @@ function setCoreOverlayOpen(open) {
   els.coreOverlay.hidden = !nextOpen;
   if (nextOpen) {
     const frame = state.match?.trace?.frames?.[state.frame] || null;
+    applyCoreOverlayPosition();
     drawCoreOverlay(frame);
     els.coreOverlayClose.focus();
   }
@@ -1528,7 +1672,10 @@ function renderFrame(index) {
   state.frame = index;
   syncExecutionFeeds(index);
   els.slider.value = String(index);
-  els.slider.style.setProperty('--range-percent', `${(index / Math.max(1, trace.frames.length - 1)) * 100}%`);  
+  els.coreOverlaySlider.value = String(index);
+  const rangePercent = `${(index / Math.max(1, trace.frames.length - 1)) * 100}%`;
+  els.slider.style.setProperty('--range-percent', rangePercent);
+  els.coreOverlaySlider.style.setProperty('--range-percent', rangePercent);
 
   const pointers = new Map();
   frame.processes.forEach((process) => {
@@ -1581,6 +1728,9 @@ function loadMatch(match) {
   const frameCount = match.trace.frames.length;
   syncPagination(match.trace.settings.coreSize, { resetPage: true });
   els.slider.max = String(Math.max(0, frameCount - 1));
+  els.coreOverlaySlider.max = String(Math.max(0, frameCount - 1));
+  els.coreOverlaySlider.value = '0';
+  els.coreOverlaySlider.style.setProperty('--range-percent', '0%');
   renderResults(match.trace, match.seed);
   pushSystemLog(`Trace loaded: ${frameCount} frames.`);
   renderFrame(0);
@@ -1616,6 +1766,9 @@ async function compileMatch({ autoPlay = false } = {}) {
     state.traceDirty = true;
     resetExecutionFeeds();
     renderExecutionFeeds();
+    els.coreOverlaySlider.max = '0';
+    els.coreOverlaySlider.value = '0';
+    els.coreOverlaySlider.style.setProperty('--range-percent', '0%');
     pushSystemLog(`Compile failed in ${adapter.name} mode: ${execution.errors.join(' | ')}`, { isError: true });
     els.status.textContent = `Execution unavailable in ${adapter.name} mode.`;
     els.results.textContent = `Compile request failed in ${adapter.name} mode. Review System Feed for details.`;
@@ -1689,21 +1842,29 @@ els.corePagePrev.addEventListener('click', () => setPage(state.pagination.pageIn
 els.corePageNext.addEventListener('click', () => setPage(state.pagination.pageIndex + 1));
 els.coreOverlayOpen.addEventListener('click', () => setCoreOverlayOpen(true));
 els.coreOverlayClose.addEventListener('click', () => setCoreOverlayOpen(false));
-els.coreOverlay.addEventListener('click', (event) => {
-  if (event.target === els.coreOverlay || event.target.classList.contains('core-overlay-backdrop')) {
-    setCoreOverlayOpen(false);
-  }
-});
+els.coreOverlayHeader.addEventListener('pointerdown', startCoreOverlayDrag);
+els.coreOverlayHeader.addEventListener('pointermove', moveCoreOverlayDrag);
+els.coreOverlayHeader.addEventListener('pointerup', stopCoreOverlayDrag);
+els.coreOverlayHeader.addEventListener('pointercancel', stopCoreOverlayDrag);
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && state.coreOverlayOpen) {
     event.preventDefault();
     setCoreOverlayOpen(false);
+    return;
+  }
+  if (event.code === 'Space' && !shouldIgnoreGlobalHotkey(event)) {
+    event.preventDefault();
+    togglePlaybackHotkey();
   }
 });
 els.slider.addEventListener('input', (event) => {
   pausePlayback();
   renderFrame(Number(event.target.value));
 
+});
+els.coreOverlaySlider.addEventListener('input', (event) => {
+  pausePlayback();
+  renderFrame(Number(event.target.value));
 });
 
 initUiState();
