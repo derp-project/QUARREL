@@ -13,17 +13,17 @@ npm install
 npm run dev        # Vite dev server
 npm run build      # static output in dist/
 
-npm test           # needs a Node version that supports --test-global-setup
-
-# Equivalent on Node 22, which rejects that flag
-QUARREL_LIVE_DATA_DIR="$(mktemp -d)" node --test
+npm test           # Node 22+
 
 # Single file / single test
-node --test tests/marsVmOpcodes.test.js
-node --test --test-name-pattern='94nop' tests/instructionProfiles.test.js
+npm test -- tests/marsVmOpcodes.test.js
+npm test -- --test-name-pattern='94nop' tests/instructionProfiles.test.js
+
+# Rewrite golden traces after an intended simulator change
+UPDATE_GOLDEN=1 npm test -- tests/goldenTraces.test.js
 ```
 
-`tests/global.setup.mjs` points `QUARREL_LIVE_DATA_DIR` at a temp directory. A direct `node --test` skips it, so set the variable yourself when running `tests/liveService.test.js` or the full suite; otherwise the tests write to the tracked `live-data/db.json`.
+`npm test` preloads `tests/setup.mjs`, which points `QUARREL_LIVE_DATA_DIR` at a temp directory. A direct `node --test` skips it, and the Live tests then write to the tracked `live-data/db.json`.
 
 These scripts change tracked files:
 - `npm run postal:schedule-matches`, `postal:run-matches` and `postal:snapshot-season` write to `ladder/`, `results/` and `replays/`. `postal:validate-warriors` only checks.
@@ -40,6 +40,9 @@ Environment variables, localStorage keys and policy limits are listed in `docs/d
 - `src/simulator/` defines the rules: instruction sets (`cwg-84`, `icws-94`), profiles (such as `94nop`), modifiers, defaults and shared types. `src/mars-vm/` executes them.
 - Opcode semantics live in the `OPCODE_HANDLERS` table in `opcodeHandlers.js`. Handlers modify the core and return an outcome (`nextPc`, `spawnTarget`, `died`, `writes`). They don't touch process queues: `applyProcessOutcome` in `scheduler.js` does that and enforces `processLimit`.
 - The two instruction sets differ in semantics as well as opcodes (for example, `CMP` skips on inequality in `cwg-84` and on equality in `icws-94`), so handlers branch on the instruction set.
+- pMARS is the reference for `icws-94` behavior. `tests/pmarsConformance.test.js` replays random battles recorded from pMARS 0.9.5; if it fails, the simulator is wrong, not the fixture. pMARS counts a cycle per pair of turns, while `maxCycles` here counts single turns.
+- Fields are stored as `0..coreSize-1`. Labels resolve to offsets from the instruction using them, except in `ORG`, `END` and `PIN`.
+- Bump `SIMULATOR_VERSION` in `src/simulator/types.js` when a change can alter an existing match's outcome or trace.
 - Adding an instruction set, profile or start policy means updating `src/simulator/`, the hardcoded enums in `src/contracts/v1/validators.js`, and `getSettings()` in `src/main.js`.
 
 ### Modes
@@ -47,12 +50,12 @@ Environment variables, localStorage keys and policy limits are listed in `docs/d
 The UI talks to one of three adapters in `src/modes/adapters/`. They share an interface (`compileAndRunFromEditor`, `submitWarrior`, `requestMatch`, `getMatchStatus`, `getReplay`, `getLeaderboard`) and report failures as `{ ok: false, errors: [...] }` rather than throwing.
 
 - **Local** runs the simulator in the browser and is unranked.
-- **Postal** is the primary ranked mode, with GitHub as its backend. The browser commits warriors and appends to `ladder/match-queue.json` through the GitHub Contents API, then dispatches `postal-run-matches.yml`. That workflow runs `scripts/postal/*` and commits the results, replays and ladder, which the adapter reads back.
+- **Postal** is the primary ranked mode, with GitHub as its backend. The browser commits warriors and appends to `ladder/match-queue.json` through the GitHub Contents API, then dispatches `postal-run-matches.yml`. That workflow runs `scripts/postal/publish.sh`, which schedules, adjudicates and commits the results, replays and ladder for the adapter to read back. Players push to the same branch, so on a lost push race the script resets to the new tip and starts over. That is safe only because adjudication is deterministic and results are immutable per match ID; keep it that way. A bad match gets a `failed` result and must never stop the run.
 - **Live** is an alpha: `src/live/server.js` (HTTP API) and `scripts/live/worker.mjs` both use `src/live/service.js` over a JSON-file datastore. It is off in `MODE_FLAGS` and enabled per browser with localStorage `quarrel.live.alpha=1`.
 
 Ranked results come only from the Postal workflow or the Live service, never from the client. Payloads crossing these boundaries are checked by `src/contracts/v1/validators.js` and documented in `docs/dev/architecture/contracts-v1.md`. Postal and Live also share replay hashing: `src/live/service.js` imports `scripts/postal/lib/replay-integrity.mjs`.
 
-The VM labels traces `quarrel-trace-v2`, but replay refs from Postal and Live are labelled `quarrel-trace-v1`, the only value `validateReplayRef` accepts. A change to the trace format needs both sides considered.
+Every trace frame stores the whole core, so replay size grows with `coreSize * maxCycles`: about 0.9 MB at the defaults and 174 MB at 8000 cells for 2000 turns. `src/simulator/limits.js` caps ranked matches (`maxTraceCells` in `ladder/policy.json`), which rules out standard 8000-cell settings until replays are stored more compactly.
 
 ### UI
 
@@ -60,7 +63,7 @@ The VM labels traces `quarrel-trace-v2`, but replay refs from Postal and Live ar
 
 ### Golden traces
 
-`tests/goldenTraces.test.js` compares a SHA-256 of the full trace with `tests/fixtures/golden-traces/*.json`. Any change to VM behavior or to the frame/event shape in `src/mars-vm/recording.js` breaks it. There is no regeneration script; update the fixtures only when the trace change is intended.
+`tests/goldenTraces.test.js` compares a SHA-256 of the full trace with `tests/fixtures/golden-traces/*.json`. Any change to VM behavior or to the frame/event shape in `src/mars-vm/recording.js` breaks it. Unlike the pMARS fixture, these only record what the simulator did, not what is correct.
 
 ## Project conventions
 

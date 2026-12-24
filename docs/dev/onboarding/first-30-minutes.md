@@ -99,5 +99,5 @@ Before handing off:
 ## Common First-Hour Snags
 - If Postal returns `Postal mode not configured`, save token/repo settings in `Postal Controls` first.
 - If Live appears as `Live (coming soon)`, enable `Live Alpha Enabled` and save Live config, then refresh if needed.
-- Tests default to a temporary live-data directory via `tests/global.setup.mjs`, so committed `live-data/` files should remain unchanged.
+- Tests default to a temporary live-data directory via `tests/setup.mjs`, so committed `live-data/` files should remain unchanged.
 - If a docs page uses a QU* acronym, look for the plain-language label nearby. Acronyms are flavor, not required protocol knowledge.

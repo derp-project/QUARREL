@@ -39,6 +39,9 @@ Repository settings:
 4. upload artifacts
 5. commit result changes
 
+If a player's commit lands first, the job restarts from the new branch tip (up to five attempts).
+Each pairing is ranked once per version of the two warriors' source.
+
 Tune cadence via workflow `schedule` and policy settings in `ladder/policy.json`.
 
 ## 5) Policy Controls

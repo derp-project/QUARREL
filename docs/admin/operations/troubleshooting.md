@@ -39,7 +39,7 @@ Symptoms:
 - Artifacts are missing.
 
 Decision tree:
-1. Identify failing step: install, validate, schedule, run, snapshot, upload, commit, or push.
+1. Identify failing step: `Adjudicate and publish` (schedule, run, snapshot, commit, push) or artifact upload. A bad match does not fail the workflow; look for `status: "failed"` in `results/matches/<match-id>.json`.
 2. If install fails, check Node version and lockfile state.
 3. If validation fails, inspect warrior manifest/source and policy limits.
 4. If run fails, inspect missing warrior source, invalid `MatchSpec`, parser errors, or replay/result contract errors.

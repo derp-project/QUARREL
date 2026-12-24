@@ -30,6 +30,7 @@ Source of truth: `ladder/policy.json`.
 | `maxQueueSize` | `500` | Postal browser adapter, scheduler | Maximum pending queue entries before new queue requests are rejected. |
 | `maxScheduledMatchesPerRun` | `20` | `postal:schedule-matches` | Default scheduled round-robin candidate budget per scheduler run. |
 | `maxPendingPerRequesterDay` | `25` | Postal browser adapter | Per-requester pending match cap over the last 24 hours. |
+| `maxTraceCells` | `1000000` | Postal browser adapter, `postal:run-matches` | Largest match allowed: `maxCycles * (coreSize + 2 * processLimit)`. One million cells is roughly a 10 MB replay. Live uses the same default. |
 
 Related environment variables:
 - `POSTAL_SCHEDULER_POLICY`: scheduler policy name; currently `round_robin_sample`.
@@ -44,6 +45,7 @@ Source of truth: `.github/workflows/`.
 | --- | --- | --- | --- |
 | `postal-validate-warriors.yml` | pull request path filters, manual dispatch | `contents: read` | Validate warrior manifests and source files. |
 | `postal-run-matches.yml` | manual dispatch, 30-minute cron, selected pushes | `contents: write` | Schedule matches, run queued matches, snapshot season, upload artifacts, commit results. |
+| `ci.yml` | pull requests, pushes to `main` | `contents: read` | Run `npm test` and `npm run build`. |
 
 ## Live Browser Config
 

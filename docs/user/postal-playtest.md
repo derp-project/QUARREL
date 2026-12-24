@@ -68,6 +68,9 @@ If your timeline gets stuck at `Match Queued`, wait for the scheduled run or ask
 | `Queue is full` | `ladder/policy.json.maxQueueSize` has been reached. | Wait or ask the operator to drain the queue. |
 | `Requester pending cap hit` | Too many pending requests for this requester in 24 hours. | Wait, use fewer queue attempts, or ask the operator during a coordinated test. |
 | Status stays `queued` | Workflow has not run yet, is delayed, or failed. | Wait for the schedule or send `matchId` to the operator. |
+| Status is `failed` | The match could not be played, for example because a warrior did not compile or changed after queueing. | Read the listed errors, fix or resubmit the warrior, and queue a new match. |
+| `has not been submitted` | A queued warrior is not registered under that owner. | Submit it first and check the owner fields. |
+| `too large to replay` | Core size, cycles or process limit exceed the ranked limit. | Lower them and queue again. |
 | `Replay not found` | Match is not completed or replay file has not been published. | Check status again later; if completed, send `matchId` to the operator. |
 | `Match not found` or `unknown` | Wrong repo/branch, typo in `matchId`, or queue/result not published. | Verify repo config and copied `matchId`. |
 

@@ -31,6 +31,7 @@ Status date: 2026-05-23.
 - Queue and result latency depends on GitHub Actions schedule, workflow dispatch, and repository permissions.
 - The UI does not yet expose workflow logs or artifact pagination.
 - OAuth/GitHub App auth is documented as the preferred direction but not wired into the MVP UI.
+- Ranked matches are limited by `maxTraceCells`, because replays store the full core for every turn. Standard 8000-cell settings exceed it.
 
 ## Live Alpha Known Limits
 - Live is visible in the mode selector but disabled until `quarrel.live.alpha` is set to `1`.
@@ -50,7 +51,8 @@ Status date: 2026-05-23.
 ## Tests And Confidence
 - Main test command: `npm test`.
 - Coverage includes contracts, mode adapters, policy reading, replay integrity/indexing, warrior library, share links, parser/assembler, and deterministic traces.
-- Tests may rewrite `live-data/db.json`; restore that file after test runs unless the data change is intentional.
+- `npm test` uses a temporary Live datastore, so `live-data/` is left alone.
+- `icws-94` behavior is checked against battles recorded from pMARS 0.9.5.
 
 ## Related Docs
 - Player entry point: `docs/user/index.md`

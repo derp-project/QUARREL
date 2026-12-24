@@ -31,11 +31,7 @@ Documentation for contributors, maintainers, and architecture work.
 
 ## Archive
 - Epics: [docs/dev/archive/epics](./archive/epics/)
-- Sprints: [docs/dev/archive/sprints](./archive/sprints/)
-
-## Active Sprint Specs
-- [Sprint 6 - Spec Compliance](./sprint6-spec-compliance.md)
+- Sprints: [docs/dev/archive/epics/sprints](./archive/epics/sprints/)
 
 ## Active Epics
-- [Spec Compliance](./epic-spec-compliance.md)
 - [ICWS94 Extensions](./epic-icws94-ext.md)

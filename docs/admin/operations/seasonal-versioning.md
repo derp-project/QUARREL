@@ -8,7 +8,7 @@ Status: active MVP baseline (Sprint 6).
 - `ladder/seasons/index.json` is a reverse-chronological catalog.
 
 ## Snapshot Cadence
-- Snapshot executed in `postal-run-matches` workflow after match processing.
+- Snapshot executed in `postal-run-matches` workflow after match processing, only when the standings changed.
 - Snapshot IDs include season + UTC timestamp:
   - `<season>_<iso-timestamp-sanitized>`
 

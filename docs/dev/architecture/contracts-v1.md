@@ -7,6 +7,9 @@ Status: frozen for Sprint 4 foundation work.
 - v1 payloads must be backward-stable within the MVP phase.
 - Additive fields are allowed only if existing fields remain semantics-compatible.
 
+## IDs
+`matchId` (in `MatchSpec`), `warriorId` and owner logins become file names, so they must be 1-128 letters, digits, `.`, `_` or `-`, starting with a letter or digit.
+
 ## 1) WarriorSubmission
 Represents a user-submitted warrior artifact and provenance.
 
@@ -81,6 +84,8 @@ GeneratedBy:
 - `runId`: string
 - `commitSha`: 40-char hex string
 
+A `failed` result has `reason: "error"` and a non-empty `errors` array, and omits `winner`, `cycles` and `replayRef`.
+
 ## 4) ReplayRef
 Immutable pointer + integrity envelope for replay trace.
 
@@ -88,7 +93,7 @@ Required fields:
 - `contractVersion`: `"v1"`
 - `replayId`: string
 - `matchId`: string
-- `traceFormat`: `"quarrel-trace-v1"`
+- `traceFormat`: `"quarrel-trace-v1" | "quarrel-trace-v2"`
 - `traceSha256`: 64-char hex string
 - `frameCount`: integer >= 0
 - `eventCount`: integer >= 0

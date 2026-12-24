@@ -23,7 +23,7 @@ Purpose: clarify who each documentation area serves, what it should contain, and
 | `docs/admin/operations/*` and `docs/admin/setup/postal-repo-layout.md` | Admin | Postal observability, durability, operations, and layout docs. | Policy, artifact, ladder, or replay changes. |
 | `docs/admin/setup/live-deployment.md`, `docs/admin/security/live-security-baseline.md`, and `docs/admin/governance/live-alpha-rollback.md` | Admin | Live alpha deployment, security, feedback, and rollback. | Live API, worker, env var, or alpha policy changes. |
 | `docs/dev/architecture/*` | Developer | System architecture, contracts, adapters, decisions, acronym conventions. | Contract, adapter, auth, or naming-rule changes. |
-| `docs/dev/archive/epics/EPIC_DOCS.md` and `docs/dev/archive/sprints/SPRINT*_DOCS.md` | Developer | Documentation refinement history and closeout recommendations. | New docs epic kickoff or archival correction. |
+| `docs/dev/archive/epics/EPIC_DOCS.md` and `docs/dev/archive/epics/sprints/DOCS/` | Developer | Documentation refinement history and closeout recommendations. | New docs epic kickoff or archival correction. |
 | `docs/dev/archive/*` | Developer | Archived delivery history. | Only append/correct archival notes; do not use as active plan. |
 
 ## Navigation Standard

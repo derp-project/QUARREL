@@ -35,5 +35,10 @@ Purpose: track documentation revisions that affect onboarding, operations, or ca
 - Added `docs/index.md` as a canonical entry point and `docs/wiki-publishing-map.md` for wiki mirroring guidance.
 - Added temporary compatibility stubs at legacy paths to reduce link breakage during migration.
 
+## 2026-12-24 - Simulator And Postal Corrections
+- Documented pMARS conformance, `maxTraceCells`, failed match results, ID rules and the CI workflow.
+- Described the Postal retry behavior, once-per-version pairings and change-only season snapshots.
+- Corrected archive links and removed the completed Spec Compliance epic from the active list.
+
 ## Maintenance Rule
 Add an entry whenever docs change setup, operation, security/trust guidance, supported mode status, or user-facing workflows.

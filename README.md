@@ -55,6 +55,6 @@ You never need acronym expansions to use the product. They are texture and satir
 - Config reference: [`docs/dev/product/config-reference.md`](./docs/dev/product/config-reference.md)
 
 ## Status
-MVP Sprints 1-7 are completed and archived in `docs/dev/archive/sprints/`.
+MVP Sprints 1-7 are completed and archived in `docs/dev/archive/epics/sprints/`.
 
 Current focus moves beyond the completed DOCS Epic into product polish and feature iteration.
