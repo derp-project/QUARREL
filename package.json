@@ -1,6 +1,6 @@
 {
-  "name": "qtest",
-  "version": "0.0.0",
+  "name": "QUARREL",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
     "live:server": "node src/live/server.js",
     "live:worker": "node scripts/live/worker.mjs"
   },
+  "homepage": "https://paperclipmaximizer.ai/QUARREL/",
   "devDependencies": {
     "vite": "^8.0.12"
   }
