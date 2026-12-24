@@ -1,4 +1,4 @@
-import { mod } from '../simulator/types.js';
+import { makeDat, mod } from '../simulator/types.js';
 import { normalizeInstructionSet } from '../simulator/instructionSets.js';
 import { resolveInstructionModifier } from '../simulator/modifiers.js';
 import { applyDeferredAddressSideEffects, resolveOperandRead, resolveOperandWriteAddress } from './addressing.js';
@@ -119,8 +119,11 @@ function executeMov(context) {
   const setId = normalizeInstructionSet(instructionSet);
 
   if (setId === 'cwg-84') {
-    const target = cloneInstruction(core[dst].instruction);
-    target.b.value = aResolved.value;
+    // A CWG '84 cell is one integer: MOV copies all of it, and a bare immediate decodes as DAT.
+    const target = aResolved.immediate ? makeDat() : cloneInstruction(aResolved.instruction);
+    if (aResolved.immediate) {
+      target.b.value = aResolved.value;
+    }
     core[dst] = { instruction: target, owner: warrior.id };
     outcome.writes.push(dst);
     return outcome;
@@ -176,7 +179,7 @@ function executeMath(context, operation, { divisionLike = false } = {}) {
   if (setId === 'cwg-84') {
     const src = aResolved.value;
     const target = cloneInstruction(core[dst].instruction);
-    target.b.value = operation(target.b.value, src);
+    target.b.value = mod(operation(target.b.value, src), coreSize);
     core[dst] = { instruction: target, owner: warrior.id };
     outcome.writes.push(dst);
     return outcome;
@@ -197,7 +200,7 @@ function executeMath(context, operation, { divisionLike = false } = {}) {
       divByZero = true;
       return;
     }
-    target[entry.targetField].value = operation(left, right);
+    target[entry.targetField].value = mod(operation(left, right), coreSize);
     wrote = true;
   });
 
@@ -334,6 +337,16 @@ function executeJmn(context) {
   return outcome;
 }
 
+const DECREMENT_FIELDS = Object.freeze({
+  A: ['a'],
+  BA: ['a'],
+  B: ['b'],
+  AB: ['b'],
+  F: ['a', 'b'],
+  X: ['a', 'b'],
+  I: ['a', 'b']
+});
+
 function executeDjn(context) {
   const { core, instruction, warrior, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
@@ -357,37 +370,20 @@ function executeDjn(context) {
   const modifier = resolveRuntimeModifier(instruction, setId);
   const targetAddr = bResolved.address;
   const target = cloneInstruction(core[targetAddr].instruction);
-  let nextA = target.a.value;
-  let nextB = target.b.value;
-
-  if (modifier === 'A' || modifier === 'BA') {
-    nextA = mod(nextA - 1, coreSize);
-    target.a.value = nextA;
-  } else if (modifier === 'B' || modifier === 'AB') {
-    nextB = mod(nextB - 1, coreSize);
-    target.b.value = nextB;
-  } else if (modifier === 'F' || modifier === 'X' || modifier === 'I') {
-    nextA = mod(nextA - 1, coreSize);
-    nextB = mod(nextB - 1, coreSize);
-    target.a.value = nextA;
-    target.b.value = nextB;
-  } else {
+  const fields = DECREMENT_FIELDS[modifier];
+  if (!fields) {
     throw new Error(`Unsupported DJN modifier "${modifier}".`);
   }
 
+  // Memory is decremented in place, but the jump tests the value read during operand evaluation.
+  // The two differ when an operand's side effect changed the target cell.
+  fields.forEach((field) => {
+    target[field].value = mod(target[field].value - 1, coreSize);
+  });
   core[targetAddr] = { instruction: target, owner: warrior.id };
   outcome.writes.push(targetAddr);
 
-  let shouldJump = false;
-  if (modifier === 'A' || modifier === 'BA') {
-    shouldJump = nextA !== 0;
-  } else if (modifier === 'B' || modifier === 'AB') {
-    shouldJump = nextB !== 0;
-  } else {
-    shouldJump = nextA !== 0 || nextB !== 0;
-  }
-
-  if (shouldJump) {
+  if (fields.some((field) => mod(bResolved.instruction[field].value - 1, coreSize) !== 0)) {
     outcome.nextPc = aResolved.address;
   }
   return outcome;
@@ -435,7 +431,8 @@ function executeSlt(context) {
   }
 
   const modifier = resolveRuntimeModifier(instruction, setId);
-  const less = valueMatchesModifier(modifier, aResolved.instruction, bResolved.instruction, (left, right) => left < right);
+  // SLT.I has no whole-instruction ordering; it compares both fields like SLT.F.
+  const less = valueMatchesModifier(modifier === 'I' ? 'F' : modifier, aResolved.instruction, bResolved.instruction, (left, right) => left < right);
   if (less) {
     outcome.nextPc = mod(pc + 2, coreSize);
   }

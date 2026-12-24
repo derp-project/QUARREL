@@ -6,7 +6,7 @@ const MODIFIER_SET = new Set(MODIFIERS);
 
 const MOV_COMPARE_OPCODES = new Set(['MOV', 'CMP', 'SEQ', 'SNE']);
 const ARITHMETIC_OPCODES = new Set(['ADD', 'SUB', 'MUL', 'DIV', 'MOD']);
-const CONTROL_OPCODES = new Set(['JMP', 'JMZ', 'JMN', 'DJN', 'SPL', 'NOP']);
+const CONTROL_OPCODES = new Set(['JMP', 'JMZ', 'JMN', 'DJN', 'SPL']);
 
 export function isKnownModifier(value) {
   return MODIFIER_SET.has(normalizeOpcode(value));
@@ -18,7 +18,7 @@ export function defaultModifier(opcode, aMode, bMode, instructionSet = 'icws-94'
     return null;
   }
 
-  if (opcode === 'DAT') return 'F';
+  if (opcode === 'DAT' || opcode === 'NOP') return 'F';
   if (MOV_COMPARE_OPCODES.has(opcode)) {
     if (aMode === '#') return 'AB';
     if (bMode === '#') return 'B';

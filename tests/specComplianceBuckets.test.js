@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { parseRedcode } from '../src/redcode-parser/parser.js';
 import { assembleProgram } from '../src/redcode-parser/assembler.js';
 import { executeInstruction } from '../src/mars-vm/opcodeHandlers.js';
+import { runMatch } from '../src/mars-vm/trace.js';
 
 function operand(mode, value) {
   return { mode, value };
@@ -97,10 +98,10 @@ test('[icws-94][addressing] accepts predecrement and postincrement modes', () =>
   assert.equal(program.errors.length, 0);
 });
 
-test('[cwg-84][opcode-semantics] MOV writes B-field only', () => {
+test('[cwg-84][opcode-semantics] MOV copies the whole cell', () => {
   const core = [cell(instruction('MOV', operand('$', 1), operand('$', 2), null)), cell(dat(5, 6)), cell(dat(1, 2))];
   execOne(core, core[0].instruction, 'cwg-84');
-  assert.equal(core[2].instruction.a.value, 1);
+  assert.equal(core[2].instruction.a.value, 5);
   assert.equal(core[2].instruction.b.value, 6);
 });
 
@@ -137,7 +138,7 @@ test('[icws-94][macros] FOR accepts EQU expressions and enforces guardrails', ()
   assert.equal(okProgram.errors.length, 0);
   assert.equal(okProgram.instructions.length, 3);
 
-  const tooDeepSource = Array.from({ length: 17 }, () => 'L FOR 1')
+  const tooDeepSource = Array.from({ length: 17 }, (_, depth) => `L${depth} FOR 1`)
     .concat(['DAT 0,0'], Array.from({ length: 17 }, () => 'ROF'))
     .join('\n');
   const tooDeepParsed = parseRedcode(tooDeepSource, { instructionSet: 'icws-94' });
@@ -150,4 +151,15 @@ test('[icws-94][pseudo-op] PIN is parsed and assembly rejects unsupported p-spac
   assert.equal(parsed.errors.length, 0);
   assert.equal(program.pin?.value, 3);
   assert.ok(program.errors.some((entry) => entry.includes('PIN/p-space execution is not supported')));
+});
+
+test('[cwg-84][opcode-semantics] an Imp survives and MOV # drops a DAT bomb', () => {
+  const imp = { name: 'Imp', source: 'MOV 0, 1' };
+  const settings = { coreSize: 32, maxCycles: 100, instructionSet: 'cwg-84' };
+  assert.equal(runMatch(imp, imp, settings).trace.result.reason, 'cycle_limit');
+
+  const core = [cell(instruction('MOV', operand('#', 1), operand('$', 1), null)), cell(instruction('JMP', operand('$', 0), operand('$', 0), null))];
+  execOne(core, core[0].instruction, 'cwg-84');
+  assert.equal(core[1].instruction.opcode, 'DAT');
+  assert.equal(core[1].instruction.b.value, 1);
 });

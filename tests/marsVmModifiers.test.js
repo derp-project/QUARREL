@@ -84,20 +84,25 @@ test('SLT.F requires both field comparisons to be less-than', () => {
   assert.equal(outcome2.nextPc, 1);
 });
 
+// Pads the core so expected values stay below coreSize.
+function emptyCells(count) {
+  return Array.from({ length: count }, () => cell(dat()));
+}
+
 test('ADD.AB and ADD.X apply modifier-specific source/target field mapping', () => {
-  const coreAB = [cell(instruction('ADD', operand('$', 1), operand('$', 2), 'AB')), cell(dat(5, 9)), cell(dat(1, 2))];
+  const coreAB = [cell(instruction('ADD', operand('$', 1), operand('$', 2), 'AB')), cell(dat(5, 9)), cell(dat(1, 2)), ...emptyCells(13)];
   run(coreAB, coreAB[0].instruction);
   assert.equal(coreAB[2].instruction.a.value, 1);
   assert.equal(coreAB[2].instruction.b.value, 7);
 
-  const coreX = [cell(instruction('ADD', operand('$', 1), operand('$', 2), 'X')), cell(dat(5, 9)), cell(dat(1, 2))];
+  const coreX = [cell(instruction('ADD', operand('$', 1), operand('$', 2), 'X')), cell(dat(5, 9)), cell(dat(1, 2)), ...emptyCells(13)];
   run(coreX, coreX[0].instruction);
   assert.equal(coreX[2].instruction.a.value, 10);
   assert.equal(coreX[2].instruction.b.value, 7);
 });
 
 test('DIV.F updates non-zero lane then kills process when either divisor is zero', () => {
-  const core = [cell(instruction('DIV', operand('$', 1), operand('$', 2), 'F')), cell(dat(2, 0)), cell(dat(9, 12))];
+  const core = [cell(instruction('DIV', operand('$', 1), operand('$', 2), 'F')), cell(dat(2, 0)), cell(dat(9, 12)), ...emptyCells(13)];
   const outcome = run(core, core[0].instruction);
   assert.equal(core[2].instruction.a.value, 4);
   assert.equal(core[2].instruction.b.value, 12);

@@ -37,6 +37,9 @@
  * @property {number[]} queue
  */
 
+/** Bump whenever a change can alter the outcome or trace of an existing match. */
+export const SIMULATOR_VERSION = 'quarrel-sim-v2';
+
 export const DIRECTIVES = new Set(['ORG', 'END', 'EQU']);
 
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -55,8 +58,8 @@ export function makeDat() {
     modifier: null,
     appliedModifier: 'F',
     modifierDefaulted: true,
-    a: { mode: '#', value: 0 },
-    b: { mode: '#', value: 0 },
+    a: { mode: '$', value: 0 },
+    b: { mode: '$', value: 0 },
     line: 0
   };
 }

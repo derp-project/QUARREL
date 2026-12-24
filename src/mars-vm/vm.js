@@ -76,16 +76,16 @@ export function executeMatch(programA, programB, settings = {}) {
       instructionSet: mergedSettings.instructionSet
     });
     const scheduledOutcome = applyProcessOutcome(warrior, outcome, processLimit);
+    if (!scheduledOutcome.died) {
+      processState.queueIds.push(processId);
+    }
     if (scheduledOutcome.spawned != null) {
       processState.queueIds.push(processState.nextId);
       processState.nextId += 1;
     }
-    if (!scheduledOutcome.died) {
-      processState.queueIds.push(processId);
-    }
     processBook.set(warrior.id, processState);
 
-    events.push(makeEvent(cycle, warrior.id, processId, pc, instruction, scheduledOutcome));
+    events.push(makeEvent(cycle, warrior.id, processId, pc, instruction, scheduledOutcome, coreSize));
 
     cycle += 1;
     turn = (turn + 1) % warriors.length;

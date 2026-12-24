@@ -115,3 +115,57 @@ test('PIN remains rejected for cwg-84', () => {
   assert.equal(parsed.errors.length, 1);
   assert.ok(parsed.errors[0].includes('Pseudo-op "PIN" is not supported'));
 });
+
+function assembleIcws(source, coreSize = 8000) {
+  const parsed = parseRedcode(source, { instructionSet: 'icws-94' });
+  return assembleProgram('test', parsed, coreSize, { instructionSet: 'icws-94' });
+}
+
+test('labels resolve to offsets from the instruction that uses them', () => {
+  const program = assembleIcws('start MOV bomb, 5\nJMP start\nbomb DAT 0, 0\nEND start');
+  assert.deepEqual(program.errors, []);
+  assert.equal(program.instructions[0].a.value, 2);
+  assert.equal(program.instructions[1].a.value, 7999);
+});
+
+test('EQU substitutes text and may refer to labels and later definitions', () => {
+  const program = assembleIcws('x EQU 1+y\ny EQU 2\nhere EQU target\nDAT x*2, here\ntarget DAT 0, here');
+  assert.deepEqual(program.errors, []);
+  assert.equal(program.instructions[0].a.value, 5);
+  assert.equal(program.instructions[0].b.value, 1);
+  assert.equal(program.instructions[1].b.value, 0);
+});
+
+test('circular EQU definitions are reported', () => {
+  assert.ok(assembleIcws('a EQU b\nb EQU a\nDAT a, 0').errors.some((entry) => entry.includes('Invalid/unknown')));
+});
+
+test('predefined symbols are available and wrap to the core size', () => {
+  const program = assembleIcws('DAT CORESIZE/2, -1\nDAT CURLINE, 8001');
+  assert.deepEqual(
+    program.instructions.map((inst) => [inst.a.value, inst.b.value]),
+    [[4000, 7999], [1, 1]]
+  );
+});
+
+test('an unlabelled FOR does not capture an earlier label as its counter', () => {
+  const program = assembleIcws('bomb DAT 0, 7\nFOR 2\nMOV bomb, 1\nROF');
+  assert.deepEqual(program.errors, []);
+  assert.deepEqual(program.instructions.slice(1).map((inst) => inst.a.value), [7999, 7998]);
+});
+
+test('nested FOR counts may use the outer counter, and &counter builds labels', () => {
+  const program = assembleIcws('i FOR 3\nj FOR i\nDAT i, j\nROF\nROF\nk FOR 2\nx&k DAT x01, 0\nROF');
+  assert.deepEqual(program.errors, []);
+  assert.equal(program.instructions.length, 8);
+  assert.equal(program.instructions[7].a.value, 7999);
+});
+
+test('nested FOR expansion is bounded', () => {
+  const source = 'a FOR 1000\nb FOR 1000\nc FOR 1000\nDAT 0, 0\nROF\nROF\nROF';
+  assert.ok(assembleIcws(source).errors.some((entry) => entry.includes('expands to more than')));
+});
+
+test('programs longer than half the core are rejected', () => {
+  assert.ok(assembleIcws('FOR 20\nDAT 0, 0\nROF', 32).errors.some((entry) => entry.includes('the limit is 16')));
+});

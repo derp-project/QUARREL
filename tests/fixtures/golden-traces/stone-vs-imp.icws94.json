@@ -133,13 +133,13 @@
           "modifier": "B",
           "a": {
             "mode": "$",
-            "value": -2
+            "value": 94
           },
           "b": {
-            "mode": "#",
+            "mode": "$",
             "value": 0
           },
-          "rendered": "JMP.B $-2, #0"
+          "rendered": "JMP.B $-2, $0"
         },
         "writes": [],
         "nextPc": 0,
@@ -251,6 +251,6 @@
       "spawned": null,
       "died": false
     },
-    "traceSha256": "03df71b025bc6454b68bb657b692fb3d9b5932b87aca64e50e3a47b82d4f69f0"
+    "traceSha256": "84496191927d6199d825f09cdc6cea471899c44a69bb19255a2c8499a15aa480"
   }
 }

@@ -1,0 +1,807 @@
+{
+ "oracle": "pMARS 0.9.5",
+ "coreSize": 80,
+ "processLimit": 8,
+ "cases": [
+  {
+   "cycles": 38,
+   "a": "k equ 3+q\nq equ 2\nL0 DJN.X }-130, >7\nL1 SNE $L5-k*2, {10\nL2 NOP.BA }L3, }123\nL3 CMP >5, <-3\nL4 MOV @3, <L5\nL5 SUB.I $10, >L1\nL6 JMN.A *142, *L3+(q-7)/3\n",
+   "b": "k equ 3+q\nq equ 2\nL0 NOP.B @9\nL1 SNE.X *6, *-2\nL2 MUL }108, }142\nL3 MOD.AB }-3, @L4-k*2\nL4 JMP.AB >-1\nL5 SLT.AB @L3+(q-7)/3, >-2\nL6 CMP.X @L6+1, *7\nL7 SUB.B }L5+(q-7)/3, <L5+1\nL8 DIV @5, }-14\nL9 SNE {8, }120\n",
+   "queues": [
+    "",
+    "41"
+   ],
+   "coreSha256": "1252ef5d41a928b762bd5383f66baac9eb5a2288785c3e06c6c4acce2b115409"
+  },
+  {
+   "cycles": 8,
+   "a": "k equ 3+q\nq equ 2\nORG 0\nL0 SUB.A @6, >8\nL1 JMP.F *L6+(q-7)/3, >L7+1\nL2 ADD.B $L3-k*2, }L1\nL3 MUL.BA $L5-k*2, #L2\nL4 CMP.A {L8, @-160\nL5 JMP.I $0, {-8\nL6 SPL.BA }L1, >-70\nL7 CMP.AB #8, $65\nL8 DAT @9\nL9 SLT.A @-9, >L9+1\n",
+   "b": "k equ 3+q\nq equ 2\nL0 MOV.A }-2, *L2\nL1 SEQ.F $L0+1, {10\nL2 JMZ @L2+1, *-2\n",
+   "queues": [
+    "5",
+    ""
+   ],
+   "coreSha256": "d88f87ee320f54a0a89dfe200098e4a634f6e9af7535c78c31d2f13f67f13a43"
+  },
+  {
+   "cycles": 41,
+   "a": "k equ 3+q\nq equ 2\nORG 7\nL0 CMP.F @-4, *-154\nL1 DJN.BA $-4, $1\nL2 MOD $-94, <0\nL3 SNE.B {-7, }2\nL4 DIV.AB #7, }152\nL5 SNE {-6, >-5\nL6 SEQ.F $3, *-10\nL7 SUB.AB >L0+(q-7)/3, {L4+(q-7)/3\n",
+   "b": "k equ 3+q\nq equ 2\nORG 2\nL0 SEQ.B #144, $L2-k*2\nL1 NOP.BA >L3, }4\nL2 DIV.X <L4-k*2, }-135\nL3 SLT.AB }L6+1, }L2\nL4 MUL.X >0, $L5+(q-7)/3\nL5 JMP {L5+1\nL6 MUL.AB }-2, @9\n",
+   "queues": [
+    "8",
+    ""
+   ],
+   "coreSha256": "1a88bda4c334e8e0b72c9bec36213e1ee853e005486467896c6849e7e3c2578b"
+  },
+  {
+   "cycles": 59,
+   "a": "k equ 3+q\nq equ 2\nL0 NOP.A {-69, @6\nL1 MOD.AB >0, >1\nL2 JMZ #L3-k*2, {L3+1\nL3 SLT {-6, }-1\nL4 SUB.F @-175, <L3+(q-7)/3\nL5 DJN *66, <L5\nL6 JMP.A $4, @L7-k*2\nL7 ADD.X <-1, >9\n",
+   "b": "k equ 3+q\nq equ 2\nORG L4\nL0 MUL.F $9, #L1\nL1 SPL >L2, $5\nL2 DIV #L0-k*2, {8\nL3 SEQ.A #L0+(q-7)/3, @L2+1\nL4 NOP @-8\n",
+   "queues": [
+    "2",
+    ""
+   ],
+   "coreSha256": "e5181f854d85a6b93cdd8507269ed926bef9a3658821c2f4b88044cea245585b"
+  },
+  {
+   "cycles": 56,
+   "a": "k equ 3+q\nq equ 2\nL0 SNE.A *L7-k*2, >L0+(q-7)/3\nL1 JMP.BA #-8, >L4\nL2 JMP.A {L6\nL3 DAT *-10, }L4-k*2\nL4 SNE.I <8, $L6+1\nL5 ADD.A {L6+1, $5\nL6 SNE.A >7, {-2\nL7 ADD *L7-k*2, @4\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SEQ *0, }7\nL1 MUL @-134, <L1-k*2\nL2 MUL *L2-k*2, }149\n",
+   "queues": [
+    "1",
+    ""
+   ],
+   "coreSha256": "9708f3efd5f1fee2296f73cc710e7e940d02989e9df7a0e3bb4b69e3cc4e028e"
+  },
+  {
+   "cycles": 37,
+   "a": "k equ 3+q\nq equ 2\nORG L1\nL0 SUB {1, *186\nL1 SLT <4, }-78\nL2 JMP <L2+(q-7)/3, $L0+1\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SNE.A @-1, {3\nL1 SPL.AB #-10\nL2 JMN.B #-8, <-8\nL3 CMP.X {-7, }-6\nL4 DJN.BA <7, {L7+1\nL5 DIV.AB #L0-k*2, @L5-k*2\nL6 JMN.AB >7, >6\nL7 CMP {5, #-1\nL8 ADD >3, {-2\n",
+   "queues": [
+    "",
+    "43 42 41"
+   ],
+   "coreSha256": "81af43d2e367b38ff35832e528c559b772b3733167c83e7f09a5b7d65fa64ed5"
+  },
+  {
+   "cycles": 23,
+   "a": "k equ 3+q\nq equ 2\nORG L1\nL0 SEQ.B $3, @-10\nL1 SNE.BA >-1, }2\nL2 SPL.AB <L0\nL3 MOD.F #-3, }-23\nL4 MOV.X >63, @-5\n",
+   "b": "k equ 3+q\nq equ 2\nORG L3\nL0 MUL #-4, $-2\nL1 CMP }-8, @-64\nL2 SEQ.I <8, #-34\nL3 NOP.AB {111, @L7-k*2\nL4 SEQ *L3+(q-7)/3, $-6\nL5 SLT $L4+1, >L0-k*2\nL6 MUL.F $-8, #-83\nL7 MOV {L1-k*2, $L1+1\nL8 MOV {9, @-3\n",
+   "queues": [
+    "",
+    "47"
+   ],
+   "coreSha256": "e0b0e419627d4eda59e396ba543e3c2a63af89f61709785e409455e2f0ac8c95"
+  },
+  {
+   "cycles": 41,
+   "a": "k equ 3+q\nq equ 2\nL0 JMZ }6, <L1-k*2\nL1 ADD #-8, #-8\nL2 CMP *L1+(q-7)/3, *L2+1\n",
+   "b": "k equ 3+q\nq equ 2\nORG 7\nL0 JMP.AB $2, {-3\nL1 NOP.I <-109\nL2 DJN.B $0, $L2+(q-7)/3\nL3 SPL >L0, }L2-k*2\nL4 DIV.I >L1, >L3\nL5 SEQ.I >L0, <1\nL6 SLT.X >-1, <-114\nL7 MOV.F *-7, *9\nL8 CMP.I $5, *L5+(q-7)/3\n",
+   "queues": [
+    "",
+    "48"
+   ],
+   "coreSha256": "c312f42cc36795000161eea10f7b90e9b92c83c6e4f9a3d573f7f146b4073e96"
+  },
+  {
+   "cycles": 60,
+   "a": "k equ 3+q\nq equ 2\nORG 6\nL0 SPL.X {-30, $7\nL1 ADD.I >0, <127\nL2 NOP.A {L2+1, {2\nL3 SPL.B #6, {L1-k*2\nL4 DAT.F }3, <19\nL5 SEQ.I $L1+(q-7)/3, {10\nL6 CMP.AB $-5, @6\nL7 JMP >L3\nL8 MOD <-8, #L6+1\n",
+   "b": "k equ 3+q\nq equ 2\nORG L2\nL0 MOD }L1, <L1+1\nL1 NOP.X {L4, $L5\nL2 DJN.X @-2, *0\nL3 JMN }6, @L3+(q-7)/3\nL4 MOV.F }-167, $L5+1\nL5 MUL.I >L7+1, @L3\nL6 JMP $L3-k*2, }-7\nL7 NOP.B >-1, $L4+(q-7)/3\nL8 JMZ.BA }-4, <-40\n",
+   "queues": [
+    "",
+    "41"
+   ],
+   "coreSha256": "cc9338ddd69e78c986e51ad925193675c9e4294d858fcbf92741ca8a0318180d"
+  },
+  {
+   "cycles": 30,
+   "a": "k equ 3+q\nq equ 2\nORG L2\nL0 ADD <8, <8\nL1 JMZ.AB @L1+(q-7)/3, $L1-k*2\nL2 NOP.I {L1+1, #0\n",
+   "b": "k equ 3+q\nq equ 2\nORG L1\nL0 SLT @L0, *L0\nL1 SEQ #8, #62\nL2 DAT.X >-2, >8\nL3 ADD.I *-5, >-3\nL4 ADD.F >L2+1, {-3\nL5 SEQ <7, }L3+(q-7)/3\nL6 JMZ >L6-k*2, {0\n",
+   "queues": [
+    "",
+    "42"
+   ],
+   "coreSha256": "ed87b87ea5defbd2efafbab18fa37207782d9d282729bb57b24db2cfdfe6c665"
+  },
+  {
+   "cycles": 29,
+   "a": "k equ 3+q\nq equ 2\nORG L0\nL0 MOD.AB {L3+1, #-105\nL1 ADD.F {-5, <1\nL2 SEQ $L2+(q-7)/3, }L2\nL3 ADD.BA {3, #-1\n",
+   "b": "k equ 3+q\nq equ 2\nORG L5\nL0 MOD.BA <L6+1, $L1-k*2\nL1 JMN.AB #L7+(q-7)/3, *2\nL2 JMN #L0+1, >-1\nL3 MOV.BA @L3-k*2, #L4\nL4 SEQ.B *L1, >9\nL5 SLT >0, @L8+1\nL6 SPL #6, *L1-k*2\nL7 JMZ <-4, >-9\nL8 DJN.BA *191, @7\n",
+   "queues": [
+    "",
+    "43 47 46"
+   ],
+   "coreSha256": "3a935ff15f794a5badf2cb8ba552eedb64430586052db3179c769ed5a4ded054"
+  },
+  {
+   "cycles": 32,
+   "a": "k equ 3+q\nq equ 2\nORG L3\nL0 ADD.AB #3, #L2-k*2\nL1 DAT }2, }5\nL2 SPL.X <L6, }-8\nL3 SUB.F <L6-k*2, #2\nL4 JMP *-6, {L4+1\nL5 ADD.BA $-4, >1\nL6 CMP.F *L6+(q-7)/3, <4\n",
+   "b": "k equ 3+q\nq equ 2\nL0 DJN.X @L8, >L9+(q-7)/3\nL1 DJN {L6-k*2, $1\nL2 SUB <-1, {L8\nL3 DIV.AB <9, $6\nL4 JMN.B }-3, {-7\nL5 NOP.BA }-5, }3\nL6 MUL.X *L1-k*2, {L9+(q-7)/3\nL7 ADD.BA @9, {L9-k*2\nL8 SPL <10, {-159\nL9 SEQ #-115, }3\n",
+   "queues": [
+    "",
+    "50"
+   ],
+   "coreSha256": "c6172d76548a2319fbf520d12852189e8c813bbf8932977cc3bc3163630945be"
+  },
+  {
+   "cycles": 35,
+   "a": "k equ 3+q\nq equ 2\nORG L1\nL0 ADD.BA *-4, {L8\nL1 NOP.B }10, {-6\nL2 SPL }-6\nL3 MUL.BA }L5, {L7-k*2\nL4 JMN.AB $8, }5\nL5 NOP.I <-3, }L4+(q-7)/3\nL6 DIV.F @4, #0\nL7 DJN <-4, #1\nL8 ADD.B }L4, <1\n",
+   "b": "k equ 3+q\nq equ 2\nL0 DJN.X {L2+1, *-7\nL1 DJN *-4, }7\nL2 DJN *L1, @0\nL3 MOV <-4, <5\n",
+   "queues": [
+    "3 76",
+    ""
+   ],
+   "coreSha256": "397e2650f06b03607b0a75e47f9afa30cc572961e93942d10497774dd2390830"
+  },
+  {
+   "cycles": 40,
+   "a": "k equ 3+q\nq equ 2\nL0 MUL.X >-6, $-2\nL1 NOP }L4, #-5\nL2 MUL.F <4, {-20\nL3 ADD @L2+(q-7)/3, $-153\nL4 MUL.A <-166, @L3\nL5 SUB.AB $2, >-7\nL6 JMP @-3, $-5\n",
+   "b": "k equ 3+q\nq equ 2\nORG 4\nL0 MOV.AB <L6-k*2, #110\nL1 NOP.I {39, <L6+(q-7)/3\nL2 JMZ.X *-7, <L3-k*2\nL3 MUL @-107, #L5+1\nL4 JMZ.B >6, #5\nL5 JMP <L2+(q-7)/3, }L2\nL6 MOD.B >-102, #L2+(q-7)/3\nL7 DJN *185, {-1\nL8 SLT #-9, #139\nL9 DJN.B }L0+1, {L9+1\n",
+   "queues": [
+    "",
+    "42"
+   ],
+   "coreSha256": "472563849c3b84b1b705e2865123d8c8ec979180ad879261d4e75a38b585df8e"
+  },
+  {
+   "cycles": 13,
+   "a": "k equ 3+q\nq equ 2\nL0 SNE.X @-2, *L4\nL1 MOD {-3, $84\nL2 DJN {L1-k*2, <6\nL3 SEQ.BA @-4, $-5\nL4 MOV.F }21, <4\nL5 SLT $-172, {2\nL6 DIV.B #-8, }L0\n",
+   "b": "k equ 3+q\nq equ 2\nL0 MOV.F #-143, #5\nL1 ADD.F @-5, {L0-k*2\nL2 SNE @-1, $150\n",
+   "queues": [
+    "",
+    "41"
+   ],
+   "coreSha256": "9d07ce12843ee39bd125b91fe7327bf3b81eb21c5557d966cb36c4db622690bf"
+  },
+  {
+   "cycles": 33,
+   "a": "k equ 3+q\nq equ 2\nL0 SUB @-9, {L5\nL1 DIV *-5, @-5\nL2 JMZ.X {L2+(q-7)/3, <9\nL3 MUL.X $-171, $-165\nL4 DIV }L2-k*2, }8\nL5 SPL.AB <-10, *L4\n",
+   "b": "k equ 3+q\nq equ 2\nL0 ADD }L8, #-5\nL1 DIV.A $8, <2\nL2 NOP.AB #-10, *1\nL3 JMP.I *58\nL4 MOV {L5+1, @L1\nL5 CMP }0, #L9+1\nL6 SLT.A {-9, $-6\nL7 JMZ >5, $-3\nL8 SLT *L7-k*2, }-1\nL9 MUL.B }L0+1, }9\n",
+   "queues": [
+    "",
+    "41"
+   ],
+   "coreSha256": "b26b7d2301a19af1c8b136c7bf87ddf8c58b9b8a1faf4b2110d1569bd646be99"
+  },
+  {
+   "cycles": 60,
+   "a": "k equ 3+q\nq equ 2\nORG 1\nL0 CMP.F }-4, $3\nL1 JMZ {5, }L4\nL2 SNE.AB >7, $25\nL3 SNE.BA #L1-k*2, >L2\nL4 JMZ.AB <L4-k*2, <9\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SPL <-99, $L0\nL1 SEQ }-8, >L2+(q-7)/3\nL2 CMP.X #3, <-10\nL3 SUB @L6, *-2\nL4 SLT *-3, @5\nL5 ADD.BA *7, @-7\nL6 DIV.F }4, *1\n",
+   "queues": [
+    "",
+    "41 20"
+   ],
+   "coreSha256": "53bb9889cd2dfd99739cd32e6489f75ae82b5e1ee5f9fd04356842824be80604"
+  },
+  {
+   "cycles": 17,
+   "a": "k equ 3+q\nq equ 2\nORG 1\nL0 DJN {L1+1, $-107\nL1 SUB.AB }0, <4\nL2 JMP.BA #-3, {3\n",
+   "b": "k equ 3+q\nq equ 2\nORG L7\nL0 SNE.F }10, >6\nL1 ADD.B }L0+(q-7)/3, <L0+(q-7)/3\nL2 ADD #8, *7\nL3 JMZ @-3, *L8+(q-7)/3\nL4 SPL }-9, $L4-k*2\nL5 JMN.X $L6+(q-7)/3, @L1-k*2\nL6 MOV.A *-4, }9\nL7 SEQ.A <L1, <-5\nL8 SNE.A }L2+1, $85\n",
+   "queues": [
+    "2",
+    ""
+   ],
+   "coreSha256": "7312fbbc7083511e0088380e10310ff6aa216a1cb067dd2d1288425b2367fb25"
+  },
+  {
+   "cycles": 27,
+   "a": "k equ 3+q\nq equ 2\nL0 JMN.A }L0+1, *7\nL1 CMP <-4, @L1\nL2 CMP <-7, }L5+(q-7)/3\nL3 JMP @3\nL4 SNE {L4+1, $L4\nL5 JMN.A >5, @L0\n",
+   "b": "k equ 3+q\nq equ 2\nL0 MUL.AB #-7, @-101\nL1 JMP {L4+(q-7)/3, @63\nL2 SUB }-5, @3\nL3 SUB.A *-7, <L1+(q-7)/3\nL4 DJN @1, >L0\n",
+   "queues": [
+    "3",
+    ""
+   ],
+   "coreSha256": "21f937d281f606ad16d794f34fefa2801951ab39a65be8991aca3419f114a5f4"
+  },
+  {
+   "cycles": 22,
+   "a": "k equ 3+q\nq equ 2\nORG 6\nL0 JMZ.F <L0+1, $4\nL1 SEQ *-2, >4\nL2 SNE.X {L6-k*2, <L0+1\nL3 SPL.I $-3\nL4 NOP.F #L2-k*2, @8\nL5 DIV <6, #L4+(q-7)/3\nL6 MOV.X @L4+1, }L3+1\n",
+   "b": "k equ 3+q\nq equ 2\nORG 2\nL0 JMZ {L3-k*2, <L3-k*2\nL1 JMZ.B $L1+1, >L5+1\nL2 SEQ.I }L3+1, }L4\nL3 DIV.BA #9, #-32\nL4 MOD.I $L1-k*2, <L2-k*2\nL5 MOV <-4, $4\nL6 MOV.B $L3+1, <-149\n",
+   "queues": [
+    "",
+    "43"
+   ],
+   "coreSha256": "f44518073a304609ae571b60f7bae9ec34b59d6bde88097d3517b3d17bd7654e"
+  },
+  {
+   "cycles": 3,
+   "a": "k equ 3+q\nq equ 2\nL0 DIV.BA *-1, *8\nL1 CMP <L0+1, }L2+(q-7)/3\nL2 CMP.AB <L2, {-7\n",
+   "b": "k equ 3+q\nq equ 2\nORG L4\nL0 MOV.BA }-183, >-1\nL1 CMP.A @-4, $10\nL2 JMZ @-3, }L2+(q-7)/3\nL3 DIV.F {L2+(q-7)/3, @-3\nL4 JMN.AB <L1+(q-7)/3, *30\n",
+   "queues": [
+    "",
+    "44"
+   ],
+   "coreSha256": "b13c64036d8f410548a0626f5cbf2aa06c9bb02bd597f0e7c59e2a3b48275580"
+  },
+  {
+   "cycles": 2,
+   "a": "k equ 3+q\nq equ 2\nL0 SUB.AB @0, #L4-k*2\nL1 SEQ.I {1, <L6\nL2 MOD.X @L7+1, $L3\nL3 DAT.B #-6, {7\nL4 JMN.A <170, @L1+(q-7)/3\nL5 SEQ.B <L1+1, >-10\nL6 MOV.X $L7+(q-7)/3, <L6-k*2\nL7 DJN {1, {5\n",
+   "b": "k equ 3+q\nq equ 2\nORG 4\nL0 JMN.AB #7, *L6-k*2\nL1 JMN {-5, >-29\nL2 DJN.A $9, #L4+1\nL3 SNE >2, *-162\nL4 SUB <L4, <-3\nL5 MOD.AB *L6, *-9\nL6 MOV.BA #-9, *9\n",
+   "queues": [
+    "2",
+    ""
+   ],
+   "coreSha256": "abc93ec7ccbc34b96daaf56b65c36f6c4a97180fcc4b5294aa728d31ad3b1e22"
+  },
+  {
+   "cycles": 18,
+   "a": "k equ 3+q\nq equ 2\nL0 ADD.F @-5, }L3+1\nL1 NOP.I #L4\nL2 SPL >67, >14\nL3 SLT <25, {-4\nL4 SEQ.F @-8, #-7\n",
+   "b": "k equ 3+q\nq equ 2\nORG 2\nL0 SNE $-10, $-6\nL1 JMZ {L2+1, {9\nL2 SNE.B $L2-k*2, *L2+1\n",
+   "queues": [
+    "2",
+    ""
+   ],
+   "coreSha256": "98fa5e56fbc1f98a6c4fba3c457e408dcf77ac7a6cad6968d4f590c677941b0a"
+  },
+  {
+   "cycles": 1,
+   "a": "k equ 3+q\nq equ 2\nORG L3\nL0 SLT.I #L2, $L2+1\nL1 DJN @L5+(q-7)/3, >-10\nL2 JMN {-2, #-1\nL3 ADD $-7, *46\nL4 JMP *L7-k*2\nL5 CMP >3, #-7\nL6 JMN.B >66, *L6\nL7 SPL.A }-9, >0\nL8 DJN }1, <L1-k*2\nL9 MUL.F @36, {-5\n",
+   "b": "k equ 3+q\nq equ 2\nORG 3\nL0 MUL.BA @-3, >-3\nL1 DJN *L0+1, #L5-k*2\nL2 MOD }9, *L6+(q-7)/3\nL3 ADD $4, }L3+(q-7)/3\nL4 SEQ.X {9, #-1\nL5 SLT.A {9, $L1+(q-7)/3\nL6 ADD $9, >-4\nL7 ADD.X #-7, >-1\nL8 MOV <99, $4\nL9 MOD >L7-k*2, #3\n",
+   "queues": [
+    "4",
+    "44"
+   ],
+   "coreSha256": "80ac5d84e72f10a982249add5437afe4fc7489dc2f47e1bdc61b4ebb77bd8728"
+  },
+  {
+   "cycles": 37,
+   "a": "k equ 3+q\nq equ 2\nORG 7\nL0 JMP.X {L4+1, *L1+(q-7)/3\nL1 SPL.B <2, @L2\nL2 MUL {129, }8\nL3 SPL.F <L7+(q-7)/3, *L0+(q-7)/3\nL4 MUL.B $121, $L5\nL5 SUB.BA <9, {-4\nL6 SNE #191, <1\nL7 CMP.X }-3, }3\n",
+   "b": "k equ 3+q\nq equ 2\nL0 JMP.BA #-8\nL1 SNE.A @4, *L0\nL2 MOD }L6-k*2, @L5+(q-7)/3\nL3 SEQ.AB >-2, *4\nL4 JMZ.AB <-76, #-10\nL5 SEQ #-5, >L4+1\nL6 JMN <-9, *-175\nL7 DIV.BA @1, >L5+(q-7)/3\nL8 SLT >L6-k*2, #8\n",
+   "queues": [
+    "",
+    "40"
+   ],
+   "coreSha256": "94305ee2915d11bfeefe7375629b78185de2eb5b9792ffc33440e1c1006dfc61"
+  },
+  {
+   "cycles": 23,
+   "a": "k equ 3+q\nq equ 2\nL0 ADD.BA $-195, {0\nL1 DIV.A #5, <L3-k*2\nL2 MUL <-2, #9\nL3 JMP <4, {147\nL4 JMZ.X }-10, $-4\nL5 MOD.X @-199, @5\nL6 MOD.I }176, @L5+1\nL7 DIV.F <-1, @-4\nL8 JMP.X >4, >-175\nL9 SLT.X #2, #112\n",
+   "b": "k equ 3+q\nq equ 2\nL0 DIV.AB <L2+1, @-6\nL1 JMN.AB @-1, <L4\nL2 DIV.X <-8, {4\nL3 SPL {L3-k*2\nL4 DIV.F *35, *10\nL5 ADD $-8, }8\nL6 DJN.A $L6, *L4+1\n",
+   "queues": [
+    "3",
+    ""
+   ],
+   "coreSha256": "a0e038a93e0c454c9d216eccc9a9c2922d6b0ae8d93595ceced9a162dc6c1901"
+  },
+  {
+   "cycles": 47,
+   "a": "k equ 3+q\nq equ 2\nORG 1\nL0 MOD.B #L1+(q-7)/3, }L1+(q-7)/3\nL1 ADD.F *-10, <L0-k*2\nL2 SUB }L0-k*2, $L1+(q-7)/3\n",
+   "b": "k equ 3+q\nq equ 2\nORG L1\nL0 MOV $74, <3\nL1 SEQ.BA }1, *7\nL2 SLT.F }L1, }4\nL3 DIV.B #-15, {2\n",
+   "queues": [
+    "",
+    "43"
+   ],
+   "coreSha256": "b6afc74dd832f00baf50018d0a802f7e03a5a0fdad833f2f065029ab12c14715"
+  },
+  {
+   "cycles": 42,
+   "a": "k equ 3+q\nq equ 2\nORG L8\nL0 ADD *3, #5\nL1 ADD.I <-6, {-5\nL2 SNE.A #-3, }6\nL3 SPL.F $6, >10\nL4 DIV @-2, #-5\nL5 JMZ.AB <-9, @-1\nL6 SPL >L2, $-48\nL7 DJN.X >L6+1, *4\nL8 SNE }L0, @-114\nL9 DJN {L9-k*2, *4\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SLT.X {8, {-122\nL1 SEQ.A >-5, }L1+1\nL2 SPL.B <171, #-90\nL3 JMN.B $L3+(q-7)/3, >-3\nL4 SNE #L2+(q-7)/3, $-7\nL5 JMZ.AB <4, #8\nL6 MOD }L6+(q-7)/3, {-10\nL7 SEQ >L8, *0\nL8 SNE.I }17, <-8\n",
+   "queues": [
+    "",
+    "41"
+   ],
+   "coreSha256": "3ad2be0dd1a8ddc068d27ace34a0de0ded1f618f8665323a35268fc597d1cf9d"
+  },
+  {
+   "cycles": 59,
+   "a": "k equ 3+q\nq equ 2\nL0 DIV #9, #-185\nL1 MOD *5, $L1+1\nL2 MUL.B {L2, }50\nL3 DIV @-8, }-3\n",
+   "b": "k equ 3+q\nq equ 2\nORG L6\nL0 SEQ.I *-2, <-10\nL1 ADD <8, #L0+1\nL2 MOV.B }L1+1, {2\nL3 DIV.I }L0, >-10\nL4 ADD.AB }4, }L6-k*2\nL5 DIV.F <L3-k*2, {L5+1\nL6 SUB.B >26, <8\n",
+   "queues": [
+    "",
+    "47"
+   ],
+   "coreSha256": "cd2b12ea32721969bfcaa7200cbba6732606e1cb372f9f2c30740cf85dc2492b"
+  },
+  {
+   "cycles": 3,
+   "a": "k equ 3+q\nq equ 2\nORG L2\nL0 JMZ.A }41, @L1+1\nL1 ADD.F $-4, >-1\nL2 MOD.I {L3-k*2, $-10\nL3 SUB.A @-100, #L0\n",
+   "b": "k equ 3+q\nq equ 2\nORG L0\nL0 SPL.A }-132, #-7\nL1 SLT.I #-199, *89\nL2 DAT.AB *L2+(q-7)/3, <30\n",
+   "queues": [
+    "",
+    "68 42"
+   ],
+   "coreSha256": "a007eda7ebc5e2864b28bb0f5e2f5fd5c902067b76fd22021aecc80815f10b66"
+  },
+  {
+   "cycles": 5,
+   "a": "k equ 3+q\nq equ 2\nORG 2\nL0 MOV.X {-4, <L2\nL1 DJN >-42, *3\nL2 MOD.B $2, {10\nL3 JMZ #L1+1, }L3\nL4 MUL.I <-2, #L2-k*2\nL5 MOD.F <4, >-1\nL6 MUL.AB >168, #10\nL7 JMP #-86\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SEQ.X @-41, $L7\nL1 MUL $L7+1, #L5+1\nL2 JMZ #2, }-5\nL3 DJN.F }6, }-6\nL4 SUB.AB >-151, <5\nL5 JMN.I }L7, <7\nL6 MOD.A *4, #L0+(q-7)/3\nL7 MOD.F }-10, *-2\n",
+   "queues": [
+    "",
+    "42"
+   ],
+   "coreSha256": "af3e58df3934b307ec6a5715c075677f2acddc3f99fae468cda03ab74bb331d9"
+  },
+  {
+   "cycles": 52,
+   "a": "k equ 3+q\nq equ 2\nL0 SLT.B }-2, *139\nL1 SLT @-69, }L2-k*2\nL2 SUB.BA *7, #4\n",
+   "b": "k equ 3+q\nq equ 2\nL0 MOD.A #L2+1, <7\nL1 JMZ.B }-8, {-5\nL2 JMP.BA $-10, $L1-k*2\n",
+   "queues": [
+    "3",
+    ""
+   ],
+   "coreSha256": "db8acdfaa6de9c8b4274c48e72acea9bb3e75b4dd52728c2290f22b8478e2809"
+  },
+  {
+   "cycles": 17,
+   "a": "k equ 3+q\nq equ 2\nL0 JMP.F {L1+1, }-7\nL1 ADD #-96, *L4\nL2 MUL >L4, <L3-k*2\nL3 SUB @-1, {-9\nL4 MOV.B @-5, #L3\nL5 SUB.B @2, {L3\n",
+   "b": "k equ 3+q\nq equ 2\nORG 2\nL0 DJN.I $7, @-10\nL1 SLT.A #L1+1, *-2\nL2 ADD $7, #L1+(q-7)/3\n",
+   "queues": [
+    "4",
+    ""
+   ],
+   "coreSha256": "8956a48b66506a7271576d00eb2f35e0a3ebcb0b95e6e06052e90dbfc07edca0"
+  },
+  {
+   "cycles": 13,
+   "a": "k equ 3+q\nq equ 2\nORG 6\nL0 CMP.X @1, >3\nL1 CMP.B <L7, *L0\nL2 MOD.I $L2+1, @0\nL3 DJN.X {L8-k*2, >-4\nL4 SNE.AB $-8, <L6-k*2\nL5 DIV.F {L3-k*2, {2\nL6 JMN.BA #L2+(q-7)/3, *L4+1\nL7 MOV.I >1, *L3-k*2\nL8 JMZ.I #4, @4\nL9 DIV >L0+1, #5\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SEQ {9, }-19\nL1 SUB.X @L6+1, *L8-k*2\nL2 SPL.BA {-9\nL3 SLT.F {L6+1, #L2\nL4 ADD.I *L0+1, $2\nL5 SEQ.F <2, <-4\nL6 SPL.I @0, >3\nL7 JMZ.B {-2, >L5-k*2\nL8 NOP <-5, {0\nL9 NOP >L2, {-4\n",
+   "queues": [
+    "6",
+    "49 44"
+   ],
+   "coreSha256": "951e2a19ef282343ed7ea147b712fc589a2b14e833467252b667adc6db28f8f7"
+  },
+  {
+   "cycles": 39,
+   "a": "k equ 3+q\nq equ 2\nL0 SLT {4, >2\nL1 NOP.B #L2, #171\nL2 MUL #-10, >-2\nL3 SEQ.A *119, }-149\nL4 NOP.B @L4+(q-7)/3, #-153\nL5 SUB.I {8, *-1\nL6 MOV.AB *-32, >7\nL7 JMN.AB {L1, {10\nL8 JMZ.AB {L5, <-9\n",
+   "b": "k equ 3+q\nq equ 2\nL0 DIV.BA >-31, *165\nL1 JMP }L4+(q-7)/3, @9\nL2 SLT *9, {L0+1\nL3 SNE <-1, <L2+1\nL4 DJN.BA *4, }1\n",
+   "queues": [
+    "1",
+    ""
+   ],
+   "coreSha256": "6ee7d188816056e1ac59f88e7752d960eacd58fb8d202937cad6574225313c21"
+  },
+  {
+   "cycles": 43,
+   "a": "k equ 3+q\nq equ 2\nL0 SEQ.AB }L1-k*2, {L0-k*2\nL1 MUL.A <-99, #L2\nL2 JMN.I @L1-k*2, @-9\nL3 DJN.F $-5, <-9\n",
+   "b": "k equ 3+q\nq equ 2\nORG L0\nL0 JMZ.BA @-1, <-117\nL1 CMP.B *1, >2\nL2 MOD.AB #2, #1\nL3 JMN }L0-k*2, <3\nL4 SUB.F @L7, $L3\nL5 MOV.AB >L1+1, *L0+1\nL6 DIV.A @-4, }L7+(q-7)/3\nL7 SEQ.B >-70, <2\n",
+   "queues": [
+    "3",
+    ""
+   ],
+   "coreSha256": "a44c8004e441c0f5f506577100046a2ef634671cb922c9b9ff412f2ad6a7a072"
+  },
+  {
+   "cycles": 29,
+   "a": "k equ 3+q\nq equ 2\nL0 JMN {-7, }L0-k*2\nL1 ADD >0, #-1\nL2 SEQ.X <139, #L1-k*2\n",
+   "b": "k equ 3+q\nq equ 2\nORG L6\nL0 SNE.AB #7, @-3\nL1 ADD {4, <L6+1\nL2 SEQ.X @5, }166\nL3 DJN.I <-8, {4\nL4 DJN.BA *L1+1, *L4-k*2\nL5 SLT.AB <4, <L2\nL6 MOD.BA <10, #-3\n",
+   "queues": [
+    "72",
+    ""
+   ],
+   "coreSha256": "0a52bd28398fd81db672a6ab9d42124079c81c0c065d7ddb254d6d7b6a77fcc2"
+  },
+  {
+   "cycles": 31,
+   "a": "k equ 3+q\nq equ 2\nL0 SPL.A $L2-k*2, }L2+1\nL1 NOP.F <L2-k*2, $L0\nL2 MUL.A @L2, @-3\n",
+   "b": "k equ 3+q\nq equ 2\nORG L3\nL0 ADD.I {-7, @8\nL1 ADD.AB <-2, >-10\nL2 ADD.BA >L3-k*2, <-3\nL3 JMP.A >L1+(q-7)/3, {0\nL4 DJN.AB <10, {10\nL5 SEQ.AB #-6, >-62\nL6 SUB.X #-6, <-1\nL7 DIV <L5+(q-7)/3, $8\nL8 SUB {-8, $1\nL9 CMP *1, {9\n",
+   "queues": [
+    "3",
+    ""
+   ],
+   "coreSha256": "45a47b83154719b31e145e461de32f5ca7781dca7427b538cd224925b5bd6148"
+  },
+  {
+   "cycles": 25,
+   "a": "k equ 3+q\nq equ 2\nORG L1\nL0 SLT.AB }3, >-7\nL1 SPL.BA @L2\nL2 DJN.F >165, {1\nL3 SLT $L5-k*2, {-2\nL4 CMP.AB >-7, *L4-k*2\nL5 MOV }3, $-4\nL6 JMN @L3, #0\nL7 ADD.I <L5, <L4-k*2\n",
+   "b": "k equ 3+q\nq equ 2\nORG 1\nL0 MOV.AB >5, >-37\nL1 DIV.AB }3, >-2\nL2 DJN.BA {-9, {-2\nL3 JMP.F *L7-k*2, $9\nL4 SPL.I $-10, <9\nL5 SPL.B {L3-k*2\nL6 MOV.BA @-10, <4\nL7 SPL.BA }93\n",
+   "queues": [
+    "2 3",
+    ""
+   ],
+   "coreSha256": "35ef2609d182d652b5e0a2cc45fcac6c12520dce8047b14d32b347cba92a9cf6"
+  },
+  {
+   "cycles": 19,
+   "a": "k equ 3+q\nq equ 2\nL0 SPL.AB {-2\nL1 JMP.A @-53\nL2 MUL.A }L7+(q-7)/3, *L0+(q-7)/3\nL3 MOV }L4-k*2, }10\nL4 DJN.A }9, *-5\nL5 SEQ.B @-182, }L1+1\nL6 DJN.X *L8, @1\nL7 NOP.X $0\nL8 JMP.BA >3\nL9 NOP $L1+1, <-2\n",
+   "b": "k equ 3+q\nq equ 2\nORG L0\nL0 CMP $L4+(q-7)/3, }-5\nL1 JMP $0\nL2 MOD.BA #137, @L3\nL3 SLT.B $L0-k*2, $-9\nL4 MOV.X >3, <L2+(q-7)/3\n",
+   "queues": [
+    "",
+    "41"
+   ],
+   "coreSha256": "349a67fbca597a422a6d2685ac29744b8d6b04eac8e37bc0c02d28fee5e0564f"
+  },
+  {
+   "cycles": 38,
+   "a": "k equ 3+q\nq equ 2\nORG L6\nL0 CMP.A {9, {7\nL1 NOP #-5\nL2 DIV #6, *L5+(q-7)/3\nL3 MOV.BA {L1-k*2, #4\nL4 CMP.F {-5, *3\nL5 MOD.A *L3+1, $4\nL6 SLT.B }-7, <-6\nL7 SUB.BA }L4+1, >0\n",
+   "b": "k equ 3+q\nq equ 2\nORG L2\nL0 SLT.B *-192, @5\nL1 JMZ #L0-k*2, #-7\nL2 ADD.AB <L1+1, @9\nL3 DJN.I <9, }-3\nL4 MOD.AB <-8, #-1\n",
+   "queues": [
+    "",
+    "43"
+   ],
+   "coreSha256": "a455c0d47a85b43216e1ff7a0d4d695da380bfbff374df6549c356787929edf5"
+  },
+  {
+   "cycles": 55,
+   "a": "k equ 3+q\nq equ 2\nL0 SLT {7, *-5\nL1 JMZ.F #L7-k*2, @L9-k*2\nL2 MUL.I }2, <L2+1\nL3 ADD *L6+1, @-1\nL4 CMP.I #1, @7\nL5 DJN.A @6, *-10\nL6 MOV.A $1, }-8\nL7 CMP.F *-8, $-6\nL8 SLT *1, }9\nL9 SEQ.F <-3, #L3-k*2\n",
+   "b": "k equ 3+q\nq equ 2\nL0 JMP.AB {-7, #L5\nL1 NOP.F #-56, *9\nL2 SUB.X $L4+(q-7)/3, <-8\nL3 MOV @L6-k*2, @-10\nL4 SUB.A }L2+1, @-3\nL5 ADD.BA $-3, *-3\nL6 JMZ *-15, <53\nL7 JMZ.BA {L1+1, }7\nL8 SUB.F }-9, <43\n",
+   "queues": [
+    "1",
+    ""
+   ],
+   "coreSha256": "34072aef0e3c174642e2047c99999b7da1b87923db41e3064d0a1e6c144e66ed"
+  },
+  {
+   "cycles": 59,
+   "a": "k equ 3+q\nq equ 2\nL0 MOV {-10, *L0+(q-7)/3\nL1 MOD.AB {L2-k*2, #-158\nL2 JMZ.BA #L2+(q-7)/3, *-2\n",
+   "b": "k equ 3+q\nq equ 2\nORG L2\nL0 JMZ #L2, *-9\nL1 JMP #L1+(q-7)/3, *L1\nL2 DIV @L3+(q-7)/3, >-192\nL3 CMP.X <-2, }4\n",
+   "queues": [
+    "1",
+    ""
+   ],
+   "coreSha256": "410d691b1c921ca8a5fe39cc1e434d446d13fc1cee5b4a5ae8604c7219b72b77"
+  },
+  {
+   "cycles": 56,
+   "a": "k equ 3+q\nq equ 2\nORG L5\nL0 MOD @-184, }L2-k*2\nL1 JMZ.A >L1, {L1\nL2 CMP }8, $-10\nL3 MOD {2, #L0\nL4 SLT }L4-k*2, *L0\nL5 SUB.B >10, $-6\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SNE #L1-k*2, @L6+1\nL1 JMP.F *L1+1, {-5\nL2 MOD }2, #-175\nL3 NOP.B @5, #L7+1\nL4 JMP.AB >L7\nL5 SUB.BA }-3, #-4\nL6 SNE.F {9, >L7+1\nL7 DIV.I @L0+1, @-5\n",
+   "queues": [
+    "",
+    "42"
+   ],
+   "coreSha256": "7a9745415f5daccba383289a0a50f25f3100338ab4040b2d0b4b5cc639330b23"
+  },
+  {
+   "cycles": 7,
+   "a": "k equ 3+q\nq equ 2\nL0 JMP.AB >-162, $-7\nL1 SPL $-1, $5\nL2 SNE.X }7, {4\nL3 SUB {-6, $-9\nL4 MUL.A $-6, }5\nL5 SEQ.BA }-10, <L5+(q-7)/3\n",
+   "b": "k equ 3+q\nq equ 2\nORG 4\nL0 JMZ.X <9, }8\nL1 NOP {-8\nL2 SPL.F {-6\nL3 MOV.A #-10, #-3\nL4 SEQ >3, #9\n",
+   "queues": [
+    "",
+    "45"
+   ],
+   "coreSha256": "26e9c4e58180fea8a70c09e29a818e477c9990a6010e3d37aafa9acbf4cf275d"
+  },
+  {
+   "cycles": 3,
+   "a": "k equ 3+q\nq equ 2\nORG 8\nL0 ADD.X <6, @L2+(q-7)/3\nL1 MOD.A <L1-k*2, }6\nL2 JMZ.X @78, *-35\nL3 SUB {96, *L4-k*2\nL4 CMP.AB >0, *L5+1\nL5 SEQ #64, {-32\nL6 SNE.X }L3-k*2, }L3+(q-7)/3\nL7 JMP $L4-k*2, *L2+(q-7)/3\nL8 JMN $L9, #L8-k*2\nL9 ADD $-7, <8\n",
+   "b": "k equ 3+q\nq equ 2\nORG 1\nL0 DJN *6, }187\nL1 SPL >-3\nL2 MUL >-2, {1\n",
+   "queues": [
+    "",
+    "38 43"
+   ],
+   "coreSha256": "12fc5ed6f11691d6b6a6aa76ad1a8c86378ea49888db0b8bef4b6841ade9baf3"
+  },
+  {
+   "cycles": 42,
+   "a": "k equ 3+q\nq equ 2\nL0 MUL.F >L5+1, <-6\nL1 JMN.I >-9, }4\nL2 MOV.BA *4, $-7\nL3 DJN.AB @5, @-152\nL4 SLT #-10, {7\nL5 NOP @-2, {-2\nL6 NOP >-10, }-132\n",
+   "b": "k equ 3+q\nq equ 2\nORG L4\nL0 SLT #L2-k*2, #-69\nL1 DJN.F }151, <1\nL2 DIV.I >L3+1, @-1\nL3 SPL.BA <-70, <L5\nL4 JMZ {123, #7\nL5 SUB.AB $L0+(q-7)/3, #L3+(q-7)/3\n",
+   "queues": [
+    "",
+    "46"
+   ],
+   "coreSha256": "ae7bed9d193a8efdf7de8edd324b141c92cc70fc144a0da495304ef6177ab5f1"
+  },
+  {
+   "cycles": 54,
+   "a": "k equ 3+q\nq equ 2\nORG L1\nL0 JMZ.BA >8, {9\nL1 MOV >3, <-108\nL2 NOP $42, >L3+1\nL3 DIV.I >2, <4\n",
+   "b": "k equ 3+q\nq equ 2\nL0 MOD.I *-6, #-7\nL1 MOD.F }84, #-127\nL2 MOV @6, {-9\nL3 SLT }L3-k*2, {3\nL4 JMN.AB #-6, $L2-k*2\n",
+   "queues": [
+    "2",
+    ""
+   ],
+   "coreSha256": "ad0358de60cd890b04b8cf776b3c0c898afb781898fb03efe9150bfe5e842959"
+  },
+  {
+   "cycles": 56,
+   "a": "k equ 3+q\nq equ 2\nL0 SNE >0, $L4+1\nL1 MOV.A $7, *50\nL2 CMP.AB $L3, $L2\nL3 ADD.B {L2+1, *L0-k*2\nL4 NOP.F @L0-k*2, @L0+1\n",
+   "b": "k equ 3+q\nq equ 2\nORG L1\nL0 SNE.X @L1+(q-7)/3, }-4\nL1 SUB.X <4, @-3\nL2 MOD @L2+1, <-7\nL3 MOD.B #162, >4\n",
+   "queues": [
+    "2",
+    ""
+   ],
+   "coreSha256": "ab85a694727689fab8d1e69a276b90aecfaaa91d4dff153eefc035c99b570435"
+  },
+  {
+   "cycles": 9,
+   "a": "k equ 3+q\nq equ 2\nL0 NOP.BA *180, <9\nL1 NOP.X >L0, }L1+(q-7)/3\nL2 SNE.I $1, >-7\nL3 DJN.BA *35, $L3+1\n",
+   "b": "k equ 3+q\nq equ 2\nL0 DIV.BA }18, *-6\nL1 CMP.X @1, #3\nL2 MOD.A @L5, >-3\nL3 MUL.F @9, >L1-k*2\nL4 JMN.F <-5, #158\nL5 SLT.B }L6+(q-7)/3, {-131\nL6 JMZ.BA $L2+1, *9\n",
+   "queues": [
+    "1",
+    ""
+   ],
+   "coreSha256": "438fa8f18de4c46b49278c31693a5fe329c2d9355ca72d858d9c1566f7dd16c8"
+  },
+  {
+   "cycles": 10,
+   "a": "k equ 3+q\nq equ 2\nL0 MOV @3, >-4\nL1 DIV.B >-4, <L1+1\nL2 SLT @100, }L0+1\nL3 SUB {L1, <-187\nL4 SPL.X *0\nL5 SPL.AB }-147, $4\nL6 MOD <-9, $L6+(q-7)/3\nL7 DJN <5, }-3\n",
+   "b": "k equ 3+q\nq equ 2\nORG L5\nL0 MUL.X >L5, *-2\nL1 SUB.B }-5, {0\nL2 MUL.X >-5, }-5\nL3 SNE <L4+1, >134\nL4 JMN >-119, *4\nL5 DIV.AB @115, <10\n",
+   "queues": [
+    "1",
+    ""
+   ],
+   "coreSha256": "dfdf6accf1ca9015ccafd472cea508dc02c9176417235811732e6f0fa69cd856"
+  },
+  {
+   "cycles": 50,
+   "a": "k equ 3+q\nq equ 2\nL0 SEQ.AB #L3+(q-7)/3, @-1\nL1 NOP.B @L9-k*2, @-52\nL2 SUB *-4, *-5\nL3 NOP $L1-k*2\nL4 JMP.A $10, >5\nL5 MOD.A *8, #L2\nL6 CMP.F @-2, <-10\nL7 DIV #-10, }-7\nL8 CMP.I }L0, @2\nL9 MOV >L3+1, #-79\n",
+   "b": "k equ 3+q\nq equ 2\nL0 MOD.A $L2+(q-7)/3, *L5+(q-7)/3\nL1 SPL.X @2, @4\nL2 JMZ {L7, #5\nL3 SLT.X #3, @L3\nL4 SEQ *-4, {-7\nL5 MUL.B #L5+1, }L8+(q-7)/3\nL6 MOV.F *5, *-9\nL7 MOV }L7-k*2, #10\nL8 SLT.X <-4, {L4\nL9 NOP.AB >0, #9\n",
+   "queues": [
+    "",
+    "44 44"
+   ],
+   "coreSha256": "026c0da26995731803dbc05f2c5e04013d76e8f9da61a4490515a4955cd28615"
+  },
+  {
+   "cycles": 4,
+   "a": "k equ 3+q\nq equ 2\nORG L5\nL0 MUL.F <-7, <-120\nL1 SUB.B >192, $L1-k*2\nL2 DIV.B >L0-k*2, >-9\nL3 MOD.F $L4-k*2, {L0-k*2\nL4 SLT.B @-10, {L4-k*2\nL5 MOD.I *L0+1, *L5+(q-7)/3\n",
+   "b": "k equ 3+q\nq equ 2\nORG L1\nL0 SPL {8\nL1 DIV #L8+(q-7)/3, <92\nL2 DJN.X }-199, *153\nL3 JMP }L0+1, }5\nL4 MOD {0, }-1\nL5 SUB $L5+1, $-6\nL6 CMP.A >-10, }L2+1\nL7 JMZ.A $10, @-9\nL8 SPL.A }-4, {L8\n",
+   "queues": [
+    "",
+    "41"
+   ],
+   "coreSha256": "10cd0dbd8e5aa7e285d5de0e21dd171f16d4c248148b1dd5c0c368b4c4d48a6c"
+  },
+  {
+   "cycles": 13,
+   "a": "k equ 3+q\nq equ 2\nL0 JMZ.B @L5, $6\nL1 DAT.I }-7, @L0+(q-7)/3\nL2 SNE {L4+(q-7)/3, {68\nL3 SLT.I <L4, @L5-k*2\nL4 JMZ.AB }8, #L1+(q-7)/3\nL5 MUL #-1, #10\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SLT.BA >6, $10\nL1 JMP.B #36, >L4+(q-7)/3\nL2 MOV.B {L4+(q-7)/3, $0\nL3 DJN.BA *L1, $-6\nL4 ADD {-2, >3\nL5 JMZ.B }5, }178\n",
+   "queues": [
+    "",
+    "41"
+   ],
+   "coreSha256": "86cd6f0ca952f5f058cadf86c1678cd118f7808fb3aca9cd2098f7dcad21e43e"
+  },
+  {
+   "cycles": 7,
+   "a": "k equ 3+q\nq equ 2\nORG 3\nL0 SEQ.AB *-130, #-7\nL1 DJN.A >1, {6\nL2 JMP.F #-7, @L3\nL3 DJN.AB $L1+1, $8\nL4 SLT *3, #L1+(q-7)/3\nL5 DIV.X @L0, @1\nL6 DJN <-5, {-7\n",
+   "b": "k equ 3+q\nq equ 2\nL0 NOP.A #5, <75\nL1 SNE.AB }-2, <-10\nL2 SNE.A @4, >123\n",
+   "queues": [
+    "2",
+    ""
+   ],
+   "coreSha256": "207d1cbbc9d86c219ade329834591f03d2d799502eac3b9be16b559643da1bac"
+  },
+  {
+   "cycles": 49,
+   "a": "k equ 3+q\nq equ 2\nORG 0\nL0 ADD.F #10, }-10\nL1 SPL.AB <8, @94\nL2 MOD.A *1, <L0+(q-7)/3\nL3 SUB.I >1, *2\nL4 NOP #L7, @145\nL5 SPL.B @L5, *4\nL6 MOD.I >-3, }-5\nL7 DJN *8, }4\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SNE $L4+1, *-9\nL1 SPL.B }8, #L0+(q-7)/3\nL2 ADD.X $L4+(q-7)/3, <-8\nL3 SEQ.X }L5+(q-7)/3, <-4\nL4 SLT.AB @9, >-7\nL5 NOP.BA <L5+(q-7)/3, >2\nL6 SNE.X >-3, >-144\nL7 MOV.BA <-5, {8\n",
+   "queues": [
+    "5",
+    ""
+   ],
+   "coreSha256": "a1a057ad8a26fec369b568714ac02379bf4e520f1040664f524b7323576e97d1"
+  },
+  {
+   "cycles": 6,
+   "a": "k equ 3+q\nq equ 2\nL0 ADD *L5-k*2, @-130\nL1 NOP.I *L7, >0\nL2 SEQ.AB *L7-k*2, <3\nL3 SUB @L1, $L6\nL4 CMP.BA <8, }L5\nL5 CMP.X #-153, $L2+(q-7)/3\nL6 SUB @172, *L0-k*2\nL7 CMP {-7, @23\n",
+   "b": "k equ 3+q\nq equ 2\nORG L7\nL0 SNE.I $L5+(q-7)/3, }-3\nL1 SNE #93, }L6-k*2\nL2 SNE {-4, $-1\nL3 JMZ >-6, #-3\nL4 SUB.BA @L7+1, <L6+(q-7)/3\nL5 NOP.B $-3, *172\nL6 NOP.B }L3+1, @L7\nL7 DIV.AB >4, }L7\nL8 SLT #L0, *L5\n",
+   "queues": [
+    "1",
+    ""
+   ],
+   "coreSha256": "22f788b0b5cc7634e123a545ba82d6940aecefd6c864018a098cc06a060560bd"
+  },
+  {
+   "cycles": 49,
+   "a": "k equ 3+q\nq equ 2\nL0 NOP.X #-1\nL1 SUB.B >-1, {-7\nL2 MUL.F <6, {-9\nL3 SUB.BA @7, {L1+1\nL4 CMP.I <173, <L0+1\nL5 SEQ.X $0, *L3+(q-7)/3\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SPL.AB }L3+(q-7)/3, $9\nL1 SLT *L2-k*2, @L3\nL2 ADD >-8, #L0\nL3 JMP {L2+1, }-8\nL4 SLT.I }-5, {L2+1\n",
+   "queues": [
+    "",
+    "43"
+   ],
+   "coreSha256": "0b71f9d4a6a1dd6ed44d4c40f6cc1fb04048f6c7d411c63a50383bc53ea44793"
+  },
+  {
+   "cycles": 34,
+   "a": "k equ 3+q\nq equ 2\nL0 SPL @L4-k*2, $-100\nL1 MUL.B }-2, $1\nL2 JMP #L4+(q-7)/3, @3\nL3 SEQ.F #L3-k*2, {187\nL4 ADD $0, {4\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SPL.BA @10, >0\nL1 NOP.AB @-1, *-9\nL2 MOV.F #-5, {L1-k*2\n",
+   "queues": [
+    "2",
+    ""
+   ],
+   "coreSha256": "9cd7a6038e1bee44481d1f47677ea9cae921e08ab74c2b107df266b1da39213f"
+  },
+  {
+   "cycles": 31,
+   "a": "k equ 3+q\nq equ 2\nL0 SUB.I {L0-k*2, >L3-k*2\nL1 MOD #L2-k*2, $3\nL2 SEQ.BA }7, {-7\nL3 DIV.F }-5, }-3\n",
+   "b": "k equ 3+q\nq equ 2\nORG 5\nL0 JMP >-2, #0\nL1 MOD.AB <L4+(q-7)/3, @-10\nL2 SEQ.F {-98, #4\nL3 SNE.BA *L0+(q-7)/3, }9\nL4 NOP.BA *L5+1, {1\nL5 SPL.F <149, {54\nL6 SUB.A >5, $-5\nL7 NOP.I <-197\n",
+   "queues": [
+    "",
+    "47"
+   ],
+   "coreSha256": "eaa0faf8904af7d30905fce2eadaa62e793517c1bae696e96426803fe52fed76"
+  },
+  {
+   "cycles": 25,
+   "a": "k equ 3+q\nq equ 2\nORG L8\nL0 MOV.F @180, {4\nL1 DIV.AB @-118, #-10\nL2 SEQ.I <-6, @5\nL3 ADD.B $10, *2\nL4 DJN.I $L7, }-150\nL5 DIV.I >4, <L8+1\nL6 DJN.A >127, <10\nL7 DJN.B *L6+(q-7)/3, >-7\nL8 DIV.F @6, #121\n",
+   "b": "k equ 3+q\nq equ 2\nL0 JMP @L0-k*2, <L0\nL1 DIV $L0-k*2, @6\nL2 CMP.BA }4, >-3\nL3 JMP.BA {2, <L2+(q-7)/3\n",
+   "queues": [
+    "",
+    "40"
+   ],
+   "coreSha256": "9d038edc3f0c332b100bfd29eda05768a3fa70facc4f3e94d9a4dc6e3deda4c4"
+  },
+  {
+   "cycles": 23,
+   "a": "k equ 3+q\nq equ 2\nL0 ADD.B #-4, >L3+(q-7)/3\nL1 SNE.BA <-6, <-6\nL2 SUB.F @9, @-3\nL3 SUB.A *-7, #-2\nL4 SUB >9, >-193\nL5 MOD $L1, @8\nL6 MOD.X {-9, >28\n",
+   "b": "k equ 3+q\nq equ 2\nORG L3\nL0 CMP #L2+1, }-132\nL1 JMZ.I <-167, *L6-k*2\nL2 SEQ.X {2, >-15\nL3 MOV.A *-5, *-10\nL4 SLT.I #-6, *6\nL5 MOV.F $1, #L6-k*2\nL6 MOV.AB >10, *L6+1\nL7 MOD @-177, >2\n",
+   "queues": [
+    "5",
+    ""
+   ],
+   "coreSha256": "c70be37d4ea68cd5463b8d99ab0b070a7b1b0f684e66ea4b7fa9fc9425c78d46"
+  },
+  {
+   "cycles": 48,
+   "a": "k equ 3+q\nq equ 2\nORG 1\nL0 SLT.AB #L2, <L1+1\nL1 SPL.I }L2+1\nL2 SPL {L2-k*2, <0\n",
+   "b": "k equ 3+q\nq equ 2\nORG L1\nL0 ADD.A <L5+1, {8\nL1 SPL *-4, @6\nL2 JMN.A #6, {113\nL3 DJN.A >4, #L6+1\nL4 NOP.I #L0+(q-7)/3, $10\nL5 NOP.B <-3\nL6 JMN.B #L7+1, *L7+1\nL7 SNE #L6+(q-7)/3, {5\nL8 NOP.F }L0+1\n",
+   "queues": [
+    "",
+    "52"
+   ],
+   "coreSha256": "b4dea0b0756e7bffde24b027f2d4270f11c8db099fc99b096f042a138937b1be"
+  },
+  {
+   "cycles": 59,
+   "a": "k equ 3+q\nq equ 2\nORG L1\nL0 SEQ <3, <3\nL1 CMP.BA @L2+1, *-7\nL2 CMP <L3, }L0-k*2\nL3 MUL.X }L0+(q-7)/3, @7\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SLT @L2+(q-7)/3, <-3\nL1 MUL.B #9, {L1+1\nL2 SNE.I #L1-k*2, @-116\n",
+   "queues": [
+    "",
+    "42"
+   ],
+   "coreSha256": "b8c20cd4e1d2fc1b172bd9d82886fe47ef9f87ffea1cd17577163991d7a8c3c1"
+  },
+  {
+   "cycles": 42,
+   "a": "k equ 3+q\nq equ 2\nL0 MUL *4, *6\nL1 SLT >4, #3\nL2 DJN.AB {L1-k*2, #-1\nL3 SUB @-157, #2\nL4 JMZ.A {L1, @-3\n",
+   "b": "k equ 3+q\nq equ 2\nL0 JMN.I @-58, <L5+(q-7)/3\nL1 SNE <L3-k*2, #L8+1\nL2 MOV.B >-9, <-4\nL3 SPL.A *8\nL4 NOP.AB #0, }-8\nL5 CMP.AB >-1, *13\nL6 CMP.A <124, {-2\nL7 MUL *10, >L9-k*2\nL8 SUB @-1, @2\nL9 ADD.X <70, {L8+(q-7)/3\n",
+   "queues": [
+    "",
+    "51 45"
+   ],
+   "coreSha256": "4605fc06c02875ec0bedc918ce5e8356b549637f6ac71d535c093136bf2c57b4"
+  },
+  {
+   "cycles": 58,
+   "a": "k equ 3+q\nq equ 2\nORG L3\nL0 JMN *L4, *-3\nL1 SEQ *L2+1, }8\nL2 SUB.F $3, {5\nL3 SNE.I @-2, {-23\nL4 MOD.F $-3, }4\n",
+   "b": "k equ 3+q\nq equ 2\nORG 1\nL0 JMN.A #-8, }-9\nL1 SEQ *-3, $2\nL2 CMP.B @L2+(q-7)/3, $-5\nL3 CMP #-154, {L3-k*2\n",
+   "queues": [
+    "",
+    "43"
+   ],
+   "coreSha256": "441d83879f8089301590a3137ea42631c219e73a491f069e2bf818e20fa3e38f"
+  },
+  {
+   "cycles": 48,
+   "a": "k equ 3+q\nq equ 2\nL0 SNE.F }7, $4\nL1 ADD }-9, >L6+(q-7)/3\nL2 JMZ.B @96, *L3\nL3 ADD.I #2, $3\nL4 NOP.A *10, }-94\nL5 NOP.F *L2, *6\nL6 JMP <-9, *-8\nL7 ADD.X >L6+(q-7)/3, {3\n",
+   "b": "k equ 3+q\nq equ 2\nL0 DAT.I $-31, *-9\nL1 DAT.F $L2+(q-7)/3, #8\nL2 JMN.F *1, $L2-k*2\nL3 ADD.X *L3+1, }191\nL4 MOD *-9, *-140\n",
+   "queues": [
+    "2",
+    ""
+   ],
+   "coreSha256": "35cde12a9ad7e907337befca96267244ff7d6e78708304d4db99e6d43b855b13"
+  },
+  {
+   "cycles": 3,
+   "a": "k equ 3+q\nq equ 2\nORG L2\nL0 DIV *-4, {L6+(q-7)/3\nL1 DAT.F }L3+1\nL2 DJN.F }0, @1\nL3 MUL.BA @9, >2\nL4 JMZ.I *125, #5\nL5 SEQ.BA *6, <L2+(q-7)/3\nL6 SLT.BA <-1, *9\nL7 JMN.F *-9, $7\n",
+   "b": "k equ 3+q\nq equ 2\nORG 1\nL0 ADD.B @9, #10\nL1 DAT.I >-3, @-10\nL2 DIV #L2+1, {-1\n",
+   "queues": [
+    "2",
+    ""
+   ],
+   "coreSha256": "f8934de125322c99c1c9a148efe0705e1d6a53957058fb6da039a44ed123d9ca"
+  },
+  {
+   "cycles": 47,
+   "a": "k equ 3+q\nq equ 2\nORG L3\nL0 SPL.B {-2, }1\nL1 DIV <-10, #L0-k*2\nL2 ADD {1, @2\nL3 NOP *-15, $9\n",
+   "b": "k equ 3+q\nq equ 2\nL0 JMP.X {-1, >L7+1\nL1 SNE.A #L9-k*2, <-8\nL2 SLT $-5, <3\nL3 DIV.BA *L6-k*2, }-7\nL4 SLT.BA #9, *L5+(q-7)/3\nL5 JMZ }-1, @L9+(q-7)/3\nL6 DJN $-8, @-8\nL7 JMZ.I #1, @131\nL8 CMP.B #-4, {-6\nL9 MOD.B @L7, {5\n",
+   "queues": [
+    "",
+    "38"
+   ],
+   "coreSha256": "c76bbf17a95e46f3d65b097fa15e8effbd588f22e6f55304ea144dd253377f53"
+  },
+  {
+   "cycles": 13,
+   "a": "k equ 3+q\nq equ 2\nL0 CMP.B @111, *L0-k*2\nL1 SPL.B *-8, >-3\nL2 SUB <-9, @L2\nL3 ADD >L0, $L3-k*2\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SPL }-4, }9\nL1 JMZ.F }7, >132\nL2 SLT *L5+1, }-4\nL3 NOP.BA {9\nL4 DIV.F <4, #5\nL5 SPL.BA $-6\nL6 JMN *3, }44\nL7 MOD.A *L6+(q-7)/3, {8\n",
+   "queues": [
+    "",
+    "48"
+   ],
+   "coreSha256": "c49a9fdb18eadb6a8eef195958e9023815febd5f51b3ebf10d75bece43f7d11d"
+  },
+  {
+   "cycles": 12,
+   "a": "k equ 3+q\nq equ 2\nL0 JMZ {126, <7\nL1 DIV <4, @6\nL2 NOP.AB *-4, <L0+(q-7)/3\n",
+   "b": "k equ 3+q\nq equ 2\nORG 3\nL0 SNE.F {-10, @1\nL1 DJN *6, *-4\nL2 DJN #-2, @L2+(q-7)/3\nL3 DJN {L0-k*2, $-7\n",
+   "queues": [
+    "",
+    "46"
+   ],
+   "coreSha256": "b0b75a06ca38a4e09f9d19b3c490fe92063b9abacbef567fafc985fc976d84a8"
+  },
+  {
+   "cycles": 49,
+   "a": "k equ 3+q\nq equ 2\nL0 SLT *L7+1, <-9\nL1 JMP >L7+1, >9\nL2 MUL.B *L4+1, $-3\nL3 SLT.AB @9, >L6+(q-7)/3\nL4 SUB.B <-6, }6\nL5 MOD.A }-5, *L7+1\nL6 CMP.AB {L4-k*2, {L7\nL7 ADD.A #8, @-10\n",
+   "b": "k equ 3+q\nq equ 2\nORG L5\nL0 DIV *L3-k*2, @-10\nL1 SLT.B }-8, >-1\nL2 DJN @-5, <-7\nL3 CMP {L7+(q-7)/3, <5\nL4 CMP.AB {-7, >3\nL5 SLT.A $8, }2\nL6 SLT.A #L5-k*2, $-8\nL7 SLT.B >25, *-3\nL8 SLT.F @-9, {L8+(q-7)/3\n",
+   "queues": [
+    "",
+    "47"
+   ],
+   "coreSha256": "07b3e080352d29e9dd23f5c2e3657f86706767947a5b021f4d2ed065b27a6f26"
+  },
+  {
+   "cycles": 27,
+   "a": "k equ 3+q\nq equ 2\nORG 4\nL0 JMZ #-4, {-9\nL1 JMZ.F @L0, <10\nL2 SNE.AB {97, <-6\nL3 JMP.B {-6\nL4 DIV.I {L0-k*2, *-141\nL5 JMN.X }10, #L5\n",
+   "b": "k equ 3+q\nq equ 2\nL0 SEQ <L0, @L3-k*2\nL1 DIV.BA }-9, >L0-k*2\nL2 JMZ {L4-k*2, >142\nL3 JMZ.B @9, }-6\nL4 CMP.BA $59, @146\nL5 SNE {L0-k*2, >-1\nL6 MOV <L3-k*2, #7\nL7 JMN.BA #5, {L2\n",
+   "queues": [
+    "",
+    "40"
+   ],
+   "coreSha256": "3efcd7244eb7a96477a78839e13c44fda2e06ad55ee320552c82b03720253ada"
+  },
+  {
+   "cycles": 12,
+   "a": "k equ 3+q\nq equ 2\nL0 NOP @-5, $-7\nL1 SNE #L4-k*2, >68\nL2 SNE.F {-126, $L3+1\nL3 MUL *L4-k*2, <-3\nL4 SNE $5, {L8-k*2\nL5 ADD.X {L2, >L2\nL6 JMP.F $L1-k*2\nL7 JMN.BA @L6, <10\nL8 DJN {3, }L5+(q-7)/3\nL9 JMZ.A <L8+1, <1\n",
+   "b": "k equ 3+q\nq equ 2\nL0 MOD.A @L0+1, <L0+(q-7)/3\nL1 JMP.AB #-5\nL2 MUL.B >L3, >-4\nL3 SPL.AB {7\nL4 SLT >-9, {-97\n",
+   "queues": [
+    "4",
+    "41"
+   ],
+   "coreSha256": "6f19096a6e4401fc8c56e5359585021b14df6a88c3237c769ea03b8d732a1ecf"
+  },
+  {
+   "cycles": 38,
+   "a": "k equ 3+q\nq equ 2\nL0 DJN.X >L1, *-2\nL1 SNE #L0+(q-7)/3, }5\nL2 JMZ.B }-7, {-9\nL3 SNE.BA }3, >9\nL4 MOV.F <-64, *8\nL5 DAT >7, *169\nL6 SPL <-123, @-2\nL7 DJN @L1-k*2, @L1-k*2\n",
+   "b": "k equ 3+q\nq equ 2\nORG L0\nL0 JMN.X #L4+(q-7)/3, >3\nL1 DAT >-2\nL2 SNE @-8, {-7\nL3 DIV.B #-7, {10\nL4 SLT >-5, {-8\n",
+   "queues": [
+    "7 53",
+    ""
+   ],
+   "coreSha256": "7c4f538fa3e57270c188b1007c0a7f7ccbc957b3a0baefb4e5f9805b36be9283"
+  },
+  {
+   "cycles": 23,
+   "a": "k equ 3+q\nq equ 2\nL0 NOP.A #L8+1\nL1 JMP.F @3\nL2 SUB.I <6, $11\nL3 SEQ.I @2, }8\nL4 SPL.BA $L5+1, <L0+1\nL5 ADD.F #L5+(q-7)/3, $3\nL6 CMP.I $L0, $-2\nL7 DIV.F *L7+(q-7)/3, {L1-k*2\nL8 SLT.F #-3, #-4\n",
+   "b": "k equ 3+q\nq equ 2\nL0 MOD.I <-3, #4\nL1 JMZ.BA #-3, <L1\nL2 MOV.F #-7, $L0-k*2\n",
+   "queues": [
+    "1",
+    ""
+   ],
+   "coreSha256": "ac0c5b4f1263f3ede62fe121aac0e45fd7232b1c34d38579047939cc51173fc2"
+  },
+  {
+   "cycles": 20,
+   "a": "k equ 3+q\nq equ 2\nORG L3\nL0 SLT.BA }-7, $-5\nL1 DIV #-1, }L8\nL2 JMP #L1-k*2, #L6+(q-7)/3\nL3 SLT <157, #L1\nL4 JMN.I *-5, *2\nL5 CMP.F #2, <-105\nL6 MOD.I <7, *L8\nL7 MOV >159, @L8\nL8 NOP.I }L5-k*2\nL9 NOP.I *9\n",
+   "b": "k equ 3+q\nq equ 2\nORG 4\nL0 DIV.B {10, *-6\nL1 ADD.BA <94, >10\nL2 DIV }2, @6\nL3 DAT.F $L1-k*2, >-10\nL4 SUB.AB }8, #-5\nL5 SUB.A $-1, {-4\nL6 SUB.AB <150, *-8\nL7 NOP.F $-1\nL8 JMN >-9, *6\n",
+   "queues": [
+    "",
+    "46"
+   ],
+   "coreSha256": "740bf73b99ffa18a51674ebdc947b7d7107a2d2863b3de4392595bc63c20c6ba"
+  },
+  {
+   "cycles": 17,
+   "a": "k equ 3+q\nq equ 2\nORG L0\nL0 MUL.X #-8, {L3-k*2\nL1 JMP.I {L2\nL2 NOP.AB @-8, #-4\nL3 DIV.AB $L1, <-6\n",
+   "b": "k equ 3+q\nq equ 2\nORG 7\nL0 DIV {1, {-141\nL1 CMP.X $8, $-4\nL2 JMP.X <0\nL3 MOV.A >-185, }-1\nL4 JMN {-10, {4\nL5 JMP <L4+1, @4\nL6 SLT $-138, }-3\nL7 MOV.AB *7, }L7\nL8 MOD.BA {7, <9\n",
+   "queues": [
+    "73",
+    ""
+   ],
+   "coreSha256": "6d5c7a5293bdb0e2f105e43c4a609b6eb1adbe91e03bc484456aadb43999d942"
+  },
+  {
+   "cycles": 56,
+   "a": "k equ 3+q\nq equ 2\nL0 SLT.I #5, <5\nL1 MOV @-7, }-26\nL2 JMN.BA }-6, $L4-k*2\nL3 JMZ.F }L4-k*2, #L3+(q-7)/3\nL4 MOV *-9, >5\nL5 SNE.BA *L5-k*2, *L3+1\n",
+   "b": "k equ 3+q\nq equ 2\nORG 0\nL0 SEQ.B >L3-k*2, @-5\nL1 JMN @-58, {-14\nL2 MUL.X {L0+1, #L1+(q-7)/3\nL3 DIV }-4, @L3-k*2\nL4 MUL.F #8, @8\nL5 ADD.BA *L4+1, }0\n",
+   "queues": [
+    "76",
+    ""
+   ],
+   "coreSha256": "6240fb2fcf2c88d1278443809fb5f9611e51f76c64cb9d898003a5c76f1fca74"
+  },
+  {
+   "cycles": 22,
+   "a": "k equ 3+q\nq equ 2\nL0 MUL @-9, <10\nL1 SNE #L2+(q-7)/3, $7\nL2 MOV <L1-k*2, >-6\n",
+   "b": "k equ 3+q\nq equ 2\nL0 MOD.B }L2, @0\nL1 ADD *L6, @L5\nL2 SPL.F {8, #-120\nL3 CMP.BA >7, >-31\nL4 SLT.I @L1-k*2, }-4\nL5 MOD.X <-117, $-9\nL6 SNE.BA #-3, *L6+(q-7)/3\nL7 SPL.I >-10, }L0-k*2\nL8 JMN.BA *-1, *8\nL9 ADD #-4, <149\n",
+   "queues": [
+    "1",
+    ""
+   ],
+   "coreSha256": "fd0e65c286b01517feacb515e16fdfa1025ada2f9091d7e3eb6b5bc08e34b51a"
+  }
+ ]
+}

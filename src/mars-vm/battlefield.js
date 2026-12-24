@@ -22,22 +22,40 @@ export function initializeBattlefield(programA, programB, coreSize) {
   });
 }
 
-function seededOffset(seed, coreSize) {
+/** Deterministic 32-bit mix (splitmix32), so nearby seeds give unrelated layouts. */
+function mixSeed(seed, stream) {
   const normalized = Number.parseInt(String(seed ?? 0), 10);
-  const safe = Number.isFinite(normalized) ? normalized >>> 0 : 0;
-  const mixed = (safe * 1664525 + 1013904223) >>> 0;
-  return mixed % coreSize;
+  let value = ((Number.isFinite(normalized) ? normalized : 0) + Math.imul(stream, 0x9e3779b9)) | 0;
+  value = Math.imul(value ^ (value >>> 16), 0x21f0aaad);
+  value = Math.imul(value ^ (value >>> 15), 0x735a2d97);
+  return (value ^ (value >>> 15)) >>> 0;
+}
+
+/**
+ * Picks non-overlapping load addresses. Core is circular, so only the separation can change a
+ * match's outcome; the first address just varies where the action appears.
+ */
+function chooseLoadAddresses(programA, programB, coreSize, startPolicy, seed) {
+  if (startPolicy !== 'seeded-randomized') {
+    return { loadA: 0, loadB: Math.floor(coreSize / 2) };
+  }
+  const longest = Math.max(programA.instructions.length, programB.instructions.length, 1);
+  const choices = Math.max(1, coreSize - 2 * longest + 1);
+  const loadA = mixSeed(seed, 1) % coreSize;
+  const separation = longest + (mixSeed(seed, 2) % choices);
+  return { loadA, loadB: mod(loadA + separation, coreSize) };
 }
 
 export function initializeBattlefieldWithPolicy(programA, programB, coreSize, options = {}) {
   const core = makeEmptyCore(coreSize);
   const startPolicy = String(options.startPolicy || 'deterministic-fixed');
-  const offset = startPolicy === 'seeded-randomized' ? seededOffset(options.seed, coreSize) : 0;
-  const startA = mod((programA.origin || 0) + offset, coreSize);
-  const startB = mod(startA + Math.floor(coreSize / 2), coreSize);
+  // Load addresses are independent of ORG/END; the origin only selects the first instruction to run.
+  const { loadA, loadB } = chooseLoadAddresses(programA, programB, coreSize, startPolicy, options.seed);
+  const startA = mod(loadA + (programA.origin || 0), coreSize);
+  const startB = mod(loadB + (programB.origin || 0), coreSize);
 
-  placeProgram(core, programA, startA, 0, coreSize);
-  placeProgram(core, programB, startB, 1, coreSize);
+  placeProgram(core, programA, loadA, 0, coreSize);
+  placeProgram(core, programB, loadB, 1, coreSize);
 
   return {
     core,

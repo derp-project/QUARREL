@@ -104,7 +104,7 @@ test('SPL spawn scheduling is applied by executeMatch when process slots are ava
 
   assert.equal(trace.events[0].opcode, 'SPL');
   assert.equal(trace.events[0].spawned, 0);
-  assert.deepEqual(trace.frames[1].processes[0].queue, [0, 1]);
+  assert.deepEqual(trace.frames[1].processes[0].queue, [1, 0]);
 });
 
 test('SPL spawn scheduling respects processLimit in executeMatch', () => {
@@ -155,7 +155,7 @@ test('unknown opcode falls back to NOP behavior', () => {
 });
 
 test('SUB immediate subtracts from destination B-field', () => {
-  const core = [cell(instruction('SUB', operand('#', 2), operand('$', 1)), 0), cell(dat(7), null)];
+  const core = [cell(instruction('SUB', operand('#', 2), operand('$', 1)), 0), cell(dat(7), null), ...Array.from({ length: 6 }, () => cell(dat()))];
   const warrior = { id: 0, queue: [] };
 
   const outcome = executeInstruction({

@@ -1,150 +1,23 @@
 import { makeDat, mod } from '../simulator/types.js';
 import { getInstructionProfile, getInstructionSet } from '../simulator/instructionSets.js';
+import { evaluateExpression } from './expression.js';
 import { resolveInstructionModifier } from '../simulator/modifiers.js';
 
-function tokenizeExpression(raw) {
-  const tokens = [];
-  const text = String(raw || '');
-  let i = 0;
-
-  while (i < text.length) {
-    const char = text[i];
-    if (/\s/.test(char)) {
-      i += 1;
-      continue;
-    }
-    if (/[0-9]/.test(char)) {
-      let j = i + 1;
-      while (j < text.length && /[0-9]/.test(text[j])) j += 1;
-      tokens.push({ type: 'number', value: text.slice(i, j) });
-      i = j;
-      continue;
-    }
-    if (/[A-Za-z_]/.test(char)) {
-      let j = i + 1;
-      while (j < text.length && /[A-Za-z0-9_]/.test(text[j])) j += 1;
-      tokens.push({ type: 'symbol', value: text.slice(i, j) });
-      i = j;
-      continue;
-    }
-    if ('+-*/%()'.includes(char)) {
-      tokens.push({ type: 'op', value: char });
-      i += 1;
-      continue;
-    }
-    return null;
-  }
-
-  return tokens;
-}
-
-function parseExpression(tokens, resolver) {
-  let idx = 0;
-
-  function peek() {
-    return tokens[idx] || null;
-  }
-
-  function take(expected) {
-    const token = peek();
-    if (!token || (expected && token.value !== expected)) return null;
-    idx += 1;
-    return token;
-  }
-
-  function parsePrimary() {
-    const token = peek();
-    if (!token) return null;
-
-    if (token.type === 'number') {
-      take();
-      return Number.parseInt(token.value, 10);
-    }
-    if (token.type === 'symbol') {
-      take();
-      return resolver(token.value);
-    }
-    if (take('(')) {
-      const expr = parseAddSub();
-      if (take(')') == null) return null;
-      return expr;
-    }
-    return null;
-  }
-
-  function parseUnary() {
-    const token = peek();
-    if (token?.value === '+') {
-      take('+');
-      const value = parseUnary();
-      return value == null ? null : value;
-    }
-    if (token?.value === '-') {
-      take('-');
-      const value = parseUnary();
-      return value == null ? null : -value;
-    }
-    return parsePrimary();
-  }
-
-  function parseMulDivMod() {
-    let left = parseUnary();
-    if (left == null) return null;
-
-    while (true) {
-      const token = peek();
-      if (!token || !['*', '/', '%'].includes(token.value)) break;
-      take();
-      const right = parseUnary();
-      if (right == null) return null;
-      if ((token.value === '/' || token.value === '%') && right === 0) {
-        return null;
-      }
-      if (token.value === '*') left *= right;
-      if (token.value === '/') left = Math.trunc(left / right);
-      if (token.value === '%') left %= right;
-    }
-
-    return left;
-  }
-
-  function parseAddSub() {
-    let left = parseMulDivMod();
-    if (left == null) return null;
-
-    while (true) {
-      const token = peek();
-      if (!token || !['+', '-'].includes(token.value)) break;
-      take();
-      const right = parseMulDivMod();
-      if (right == null) return null;
-      if (token.value === '+') left += right;
-      if (token.value === '-') left -= right;
-    }
-
-    return left;
-  }
-
-  const value = parseAddSub();
-  if (value == null) return null;
-  if (idx !== tokens.length) return null;
-  return value;
-}
-
-function resolveValue(raw, constants, labels, line, errors) {
+/**
+ * Resolves an operand or directive expression. Labels become offsets from `currentIndex`,
+ * the instruction being assembled; directives such as ORG pass 0 to get absolute positions.
+ */
+function resolveValue(raw, symbols, currentIndex, line, errors) {
   if (raw == null || raw === '') return 0;
-  const tokens = tokenizeExpression(raw);
-  if (!tokens) {
-    errors.push(`Line ${line}: Invalid expression "${raw}".`);
-    return 0;
-  }
-
-  const value = parseExpression(tokens, (symbol) => {
-    if (Object.hasOwn(constants, symbol)) return constants[symbol];
-    if (Object.hasOwn(labels, symbol)) return labels[symbol];
-    return null;
+  const { equates, labels, predefined } = symbols;
+  const value = evaluateExpression(raw, {
+    equates,
+    resolveSymbol: (name) => {
+      if (Object.hasOwn(labels, name)) return labels[name] - currentIndex;
+      if (name === 'CURLINE') return currentIndex;
+      return predefined[name] ?? null;
+    }
   });
-
   if (value == null) {
     errors.push(`Line ${line}: Invalid/unknown expression "${raw}".`);
     return 0;
@@ -200,7 +73,7 @@ function pickOperands(stmt, instructionSet) {
   return [rawFirst, null];
 }
 
-function makeInstruction(stmt, constants, labels, errors, instructionSet) {
+function makeInstruction(stmt, index, symbols, errors, instructionSet, coreSize) {
   const { opcode, operands, line } = stmt;
   if (!validateOperands(opcode, operands.length, line, errors, instructionSet)) {
     return null;
@@ -217,14 +90,14 @@ function makeInstruction(stmt, constants, labels, errors, instructionSet) {
   const a = rawA
     ? {
         mode: rawA.mode,
-        value: resolveValue(rawA.value, constants, labels, line, errors)
+        value: mod(resolveValue(rawA.value, symbols, index, line, errors), coreSize)
       }
-    : { ...makeDat().a };
+    : { mode: opcode === 'DAT' ? '#' : '$', value: 0 };
 
   const b = rawB
     ? {
         mode: rawB.mode,
-        value: resolveValue(rawB.value, constants, labels, line, errors)
+        value: mod(resolveValue(rawB.value, symbols, index, line, errors), coreSize)
       }
     : { ...makeDat().b };
 
@@ -261,9 +134,11 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
   const instructionSet = getInstructionSet(options.instructionSet);
   const instructionProfile = getInstructionProfile(options.instructionProfile, instructionSet.id);
   const errors = [...parsed.errors];
-  const constants = {};
-  const labels = {};
-  const constantDefs = [];
+  const symbols = {
+    equates: {},
+    labels: {},
+    predefined: { CORESIZE: coreSize, WARRIORS: 2, ...options.predefined }
+  };
   const instructionStmts = [];
   let originExpr = null;
   let originLine = 0;
@@ -273,8 +148,8 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
   parsed.statements.forEach((stmt) => {
     if (ended) return;
 
-    if (stmt.label) {
-      labels[stmt.label] = instructionStmts.length;
+    if (stmt.label && stmt.type !== 'constant') {
+      symbols.labels[stmt.label] = instructionStmts.length;
     }
 
     if (stmt.type === 'label') {
@@ -290,11 +165,7 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
         errors.push(`Line ${stmt.line}: EQU expects exactly 1 operand, got ${stmt.operands.length}.`);
         return;
       }
-      constantDefs.push({
-        name: stmt.label,
-        expr: stmt.operands[0]?.value,
-        line: stmt.line
-      });
+      symbols.equates[stmt.label] = stmt.operands[0]?.value;
       return;
     }
 
@@ -323,8 +194,7 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
           errors.push(`Line ${stmt.line}: Multiple PIN directives are not supported.`);
           return;
         }
-        const pinValue = resolveValue(stmt.operands[0]?.value, constants, labels, stmt.line, errors);
-        pinDirective = { line: stmt.line, value: pinValue };
+        pinDirective = { line: stmt.line, expr: stmt.operands[0]?.value };
       }
       return;
     }
@@ -339,18 +209,14 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
     instructionStmts.push(stmt);
   });
 
-  constantDefs.forEach((entry) => {
-    constants[entry.name] = resolveValue(entry.expr, constants, labels, entry.line, errors);
-  });
-
   let origin = 0;
   if (originExpr != null) {
-    origin = resolveValue(originExpr, constants, labels, originLine, errors);
+    origin = resolveValue(originExpr, symbols, 0, originLine, errors);
   }
 
   const instructions = [];
-  instructionStmts.forEach((stmt) => {
-    const instruction = makeInstruction(stmt, constants, labels, errors, instructionSet);
+  instructionStmts.forEach((stmt, index) => {
+    const instruction = makeInstruction(stmt, index, symbols, errors, instructionSet, coreSize);
     if (instruction) {
       instructions.push(instruction);
     }
@@ -359,7 +225,15 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
   if (instructions.length === 0) {
     errors.push('Program contains no instructions.');
   }
+  const maxLength = Math.floor(coreSize / 2);
+  if (instructions.length > maxLength) {
+    errors.push(`Program has ${instructions.length} instructions; the limit is ${maxLength} (half the core).`);
+  }
   if (pinDirective) {
+    pinDirective = {
+      line: pinDirective.line,
+      value: resolveValue(pinDirective.expr, symbols, 0, pinDirective.line, errors)
+    };
     errors.push(`Line ${pinDirective.line}: PIN/p-space execution is not supported by this simulator yet.`);
   }
 

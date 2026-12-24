@@ -22,14 +22,11 @@ export function applyProcessOutcome(warrior, outcome, processLimit) {
     return scheduled;
   }
 
-  const availableSlots = processLimit - warrior.queue.length;
-  if (outcome.spawnTarget != null && availableSlots >= 2) {
+  // ICWS '94: SPL queues the next instruction first, then the new process.
+  warrior.queue.push(outcome.nextPc);
+  if (outcome.spawnTarget != null && warrior.queue.length < processLimit) {
     warrior.queue.push(outcome.spawnTarget);
     scheduled.spawned = outcome.spawnTarget;
-  }
-
-  if (warrior.queue.length < processLimit) {
-    warrior.queue.push(outcome.nextPc);
   }
 
   return scheduled;

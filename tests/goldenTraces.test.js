@@ -62,27 +62,30 @@ function summarizeTrace(trace) {
   };
 }
 
+function fixturePath(name) {
+  return path.join('tests', 'fixtures', 'golden-traces', `${name}.json`);
+}
+
 function readFixture(name) {
-  const fixturePath = path.join('tests', 'fixtures', 'golden-traces', `${name}.json`);
-  return JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
+  return JSON.parse(fs.readFileSync(fixturePath(name), 'utf8'));
 }
 
 for (const [scenarioId, scenario] of Object.entries(FIXTURE_SCENARIOS)) {
   test(`[golden-trace][${scenario.settings.instructionSet}][${scenario.archetype}] ${scenarioId}`, () => {
-    const fixture = readFixture(scenarioId);
     const execution = runMatch(scenario.warriorA, scenario.warriorB, scenario.settings, scenario.seed);
-
     assert.equal(execution.ok, true, execution.errors.join('; '));
-    assert.deepEqual(
-      {
-        scenarioId: fixture.scenarioId,
-        archetype: fixture.archetype,
-        instructionSet: fixture.instructionSet,
-        seed: fixture.seed,
-        settings: fixture.settings,
-        summary: summarizeTrace(execution.trace)
-      },
-      fixture
-    );
+
+    const actual = {
+      scenarioId,
+      archetype: scenario.archetype,
+      instructionSet: scenario.settings.instructionSet,
+      seed: scenario.seed,
+      settings: scenario.settings,
+      summary: summarizeTrace(execution.trace)
+    };
+    if (process.env.UPDATE_GOLDEN === '1') {
+      fs.writeFileSync(fixturePath(scenarioId), `${JSON.stringify(actual, null, 2)}\n`);
+    }
+    assert.deepEqual(actual, readFixture(scenarioId));
   });
 }

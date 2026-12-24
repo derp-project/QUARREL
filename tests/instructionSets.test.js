@@ -61,7 +61,7 @@ test('assembler applies ICWS-94 default modifiers from opcode and addressing mod
       ['ADD', 'F', true],
       ['SLT', 'B', true],
       ['JMN', 'B', true],
-      ['NOP', 'B', true]
+      ['NOP', 'F', true]
     ]
   );
 });
