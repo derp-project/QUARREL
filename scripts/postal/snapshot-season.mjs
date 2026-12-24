@@ -1,19 +1,10 @@
-import fs from 'node:fs';
 import path from 'node:path';
+import { readJson, writeJson } from './lib/files.mjs';
 
 const ROOT = process.cwd();
 const CURRENT_LADDER_PATH = path.join(ROOT, 'ladder', 'current.json');
 const SEASONS_DIR = path.join(ROOT, 'ladder', 'seasons');
 const SEASONS_INDEX_PATH = path.join(SEASONS_DIR, 'index.json');
-
-function ensureDir(dir) {
-  fs.mkdirSync(dir, { recursive: true });
-}
-
-function readJson(file, fallback) {
-  if (!fs.existsSync(file)) return fallback;
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
-}
 
 function seasonFromDate(now = new Date()) {
   const year = now.getUTCFullYear();
@@ -23,10 +14,18 @@ function seasonFromDate(now = new Date()) {
 }
 
 function main() {
-  ensureDir(SEASONS_DIR);
   const ladder = readJson(CURRENT_LADDER_PATH, null);
   if (!ladder || !Array.isArray(ladder.entries)) {
     console.log('[postal:snapshot-season] No valid ladder/current.json found. Skipping.');
+    return;
+  }
+
+  const index = readJson(SEASONS_INDEX_PATH, { items: [] });
+  index.items = Array.isArray(index.items) ? index.items : [];
+  const latest = index.items[0] && readJson(path.join(ROOT, index.items[0].uri), null);
+  const unchanged = JSON.stringify(latest?.entries ?? []) === JSON.stringify(ladder.entries);
+  if (unchanged) {
+    console.log('[postal:snapshot-season] Standings unchanged since the last snapshot. Skipping.');
     return;
   }
 
@@ -44,10 +43,7 @@ function main() {
     entries: ladder.entries
   };
 
-  fs.writeFileSync(snapshotPath, JSON.stringify(snapshot, null, 2));
-
-  const index = readJson(SEASONS_INDEX_PATH, { items: [] });
-  index.items = Array.isArray(index.items) ? index.items : [];
+  writeJson(snapshotPath, snapshot);
   index.items.unshift({
     snapshotId,
     season,
@@ -55,7 +51,7 @@ function main() {
     entryCount: ladder.entries.length,
     uri: `ladder/seasons/${snapshotId}.json`
   });
-  fs.writeFileSync(SEASONS_INDEX_PATH, JSON.stringify(index, null, 2));
+  writeJson(SEASONS_INDEX_PATH, index);
 
   console.log(`[postal:snapshot-season] Wrote ${path.relative(ROOT, snapshotPath)}.`);
 }

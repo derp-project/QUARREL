@@ -8,38 +8,30 @@ on:
     paths:
       - 'ladder/match-queue.json'
       - 'warriors/**'
-      - 'src/**'
-      - 'scripts/postal/run-matches.mjs'
-      - '.github/workflows/postal-run-matches.yml'
+
+# One run at a time: queueing a match both pushes and dispatches, and runs share the ladder files.
+concurrency:
+  group: postal-ladder-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   run-matches:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true
 
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Schedule postal matches (budgeted)
-        run: npm run postal:schedule-matches
-
-      - name: Execute queued postal matches
-        run: npm run postal:run-matches
-
-      - name: Snapshot seasonal ladder state
-        run: npm run postal:snapshot-season
+      # The scripts use only Node built-ins, so there is nothing to install.
+      - name: Adjudicate and publish
+        run: bash scripts/postal/publish.sh
 
       - name: Upload postal run artifacts (mirror)
         uses: actions/upload-artifact@v4
@@ -51,15 +43,3 @@ jobs:
             ladder/match-queue.json
             replays/*.json
           if-no-files-found: ignore
-
-      - name: Commit results if changed
-        run: |
-          if [[ -n "$(git status --porcelain)" ]]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add results ladder replays
-            git commit -m "chore(postal): publish queued match results"
-            git push
-          else
-            echo "No result changes to commit."
-          fi

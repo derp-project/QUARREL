@@ -1,6 +1,7 @@
 export const CONTRACT_VERSION = 'v1';
 
 const HEX_64_RE = /^[a-f0-9]{64}$/i;
+const ID_RE = /^[a-z0-9][a-z0-9._-]{0,127}$/i;
 const HEX_40_RE = /^[a-f0-9]{40}$/i;
 
 function isObject(value) {
@@ -24,6 +25,15 @@ function pushError(errors, path, message) {
 function requireString(value, path, errors) {
   if (typeof value !== 'string' || value.trim() === '') {
     pushError(errors, path, 'expected non-empty string');
+    return false;
+  }
+  return true;
+}
+
+/** IDs become file names and URL segments in every mode, so they must be a single safe path segment. */
+function requireId(value, path, errors) {
+  if (typeof value !== 'string' || !ID_RE.test(value)) {
+    pushError(errors, path, 'expected 1-128 letters, digits, ".", "_" or "-", starting with a letter or digit');
     return false;
   }
   return true;
@@ -74,12 +84,12 @@ export function validateWarriorSubmission(payload) {
 
   if (requireObject(payload.author, 'author', errors)) {
     requireEnum(payload.author.provider, ['github'], 'author.provider', errors);
-    requireString(payload.author.login, 'author.login', errors);
+    requireId(payload.author.login, 'author.login', errors);
     if (!Number.isFinite(payload.author.id)) pushError(errors, 'author.id', 'expected number');
   }
 
   if (requireObject(payload.warrior, 'warrior', errors)) {
-    requireString(payload.warrior.warriorId, 'warrior.warriorId', errors);
+    requireId(payload.warrior.warriorId, 'warrior.warriorId', errors);
     requireString(payload.warrior.name, 'warrior.name', errors);
     requireString(payload.warrior.source, 'warrior.source', errors);
     requireHex(payload.warrior.sourceSha256, HEX_64_RE, 'warrior.sourceSha256', errors);
@@ -97,8 +107,8 @@ export function validateWarriorSubmission(payload) {
 
 function validateWarriorRef(ref, path, errors) {
   if (!requireObject(ref, path, errors)) return;
-  requireString(ref.warriorId, `${path}.warriorId`, errors);
-  requireString(ref.ownerLogin, `${path}.ownerLogin`, errors);
+  requireId(ref.warriorId, `${path}.warriorId`, errors);
+  requireId(ref.ownerLogin, `${path}.ownerLogin`, errors);
   requireHex(ref.sourceSha256, HEX_64_RE, `${path}.sourceSha256`, errors);
 }
 
@@ -106,7 +116,7 @@ export function validateMatchSpec(payload) {
   const errors = [];
   if (!requireContractVersion(payload, errors)) return { ok: false, errors };
 
-  requireString(payload.matchId, 'matchId', errors);
+  requireId(payload.matchId, 'matchId', errors);
   requireEnum(payload.mode, ['local', 'postal', 'live'], 'mode', errors);
   requireString(payload.requestedBy, 'requestedBy', errors);
   if (!isIsoDateString(payload.requestedAt)) pushError(errors, 'requestedAt', 'expected ISO date-time string');
@@ -154,7 +164,7 @@ export function validateReplayRef(payload) {
 
   requireString(payload.replayId, 'replayId', errors);
   requireString(payload.matchId, 'matchId', errors);
-  requireEnum(payload.traceFormat, ['quarrel-trace-v1'], 'traceFormat', errors);
+  requireEnum(payload.traceFormat, ['quarrel-trace-v1', 'quarrel-trace-v2'], 'traceFormat', errors);
   requireHex(payload.traceSha256, HEX_64_RE, 'traceSha256', errors);
   if (!isIntegerAtLeast(payload.frameCount, 0)) pushError(errors, 'frameCount', 'expected integer >= 0');
   if (!isIntegerAtLeast(payload.eventCount, 0)) pushError(errors, 'eventCount', 'expected integer >= 0');
@@ -177,14 +187,6 @@ export function validateMatchResult(payload) {
   requireString(payload.matchId, 'matchId', errors);
   requireHex(payload.specSha256, HEX_64_RE, 'specSha256', errors);
   requireEnum(payload.status, ['completed', 'failed'], 'status', errors);
-  requireEnum(payload.winner, ['A', 'B', 'draw'], 'winner', errors);
-  requireEnum(
-    payload.reason,
-    ['elimination', 'cycle_limit', 'mutual_destruction', 'error'],
-    'reason',
-    errors
-  );
-  if (!isIntegerAtLeast(payload.cycles, 0)) pushError(errors, 'cycles', 'expected integer >= 0');
   requireString(payload.simulatorVersion, 'simulatorVersion', errors);
   if (!isIsoDateString(payload.generatedAt)) pushError(errors, 'generatedAt', 'expected ISO date-time string');
 
@@ -194,6 +196,18 @@ export function validateMatchResult(payload) {
     requireHex(payload.generatedBy.commitSha, HEX_40_RE, 'generatedBy.commitSha', errors);
   }
 
+  // A failed match was never played, so it has errors instead of a winner and replay.
+  if (payload.status === 'failed') {
+    requireEnum(payload.reason, ['error'], 'reason', errors);
+    if (!Array.isArray(payload.errors) || payload.errors.length === 0) {
+      pushError(errors, 'errors', 'expected non-empty array');
+    }
+    return { ok: errors.length === 0, errors };
+  }
+
+  requireEnum(payload.winner, ['A', 'B', 'draw'], 'winner', errors);
+  requireEnum(payload.reason, ['elimination', 'cycle_limit', 'mutual_destruction'], 'reason', errors);
+  if (!isIntegerAtLeast(payload.cycles, 0)) pushError(errors, 'cycles', 'expected integer >= 0');
   if (payload.replayRef != null) {
     const replayValidation = validateReplayRef(payload.replayRef);
     replayValidation.errors.forEach((entry) => {

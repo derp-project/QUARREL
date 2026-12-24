@@ -7,6 +7,8 @@ import {
   validateReplayRef,
   validateWarriorSubmission
 } from '../contracts/v1/validators.js';
+import { traceLimitError } from '../simulator/limits.js';
+import { SIMULATOR_VERSION } from '../simulator/types.js';
 import { loadLiveDb, saveLiveDb } from './datastore.js';
 import { buildReplayPayload, replayPayloadHash } from '../../scripts/postal/lib/replay-integrity.mjs';
 
@@ -129,7 +131,7 @@ function buildLiveReplay(matchId, trace, generatedBy) {
     contractVersion: 'v1',
     replayId: `live_replay_${matchId}`,
     matchId,
-    traceFormat: 'quarrel-trace-v1',
+    traceFormat: trace.traceFormat,
     traceSha256: replayPayloadHash(payload),
     frameCount: trace.frames.length,
     eventCount: trace.events.length,
@@ -188,7 +190,7 @@ function processMatch(db, matchRecord, job) {
     winner,
     reason: execution.trace.result.reason,
     cycles: execution.trace.result.cycles,
-    simulatorVersion: 'quarrel-sim-v1',
+    simulatorVersion: SIMULATOR_VERSION,
     generatedAt: nowIso(),
     generatedBy,
     replayRef: replay.replayRef
@@ -249,6 +251,9 @@ export function submitWarrior(submission) {
 export function enqueueMatch(spec, options = {}) {
   const check = validateMatchSpec(spec);
   if (!check.ok) return { ok: false, errors: check.errors };
+
+  const limitError = traceLimitError(spec.settings);
+  if (limitError) return { ok: false, errors: [limitError] };
 
   const idempotencyKey = options.idempotencyKey || `match:${spec.matchId}`;
   const db = loadLiveDb();

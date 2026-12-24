@@ -1,3 +1,4 @@
+import { traceLimitError } from '../../simulator/limits.js';
 import { validateMatchSpec, validateWarriorSubmission } from '../../contracts/v1/validators.js';
 
 const STORAGE_KEYS = Object.freeze({
@@ -26,11 +27,13 @@ function toBase64Utf8(text) {
   return Buffer.from(encoded, 'binary').toString('base64');
 }
 
-async function githubRequest(config, method, endpoint, body) {
+const UNPINNED_SHA = '0'.repeat(64);
+
+async function githubRequest(config, method, endpoint, body, accept = 'application/vnd.github+json') {
   const response = await fetch(`https://api.github.com${endpoint}`, {
     method,
     headers: {
-      Accept: 'application/vnd.github+json',
+      Accept: accept,
       Authorization: `Bearer ${config.token}`,
       'X-GitHub-Api-Version': '2022-11-28',
       'Content-Type': 'application/json'
@@ -73,6 +76,13 @@ async function readRepoFile(config, targetPath) {
   }
   if (!response.ok) return response;
 
+  // The contents API leaves out the body of files over 1 MB, which includes most replays.
+  if (response.data.encoding === 'none') {
+    const raw = await githubRequest(config, 'GET', endpoint, undefined, 'application/vnd.github.raw+json');
+    if (!raw.ok) return raw;
+    return { ok: true, exists: true, sha: response.data.sha, content: JSON.stringify(raw.data), raw: response.data };
+  }
+
   const encoded = (response.data.content || '').replace(/\n/g, '');
   const binary =
     typeof atob === 'function' ? atob(encoded) : Buffer.from(encoded, 'base64').toString('binary');
@@ -114,6 +124,16 @@ async function loadPostalPolicy(config) {
   } catch {
     return { ...DEFAULT_POLICY };
   }
+}
+
+/** Fills in the registered source hash, so the match runs exactly the version that was queued. */
+async function pinWarrior(config, ref) {
+  if (ref.sourceSha256 !== UNPINNED_SHA) return { ok: true, ref };
+  const label = `${ref.ownerLogin}/${ref.warriorId}`;
+  const manifest = await readRepoFile(config, `warriors/${ref.ownerLogin}/${ref.warriorId}.json`);
+  if (!manifest.ok) return manifest;
+  if (!manifest.exists) return { ok: false, error: `Warrior ${label} has not been submitted.` };
+  return { ok: true, ref: { ...ref, sourceSha256: JSON.parse(manifest.content).warrior.sourceSha256 } };
 }
 
 export function createPostalAdapter() {
@@ -204,7 +224,15 @@ export function createPostalAdapter() {
         );
       }
 
-      queue.pending.push(spec);
+      const limitError = traceLimitError(spec.settings, policy.maxTraceCells);
+      if (limitError) return failure(limitError);
+
+      const pinnedA = await pinWarrior(config, spec.warriorARef);
+      if (!pinnedA.ok) return failure(pinnedA.error);
+      const pinnedB = await pinWarrior(config, spec.warriorBRef);
+      if (!pinnedB.ok) return failure(pinnedB.error);
+
+      queue.pending.push({ ...spec, warriorARef: pinnedA.ref, warriorBRef: pinnedB.ref });
 
       const queueWrite = await writeRepoFile(
         config,
@@ -231,7 +259,8 @@ export function createPostalAdapter() {
       const result = await readRepoFile(config, resultPath);
       if (!result.ok) return failure(result.error);
       if (result.exists) {
-        return { ok: true, matchId, status: 'completed', result: JSON.parse(result.content) };
+        const parsed = JSON.parse(result.content);
+        return { ok: true, matchId, status: parsed.status, errors: parsed.errors, result: parsed };
       }
 
       const queue = await readRepoFile(config, 'ladder/match-queue.json');

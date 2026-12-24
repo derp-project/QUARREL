@@ -57,8 +57,8 @@ export function defaultWarriors() {
     makeWarriorRecord(
       {
         name: 'Stone',
-        source: ['ADD #4, 3', 'MOV 2, 2', 'JMP -2', 'DAT #0, #0'].join('\n'),
-        description: 'Tiny bomber loop that mutates and writes aggressively.'
+        source: ['ADD #4, 3', 'MOV 2, @2', 'JMP -2', 'DAT #0, #0'].join('\n'),
+        description: 'The classic Dwarf: drops a DAT bomb on every fourth cell.'
       },
       { id: 'builtin-stone', builtIn: true, tutorial: true }
     ),

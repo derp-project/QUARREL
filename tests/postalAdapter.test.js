@@ -157,3 +157,80 @@ test('postal adapter requestMatch rejects when queue policy limit reached', asyn
   assert.equal(response.ok, false);
   assert.ok(response.errors[0].includes('Queue is full'));
 });
+
+/** Serves `files` (path -> { json, encoding? }) through a fake contents API and records writes. */
+function fakeRepository(files) {
+  const writes = {};
+  global.btoa = (text) => Buffer.from(text, 'binary').toString('base64');
+  global.atob = (text) => Buffer.from(text, 'base64').toString('binary');
+  global.window = {
+    localStorage: makeLocalStorage({
+      'quarrel.postal.token': 'token',
+      'quarrel.postal.repoOwner': 'owner',
+      'quarrel.postal.repoName': 'repo'
+    })
+  };
+  global.fetch = async (url, options = {}) => {
+    if (String(url).includes('/dispatches')) return jsonResponse(204, {});
+    const name = new URL(url).pathname.split('/contents/')[1];
+    if (options.method === 'PUT') {
+      writes[name] = JSON.parse(Buffer.from(JSON.parse(options.body).content, 'base64').toString('utf8'));
+      return jsonResponse(200, {});
+    }
+    const file = files[name];
+    if (!file) return jsonResponse(404, { message: 'not found' });
+    if (options.headers.Accept.includes('raw')) return jsonResponse(200, file.json);
+    if (file.large) return jsonResponse(200, { sha: 's', encoding: 'none', content: '' });
+    return jsonResponse(200, { sha: 's', encoding: 'base64', content: Buffer.from(JSON.stringify(file.json)).toString('base64') });
+  };
+  return writes;
+}
+
+function unpinnedSpec(overrides = {}) {
+  const ref = (warriorId) => ({ warriorId, ownerLogin: 'alice', sourceSha256: '0'.repeat(64) });
+  return {
+    contractVersion: 'v1',
+    matchId: 'm1',
+    mode: 'postal',
+    requestedBy: 'alice',
+    requestedAt: '2026-05-23T12:00:00.000Z',
+    rulesetVersion: 'mvp-1',
+    seed: 1,
+    settings: { coreSize: 128, maxCycles: 600, processLimit: 32 },
+    warriorARef: ref('a'),
+    warriorBRef: ref('b'),
+    ...overrides
+  };
+}
+
+test('postal adapter pins queued warriors to their registered source', async () => {
+  const manifest = (sha) => ({ json: { warrior: { sourceSha256: sha.repeat(64) } } });
+  const files = { 'warriors/alice/a.json': manifest('a') };
+  const writes = fakeRepository(files);
+  const missing = await createPostalAdapter().requestMatch(unpinnedSpec());
+  assert.match(missing.errors[0], /alice\/b has not been submitted/);
+
+  files['warriors/alice/b.json'] = manifest('b');
+  assert.equal((await createPostalAdapter().requestMatch(unpinnedSpec())).ok, true);
+  const [queued] = writes['ladder/match-queue.json'].pending;
+  assert.equal(queued.warriorARef.sourceSha256, 'a'.repeat(64));
+  assert.equal(queued.warriorBRef.sourceSha256, 'b'.repeat(64));
+});
+
+test('postal adapter rejects matches too large to replay', async () => {
+  fakeRepository({});
+  const settings = { coreSize: 8000, maxCycles: 10000, processLimit: 256 };
+  const response = await createPostalAdapter().requestMatch(unpinnedSpec({ settings }));
+  assert.match(response.errors[0], /too large to replay/);
+});
+
+test('postal adapter reports failed matches and loads replays over 1 MB', async () => {
+  fakeRepository({
+    'results/matches/m1.json': { json: { status: 'failed', errors: ['boom'] } },
+    'replays/m2.json': { json: { matchId: 'm2', trace: { frames: [] } }, large: true }
+  });
+  const status = await createPostalAdapter().getMatchStatus('m1');
+  assert.equal(status.status, 'failed');
+  assert.deepEqual(status.errors, ['boom']);
+  assert.equal((await createPostalAdapter().getReplay('m2')).replay.matchId, 'm2');
+});

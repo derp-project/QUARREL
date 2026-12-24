@@ -3,5 +3,6 @@
   "maxWarriorsPerOwner": 12,
   "maxQueueSize": 500,
   "maxScheduledMatchesPerRun": 20,
-  "maxPendingPerRequesterDay": 25
+  "maxPendingPerRequesterDay": 25,
+  "maxTraceCells": 1000000
 }
