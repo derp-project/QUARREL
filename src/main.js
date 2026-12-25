@@ -576,7 +576,10 @@ function markTraceDirty(reason = 'Configuration changed') {
   }
 }
 
+const MATCH_INPUTS = ['coreSize', 'maxCycles', 'processLimit', 'seed', 'startPolicy', 'instructionSet'];
+
 function syncRuntimeInputs({ persist = true } = {}) {
+  const previous = state.uiState;
   state.uiState = normalizeUiState({
     ...state.uiState,
     activeTab: state.activeTab,
@@ -601,11 +604,13 @@ function syncRuntimeInputs({ persist = true } = {}) {
   state.settingsOverrides.startPolicy = state.uiState.startPolicy;
 
   if (persist) persistUiState();
+  if (MATCH_INPUTS.some((key) => state.uiState[key] !== previous[key])) {
+    markTraceDirty('Runtime settings changed');
+  }
   renderRuntimeHud();
   if (state.coreOverlayOpen && !state.match) {
     drawCoreOverlay(null);
   }
-  markTraceDirty('Runtime settings changed');
 }
 
 function getSeedInput() {
@@ -626,8 +631,10 @@ function resolveSeedForRun(inputSeed) {
 }
 
 function renderRuntimeHud() {
-  const settings = getSettings();
-  const seed = getSeedInput();
+  // Describe the loaded match, or the inputs once they differ from it.
+  const loaded = state.traceDirty ? null : state.match?.player;
+  const settings = loaded?.settings ?? getSettings();
+  const seed = loaded?.seed ?? getSeedInput();
   const seedText = seed === -1 ? 'random(-1)' : String(seed);
   const modeName = activeAdapter()?.name || state.activeMode;
   els.hudMode.textContent = `Mode: ${modeName}`;
@@ -1662,7 +1669,9 @@ function renderFrame(index) {
 function loadMatch(match) {
   pausePlayback();
   state.match = match;
+  state.traceDirty = false;
   state.frame = 0;
+  renderRuntimeHud();
   resetExecutionFeeds();
   syncWarriorMeta();
 
@@ -1718,7 +1727,6 @@ async function compileMatch({ autoPlay = false } = {}) {
   }
 
   loadMatch(execution);
-  state.traceDirty = false;
   if (autoPlay) {
     runPlayback();
   }

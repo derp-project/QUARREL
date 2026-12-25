@@ -229,6 +229,8 @@ test('postal adapter accepts standard settings and rejects larger ones', async (
   assert.match((await request({ maxCycles: 160001 })).errors[0], /too large: maxCycles 160001 \(limit 160000\)/);
   files['ladder/policy.json'] = { json: { maxCoreSize: 800 } };
   assert.match((await request()).errors[0], /coreSize 8000 \(limit 800\)/);
+  files['ladder/policy.json'] = { json: { maxTurns: 'lots' } };
+  assert.match((await request({ maxCycles: 1e9 })).errors[0], /limit 160000/);
 });
 
 test('postal adapter reports failed matches and verifies replays', async () => {
