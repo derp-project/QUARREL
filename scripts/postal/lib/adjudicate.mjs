@@ -1,13 +1,7 @@
-import { runMatch } from '../../../src/mars-vm/trace.js';
 import { SIMULATOR_VERSION } from '../../../src/simulator/types.js';
-import { traceLimitError } from '../../../src/simulator/limits.js';
+import { settingsLimitError } from '../../../src/simulator/limits.js';
 import { validateMatchResult, validateMatchSpec } from '../../../src/contracts/v1/validators.js';
-import { buildReplayPayload, serializeReplayPayload, sha256Hex } from './replay-integrity.mjs';
-
-function winnerFromTrace(trace) {
-  if (trace.result.winnerId === null) return 'draw';
-  return trace.result.winnerId === 0 ? 'A' : 'B';
-}
+import { recordMatch, sha256Hex } from './replay-integrity.mjs';
 
 function loadPinnedWarrior(ref, readSource) {
   const label = `${ref.ownerLogin}/${ref.warriorId}`;
@@ -19,14 +13,14 @@ function loadPinnedWarrior(ref, readSource) {
   return { name: ref.warriorId, source };
 }
 
-function playMatch(spec, { readSource, maxTraceCells }) {
-  const limitError = traceLimitError(spec.settings, maxTraceCells);
+function playMatch(spec, { readSource, policy }) {
+  const limitError = settingsLimitError(spec.settings, policy);
   if (limitError) throw new Error(limitError);
   const warriorA = loadPinnedWarrior(spec.warriorARef, readSource);
   const warriorB = loadPinnedWarrior(spec.warriorBRef, readSource);
-  const execution = runMatch(warriorA, warriorB, spec.settings, spec.seed);
-  if (!execution.ok) throw new Error(execution.errors.slice(0, 10).join('; '));
-  return execution.trace;
+  const recording = recordMatch(spec, [warriorA, warriorB]);
+  if (!recording.ok) throw new Error(recording.errors.slice(0, 10).join('; '));
+  return recording;
 }
 
 /**
@@ -35,7 +29,7 @@ function playMatch(spec, { readSource, maxTraceCells }) {
  * @returns {{ result: object, replayText: string|null } | { rejected: string[] }}
  *   `rejected` means the spec is malformed, so there is no trustworthy ID to file a result under.
  */
-export function adjudicate(spec, { readSource, maxTraceCells, generatedBy, now }) {
+export function adjudicate(spec, { readSource, policy, generatedBy, now }) {
   const specCheck = validateMatchSpec(spec);
   if (!specCheck.ok) return { rejected: specCheck.errors };
 
@@ -48,29 +42,23 @@ export function adjudicate(spec, { readSource, maxTraceCells, generatedBy, now }
     generatedBy
   };
 
-  let trace;
+  let recording;
   try {
-    trace = playMatch(spec, { readSource, maxTraceCells });
+    recording = playMatch(spec, { readSource, policy });
   } catch (error) {
     const result = { ...base, status: 'failed', reason: 'error', errors: [error.message] };
     return { result, replayText: null };
   }
 
-  const replayText = serializeReplayPayload(buildReplayPayload(spec.matchId, trace));
   const result = {
     ...base,
     status: 'completed',
-    winner: winnerFromTrace(trace),
-    reason: trace.result.reason,
-    cycles: trace.result.cycles,
+    ...recording.outcome,
     replayRef: {
       contractVersion: 'v1',
       replayId: `replay_${spec.matchId}`,
       matchId: spec.matchId,
-      traceFormat: trace.traceFormat,
-      traceSha256: sha256Hex(replayText),
-      frameCount: trace.frames.length,
-      eventCount: trace.events.length,
+      ...recording.trace,
       storage: { provider: 'github-pages', uri: `replays/${spec.matchId}.json`, expiresAt: null }
     }
   };
@@ -78,5 +66,5 @@ export function adjudicate(spec, { readSource, maxTraceCells, generatedBy, now }
   if (!resultCheck.ok) {
     throw new Error(`MatchResult validation failed (${spec.matchId}): ${resultCheck.errors.join('; ')}`);
   }
-  return { result, replayText };
+  return { result, replayText: JSON.stringify(recording.replay) };
 }

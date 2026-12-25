@@ -34,13 +34,13 @@ Expected result:
 - `Play`: animate the loaded trace.
 - `Pause`: stop playback where it is.
 - `Reset`: return to frame zero.
-- `Speed`: adjust playback rate.
+- `Speed`: adjust playback rate. `64x` and `512x` skip turns, which suits long matches.
 - `Frame`: scrub to a specific replay frame.
 - `Copy Share Link`: copy current warriors, settings, and seed into a URL.
 
 ## Settings
 - `Core Size`: number of memory cells in the circular arena.
-- `Max Cycles`: maximum instruction cycles before a draw by cycle limit.
+- `Max Cycles`: maximum turns before a draw by cycle limit. Each warrior's turn counts, so the standard 80,000 cycles is `160000` here.
 - `Process Limit`: maximum simultaneous processes per warrior.
 - `Seed`: deterministic placement seed. Same warriors + settings + seed should produce the same result.
 

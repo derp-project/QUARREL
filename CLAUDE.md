@@ -35,7 +35,11 @@ Environment variables, localStorage keys and policy limits are listed in `docs/d
 
 ### Simulator core
 
-`runMatch` in `src/mars-vm/trace.js` is the single entry point: parse (`src/redcode-parser/parser.js`), assemble (`assembler.js`), then `executeMatch` (`src/mars-vm/vm.js`). The Local adapter, the Postal runner, the Live service and the tests all call it. Keep this path free of I/O, wall-clock time and unseeded randomness.
+`src/mars-vm/trace.js` has the two entry points. Both parse (`src/redcode-parser/parser.js`), assemble (`assembler.js`) and run the stepper `createMatch` (`src/mars-vm/vm.js`):
+- `startMatch` returns a match to advance with `step()`, holding only the current state. The app uses this: `src/mars-vm/player.js` for playback, and `recordMatch` in `scripts/postal/lib/replay-integrity.mjs` for ranked matches.
+- `runMatch` records every frame. Memory grows with `coreSize * maxCycles`, so it is for tests and small matches only.
+
+Keep this path free of I/O, wall-clock time and unseeded randomness.
 
 - `src/simulator/` defines the rules: instruction sets (`cwg-84`, `icws-94`), profiles (such as `94nop`), modifiers, defaults and shared types. `src/mars-vm/` executes them.
 - Opcode semantics live in the `OPCODE_HANDLERS` table in `opcodeHandlers.js`. Handlers modify the core and return an outcome (`nextPc`, `spawnTarget`, `died`, `writes`). They don't touch process queues: `applyProcessOutcome` in `scheduler.js` does that and enforces `processLimit`.
@@ -47,15 +51,15 @@ Environment variables, localStorage keys and policy limits are listed in `docs/d
 
 ### Modes
 
-The UI talks to one of three adapters in `src/modes/adapters/`. They share an interface (`compileAndRunFromEditor`, `submitWarrior`, `requestMatch`, `getMatchStatus`, `getReplay`, `getLeaderboard`) and report failures as `{ ok: false, errors: [...] }` rather than throwing.
+The UI talks to one of three adapters in `src/modes/adapters/`. They share an interface (`compileAndRunFromEditor` and `getReplay`, which return a `player`, plus `submitWarrior`, `requestMatch`, `getMatchStatus`, `getLeaderboard`) and report failures as `{ ok: false, errors: [...] }` rather than throwing.
 
 - **Local** runs the simulator in the browser and is unranked.
 - **Postal** is the primary ranked mode, with GitHub as its backend. The browser commits warriors and appends to `ladder/match-queue.json` through the GitHub Contents API, then dispatches `postal-run-matches.yml`. That workflow runs `scripts/postal/publish.sh`, which schedules, adjudicates and commits the results, replays and ladder for the adapter to read back. Players push to the same branch, so on a lost push race the script resets to the new tip and starts over. That is safe only because adjudication is deterministic and results are immutable per match ID; keep it that way. A bad match gets a `failed` result and must never stop the run.
 - **Live** is an alpha: `src/live/server.js` (HTTP API) and `scripts/live/worker.mjs` both use `src/live/service.js` over a JSON-file datastore. It is off in `MODE_FLAGS` and enabled per browser with localStorage `quarrel.live.alpha=1`.
 
-Ranked results come only from the Postal workflow or the Live service, never from the client. Payloads crossing these boundaries are checked by `src/contracts/v1/validators.js` and documented in `docs/dev/architecture/contracts-v1.md`. Postal and Live also share replay hashing: `src/live/service.js` imports `scripts/postal/lib/replay-integrity.mjs`.
+Ranked results come only from the Postal workflow or the Live service, never from the client. Payloads crossing these boundaries are checked by `src/contracts/v1/validators.js` and documented in `docs/dev/architecture/contracts-v1.md`. Postal and Live share `recordMatch`.
 
-Every trace frame stores the whole core, so replay size grows with `coreSize * maxCycles`: about 0.9 MB at the defaults and 174 MB at 8000 cells for 2000 turns. `src/simulator/limits.js` caps ranked matches (`maxTraceCells` in `ladder/policy.json`), which rules out standard 8000-cell settings until replays are stored more compactly.
+A replay is a recipe, not a recording: the spec, both warrior sources and a transcript hash. `openReplay` in `src/replay/replay.js` re-runs the match and refuses it if the hash or published result differs, so changing `transcribeMatch` invalidates every published replay. `src/simulator/limits.js` caps match settings; `ladder/policy.json` can lower those caps but not raise them.
 
 ### UI
 

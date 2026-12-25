@@ -1,4 +1,5 @@
 import { validateMatchSpec, validateWarriorSubmission } from '../../contracts/v1/validators.js';
+import { openReplay } from '../../replay/replay.js';
 
 const STORAGE_KEYS = Object.freeze({
   baseUrl: 'quarrel.live.baseUrl',
@@ -139,8 +140,7 @@ export function createLiveAdapter() {
           return {
             ok: true,
             matchId,
-            seed,
-            trace: replay.replay.trace
+            player: replay.player
           };
         }
         await new Promise((resolve) => setTimeout(resolve, 120));
@@ -178,7 +178,10 @@ export function createLiveAdapter() {
       if (!alphaEnabled()) return failure('Live mode is alpha-gated. Set quarrel.live.alpha=1 to enable.');
       const baseUrl = readBaseUrl();
       if (!baseUrl) return failure('Live mode base URL missing.');
-      return callLive(baseUrl, 'GET', `/api/live/replays/${matchId}`);
+      const response = await callLive(baseUrl, 'GET', `/api/live/replays/${matchId}`);
+      if (!response.ok) return response;
+      const opened = await openReplay(response.replay);
+      return opened.ok ? { ok: true, matchId, player: opened.player } : opened;
     },
 
     async getLeaderboard() {

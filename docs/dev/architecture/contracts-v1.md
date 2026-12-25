@@ -87,14 +87,14 @@ GeneratedBy:
 A `failed` result has `reason: "error"` and a non-empty `errors` array, and omits `winner`, `cycles` and `replayRef`.
 
 ## 4) ReplayRef
-Immutable pointer + integrity envelope for replay trace.
+Immutable pointer + integrity envelope for a replay.
 
 Required fields:
 - `contractVersion`: `"v1"`
 - `replayId`: string
 - `matchId`: string
-- `traceFormat`: `"quarrel-trace-v1" | "quarrel-trace-v2"`
-- `traceSha256`: 64-char hex string
+- `traceFormat`: `"quarrel-replay-v1"`, or the retired `"quarrel-trace-v1" | "quarrel-trace-v2"`
+- `traceSha256`: 64-char hex string. For `quarrel-replay-v1`, the hash of the match transcript; for retired formats, the hash of the replay file
 - `frameCount`: integer >= 0
 - `eventCount`: integer >= 0
 - `storage`: object
@@ -103,6 +103,16 @@ Storage:
 - `provider`: `"github-artifact" | "github-pages" | "http"`
 - `uri`: string
 - `expiresAt`: ISO-8601 string or `null`
+
+### Replay file (`quarrel-replay-v1`)
+- `format`: `"quarrel-replay-v1"`
+- `simulatorVersion`: string
+- `spec`: the `MatchSpec` exactly as adjudicated, so its hash equals `specSha256`
+- `warriors`: two `{ name, source }` objects, A then B; each source must match its ref's `sourceSha256`
+- `winner`: `"A" | "B" | "draw"`
+- `traceSha256`: hash of the transcript that `transcribeMatch` in `src/replay/replay.js` writes (every turn, then the final core, queues and result)
+
+`openReplay` in the same file re-runs and verifies a replay. Changing the transcript layout invalidates published replays, so it needs a new format name.
 
 ## 5) LeaderboardEntry
 One ranked row in a ladder snapshot.

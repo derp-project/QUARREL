@@ -40,5 +40,10 @@ Purpose: track documentation revisions that affect onboarding, operations, or ca
 - Described the Postal retry behavior, once-per-version pairings and change-only season snapshots.
 - Corrected archive links and removed the completed Spec Compliance epic from the active list.
 
+## 2026-12-25 - Re-runnable Replays
+- Replaced frame-by-frame replays with the `quarrel-replay-v1` format and documented how it is verified.
+- Replaced `maxTraceCells` with `maxCoreSize`, `maxTurns` and `maxProcesses`; standard settings are now allowed.
+- Documented the new playback speeds and replay errors.
+
 ## Maintenance Rule
 Add an entry whenever docs change setup, operation, security/trust guidance, supported mode status, or user-facing workflows.

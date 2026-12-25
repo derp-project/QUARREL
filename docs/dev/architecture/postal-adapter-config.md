@@ -12,7 +12,7 @@ The Postal adapter reads configuration from browser `localStorage`.
 - `submitWarrior(submission)` writes warrior `.red` + manifest `.json` into `warriors/<owner>/`
 - `requestMatch(spec)` appends to `ladder/match-queue.json` and dispatches `postal-run-matches.yml`
 - `getMatchStatus(matchId)` checks `results/matches/` and queue fallback
-- `getReplay(matchId)` reads `replays/<matchId>.json`
+- `getReplay(matchId)` reads `replays/<matchId>.json`, re-runs the match, and checks it against `results/matches/<matchId>.json`
 - `getLeaderboard()` reads `ladder/current.json`
 
 ## Known Gaps

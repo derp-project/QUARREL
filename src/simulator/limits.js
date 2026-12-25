@@ -1,20 +1,30 @@
 import { DEFAULT_SETTINGS } from './types.js';
 
-/** Default ceiling for ranked matches: roughly 10 MB of replay JSON. */
-export const DEFAULT_MAX_TRACE_CELLS = 1_000_000;
+/**
+ * Largest match the app will play. This covers standard settings: 8000 cells, 8000 processes and
+ * 80,000 cycles, which is 160,000 turns here.
+ */
+export const MATCH_LIMITS = Object.freeze({
+  maxCoreSize: 8192,
+  maxTurns: 160_000,
+  maxProcesses: 8192
+});
+
+const LIMITED_SETTINGS = Object.freeze({
+  coreSize: 'maxCoreSize',
+  maxCycles: 'maxTurns',
+  processLimit: 'maxProcesses'
+});
 
 /**
- * Upper bound on the values recorded in a trace. Every frame stores all core cells plus
- * both process queues, so this tracks memory use and replay size.
+ * Returns an error message when settings exceed the limits, otherwise null. A policy can lower
+ * the app's limits but not raise them, so every ranked replay can be opened in the browser.
  */
-export function estimateTraceCells(settings = {}) {
-  const { coreSize, maxCycles, processLimit } = { ...DEFAULT_SETTINGS, ...settings };
-  return maxCycles * (coreSize + 2 * Math.min(processLimit, maxCycles));
-}
-
-/** Returns an error message when a match would record too much, otherwise null. */
-export function traceLimitError(settings, maxTraceCells = DEFAULT_MAX_TRACE_CELLS) {
-  const cells = estimateTraceCells(settings);
-  if (cells <= maxTraceCells) return null;
-  return `Match settings are too large to replay (${cells} trace cells; the limit is ${maxTraceCells}). Lower coreSize, maxCycles or processLimit.`;
+export function settingsLimitError(settings = {}, policy = {}) {
+  const requested = { ...DEFAULT_SETTINGS, ...settings };
+  const problems = Object.entries(LIMITED_SETTINGS).flatMap(([field, key]) => {
+    const limit = Math.min(MATCH_LIMITS[key], policy[key] ?? Infinity);
+    return requested[field] > limit ? [`${field} ${requested[field]} (limit ${limit})`] : [];
+  });
+  return problems.length > 0 ? `Match settings are too large: ${problems.join(', ')}.` : null;
 }

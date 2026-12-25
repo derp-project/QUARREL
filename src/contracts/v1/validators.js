@@ -164,7 +164,7 @@ export function validateReplayRef(payload) {
 
   requireString(payload.replayId, 'replayId', errors);
   requireString(payload.matchId, 'matchId', errors);
-  requireEnum(payload.traceFormat, ['quarrel-trace-v1', 'quarrel-trace-v2'], 'traceFormat', errors);
+  requireEnum(payload.traceFormat, ['quarrel-replay-v1', 'quarrel-trace-v1', 'quarrel-trace-v2'], 'traceFormat', errors);
   requireHex(payload.traceSha256, HEX_64_RE, 'traceSha256', errors);
   if (!isIntegerAtLeast(payload.frameCount, 0)) pushError(errors, 'frameCount', 'expected integer >= 0');
   if (!isIntegerAtLeast(payload.eventCount, 0)) pushError(errors, 'eventCount', 'expected integer >= 0');

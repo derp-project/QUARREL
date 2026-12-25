@@ -8,7 +8,7 @@ const warriorB = { name: 'Bravo', source: 'ADD #4, 3\nMOV 2, 2\nJMP -2\nDAT #0, 
 const settings = { coreSize: 96, maxCycles: 160, processLimit: 24 };
 const seed = 11;
 
-test('local adapter compileAndRunFromEditor matches direct runMatch replay shape', async () => {
+test('local adapter compileAndRunFromEditor plays the same match as runMatch', async () => {
   const adapters = createModeAdapters();
   const direct = runMatch(warriorA, warriorB, settings, seed);
   const adapted = await adapters.local.compileAndRunFromEditor({
@@ -20,8 +20,9 @@ test('local adapter compileAndRunFromEditor matches direct runMatch replay shape
 
   assert.equal(direct.ok, true);
   assert.equal(adapted.ok, true);
-  assert.deepEqual(adapted.trace.result, direct.trace.result);
-  assert.deepEqual(adapted.trace.events, direct.trace.events);
+  assert.deepEqual(adapted.player.result, direct.trace.result);
+  assert.deepEqual(adapted.player.seek(160), direct.trace.frames.at(-1));
+  assert.equal((await adapters.local.getReplay(adapted.matchId)).player, adapted.player);
 });
 
 test('mode flags enforce Postal enabled and Live disabled baseline', () => {

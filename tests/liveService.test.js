@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import { openReplay } from '../src/replay/replay.js';
 import {
   enqueueMatch,
   getLeaderboard,
@@ -40,7 +41,7 @@ function warriorSubmission(login, warriorId, source) {
   };
 }
 
-test('live service supports authoritative enqueue/process/replay flow', () => {
+test('live service supports authoritative enqueue/process/replay flow', async () => {
   initLiveDatastore();
 
   const a = warriorSubmission('tester', `alpha-${Date.now().toString(36)}`, 'MOV 0, 1');
@@ -85,7 +86,8 @@ test('live service supports authoritative enqueue/process/replay flow', () => {
 
   const replay = getReplay(matchId);
   assert.equal(replay.ok, true);
-  assert.equal(replay.replay.matchId, matchId);
+  assert.equal(replay.replay.spec.matchId, matchId);
+  assert.deepEqual((await openReplay(replay.replay, status.result)).errors, []);
 
   const ladder = getLeaderboard();
   assert.equal(ladder.ok, true);

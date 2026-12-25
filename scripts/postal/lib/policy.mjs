@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_MAX_TRACE_CELLS } from '../../../src/simulator/limits.js';
+import { MATCH_LIMITS } from '../../../src/simulator/limits.js';
 
 const ROOT = process.cwd();
 const POLICY_PATH = path.join(ROOT, 'ladder', 'policy.json');
@@ -11,7 +11,7 @@ const DEFAULT_POLICY = Object.freeze({
   maxQueueSize: 500,
   maxScheduledMatchesPerRun: 20,
   maxPendingPerRequesterDay: 25,
-  maxTraceCells: DEFAULT_MAX_TRACE_CELLS
+  ...MATCH_LIMITS
 });
 
 export function readPostalPolicy() {

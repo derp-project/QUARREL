@@ -8,7 +8,11 @@ import { aliveWarriors, applyProcessOutcome, pickWarrior } from './scheduler.js'
 import { normalizeInstructionProfile, normalizeInstructionSet } from '../simulator/instructionSets.js';
 import { normalizeStartPolicy } from '../simulator/types.js';
 
-export function executeMatch(programA, programB, settings = {}) {
+/**
+ * Sets up a match that advances one turn at a time and keeps only its current state, so callers
+ * choose what to record. `result` is null until the match is over.
+ */
+export function createMatch(programA, programB, settings = {}) {
   const mergedSettings = {
     ...DEFAULT_SETTINGS,
     ...settings
@@ -24,49 +28,29 @@ export function executeMatch(programA, programB, settings = {}) {
     startPolicy: mergedSettings.startPolicy,
     seed: mergedSettings.seed
   });
-  const processBook = new Map(
-    warriors.map((warrior) => [
-      warrior.id,
-      {
-        queueIds: warrior.queue.map((_, idx) => idx + 1),
-        nextId: warrior.queue.length + 1
-      }
-    ])
-  );
+  // Mirrors each warrior's process queue with stable process IDs for the execution log.
+  const processIds = warriors.map((warrior) => ({
+    queue: warrior.queue.map((_, idx) => idx + 1),
+    nextId: warrior.queue.length + 1
+  }));
 
-  const frames = [makeFrame(0, core, warriors, null, null, [])];
-  const events = [];
-  let cycle = 0;
-  let turn = 0;
-  let result = { winnerId: null, reason: 'cycle_limit', cycles: 0 };
+  const match = { settings: mergedSettings, core, warriors, cycle: 0, result: null, step };
 
-  while (cycle < maxCycles) {
+  function settle() {
     const live = aliveWarriors(warriors);
-    if (live.length <= 1) {
-      result = makeTerminalResult(live, cycle);
-      break;
-    }
+    if (match.cycle >= maxCycles) match.result = makeCycleLimitResult(live, match.cycle);
+    else if (live.length <= 1) match.result = makeTerminalResult(live, match.cycle);
+  }
 
-    const warrior = pickWarrior(warriors, turn);
-    if (!warrior) {
-      result = { winnerId: null, reason: 'mutual_destruction', cycles: cycle };
-      break;
-    }
-
-    const processState = processBook.get(warrior.id) || { queueIds: [], nextId: 1 };
-    while (processState.queueIds.length < warrior.queue.length) {
-      processState.queueIds.push(processState.nextId);
-      processState.nextId += 1;
-    }
-
+  /** Runs one turn and describes it, or returns null once the match is over. */
+  function step() {
+    if (match.result) return null;
+    const warrior = pickWarrior(warriors, match.cycle);
+    const ids = processIds[warrior.id];
     const pc = warrior.queue.shift();
-    let processId = processState.queueIds.shift();
-    if (processId == null) {
-      processId = processState.nextId;
-      processState.nextId += 1;
-    }
+    const processId = ids.queue.shift();
     const instruction = cloneInstruction(core[pc].instruction);
-    const outcome = executeInstruction({
+    const executed = executeInstruction({
       core,
       pc,
       instruction,
@@ -75,33 +59,40 @@ export function executeMatch(programA, programB, settings = {}) {
       processLimit,
       instructionSet: mergedSettings.instructionSet
     });
-    const scheduledOutcome = applyProcessOutcome(warrior, outcome, processLimit);
-    if (!scheduledOutcome.died) {
-      processState.queueIds.push(processId);
+    const outcome = applyProcessOutcome(warrior, executed, processLimit);
+    if (!outcome.died) ids.queue.push(processId);
+    if (outcome.spawned != null) {
+      ids.queue.push(ids.nextId);
+      ids.nextId += 1;
     }
-    if (scheduledOutcome.spawned != null) {
-      processState.queueIds.push(processState.nextId);
-      processState.nextId += 1;
-    }
-    processBook.set(warrior.id, processState);
 
-    events.push(makeEvent(cycle, warrior.id, processId, pc, instruction, scheduledOutcome, coreSize));
-
-    cycle += 1;
-    turn = (turn + 1) % warriors.length;
-    frames.push(makeFrame(cycle, core, warriors, warrior.id, pc, scheduledOutcome.writes));
+    const turn = { cycle: match.cycle, warriorId: warrior.id, processId, pc, instruction, outcome };
+    match.cycle += 1;
+    settle();
+    return turn;
   }
 
-  if (cycle >= maxCycles) {
-    result = makeCycleLimitResult(aliveWarriors(warriors), cycle);
+  settle();
+  return match;
+}
+
+/** Plays a whole match, recording every frame and event. Memory grows with coreSize * maxCycles. */
+export function executeMatch(programA, programB, settings = {}) {
+  const match = createMatch(programA, programB, settings);
+  const { core, warriors } = match;
+  const frames = [makeFrame(0, core, warriors, null, null, [])];
+  const events = [];
+  for (let turn = match.step(); turn; turn = match.step()) {
+    events.push(makeEvent(turn, match.settings.coreSize));
+    frames.push(makeFrame(match.cycle, core, warriors, turn.warriorId, turn.pc, turn.outcome.writes));
   }
 
   return {
     traceVersion: 2,
     traceFormat: 'quarrel-trace-v2',
-    settings: mergedSettings,
+    settings: match.settings,
     frames,
     events,
-    result
+    result: match.result
   };
 }

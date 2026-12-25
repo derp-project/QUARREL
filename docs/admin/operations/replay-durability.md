@@ -7,6 +7,13 @@ Status: active MVP policy (Sprint 6).
 - Replay metadata is discoverable and integrity-checkable.
 - Storage strategy is explicit and automatable.
 
+## What A Replay Contains
+A replay stores how to run the match again, not a recording of it: the `MatchSpec`, both warrior sources, the winner, the `simulatorVersion` and `traceSha256`. It is a few KB at any settings. The sources are embedded because players can overwrite their warriors later.
+
+When a replay is loaded, the browser re-runs the match and compares it with `traceSha256` and the published result. This detects a changed replay or result, but not someone who changes both consistently, or who edits the ladder directly.
+
+An old replay keeps working after a simulator change only if that change does not affect its battle. To play one that no longer matches, check out the commit in `generatedBy.commitSha`.
+
 ## Storage Tiers
 1. Durable canonical tier:
 - `replays/<match-id>.json` committed in repository.
@@ -31,7 +38,6 @@ This enables:
 ## Retention Policy
 - Durable repo tier: retained indefinitely by default.
 - Artifact mirror tier: follows GitHub artifact retention policy.
-- If repo size pressure grows, move old replays to `replays/archive/` with index entries preserved.
 
 ## Operational Notes
 - `scripts/postal/run-matches.mjs` updates `replays/index.json` on each processed match.

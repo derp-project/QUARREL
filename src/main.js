@@ -1,4 +1,5 @@
 import './style.css';
+import { MATCH_LIMITS } from './simulator/limits.js';
 import { clampInt } from './simulator/types.js';
 import { createModeAdapters, MODE_FLAGS } from './modes/adapters/index.js';
 import {
@@ -28,6 +29,8 @@ const CORE_LAYOUT_TUNING = Object.freeze({
   gridAspectRatio: 6.0,
   minCols: 8
 });
+
+const MIN_PLAYBACK_INTERVAL_MS = 20;
 
 const ARENA_LOG_LIMIT = Object.freeze({
   warrior: 9,
@@ -93,6 +96,8 @@ app.innerHTML = `
                     <option value="2">2x</option>
                     <option value="4">4x</option>
                     <option value="8">8x</option>
+                    <option value="64">64x</option>
+                    <option value="512">512x</option>
                   </select>
                 </label>
                 <label class="range-wrap">
@@ -131,15 +136,15 @@ app.innerHTML = `
       <section class="panel controls">
         <div class="field">
           <label for="core-size">Core Size</label>
-          <input id="core-size" type="number" min="32" max="8196" value="128" />
+          <input id="core-size" type="number" min="32" max="${MATCH_LIMITS.maxCoreSize}" value="128" />
         </div>
         <div class="field">
           <label for="max-cycles">Max Cycles</label>
-          <input id="max-cycles" type="number" min="50" max="10000" value="600" />
+          <input id="max-cycles" type="number" min="50" max="${MATCH_LIMITS.maxTurns}" value="600" />
         </div>
         <div class="field">
           <label for="process-limit">Process Limit</label>
-          <input id="process-limit" type="number" min="1" max="256" value="32" title="Maximum simultaneous processes per warrior." />
+          <input id="process-limit" type="number" min="1" max="${MATCH_LIMITS.maxProcesses}" value="32" title="Maximum simultaneous processes per warrior." />
         </div>
         <div class="field">
           <label for="seed">Seed</label>
@@ -422,8 +427,7 @@ const state = {
   executionLogs: {
     a: [],
     b: [],
-    system: ['Ready. Compile to generate trace.'],
-    lastFrame: -1
+    system: ['Ready. Compile to generate trace.']
   },
   coreOverlayPosition: { x: 0, y: 0 },
   coreOverlayDrag: {
@@ -461,25 +465,27 @@ function pushSystemLog(message, { isError = false } = {}) {
   els.systemLog.classList.toggle('is-error', isError);
 }
 
-function formatExecutionRow(event, frameIndex) {
+function formatExecutionRow(event) {
   const cycle = padInt(event.cycle, 5);
   const pc = padInt(event.pc, 7);
-  const frame = padInt(frameIndex, 4);
+  const frame = padInt(event.cycle + 1, 4);
   const opcode = String(event.opcode || 'DAT').toUpperCase().padEnd(4, ' ');
-  const processWidth = String(state.match?.trace?.settings?.processLimit || getSettings().processLimit).length;
-  const processId = padInt(event.processId || 1, processWidth);
+  const processWidth = String(state.match.player.settings.processLimit).length;
+  const processId = padInt(event.processId, processWidth);
   return `P${processId} | F${frame} | C${cycle} | [${pc}] | ${opcode}`;
 }
 
 function resetExecutionFeeds() {
   state.executionLogs.a = [];
   state.executionLogs.b = [];
-  state.executionLogs.lastFrame = -1;
 }
 
 function syncWarriorMeta() {
-  const nameA = els.nameA.value.trim() || 'Warrior A';
-  const nameB = els.nameB.value.trim() || 'Warrior B';
+  // The loaded match may be a replay of warriors other than the ones in the editor.
+  const [nameA, nameB] = state.match?.player.names ?? [
+    els.nameA.value.trim() || 'Warrior A',
+    els.nameB.value.trim() || 'Warrior B'
+  ];
   els.warriorAMeta.textContent = `${nameA} | rows ${state.executionLogs.a.length}/${ARENA_LOG_LIMIT.warrior}`;
   els.warriorBMeta.textContent = `${nameB} | rows ${state.executionLogs.b.length}/${ARENA_LOG_LIMIT.warrior}`;
 }
@@ -507,94 +513,22 @@ function renderExecutionFeeds() {
   syncWarriorMeta();
 }
 
-function appendExecutionEvent(event, frameIndex, processId) {
-  const effectiveProcessId = event.processId || processId || 1;
-  const enrichedEvent = { ...event, processId: effectiveProcessId };
-  const text = formatExecutionRow(enrichedEvent, frameIndex);
+function makeExecutionRow(event) {
   const nextPc = event.nextPc == null ? 'none' : String(event.nextPc);
-  const writes = event.writes?.length ? event.writes.join(', ') : 'none';
-  const renderedInstruction = event.instruction?.rendered || `${String(event.opcode || 'DAT').toUpperCase()} (operands unavailable)`;
-  const hover = `Proc ${effectiveProcessId} | PC ${event.pc} | ${renderedInstruction} | Next ${nextPc} | Writes ${writes}`;
-  const row = { text, hover };
-  if (event.warriorId === 0) {
-    pushBoundedLine(state.executionLogs.a, row, ARENA_LOG_LIMIT.warrior);
-  } else if (event.warriorId === 1) {
-    pushBoundedLine(state.executionLogs.b, row, ARENA_LOG_LIMIT.warrior);
-  }
+  const writes = event.writes.length ? event.writes.join(', ') : 'none';
+  return {
+    text: formatExecutionRow(event),
+    hover: `Proc ${event.processId} | PC ${event.pc} | ${event.instruction.rendered} | Next ${nextPc} | Writes ${writes}`
+  };
 }
 
-function seededProcessQueues(frame0) {
-  const queues = new Map();
-  if (!frame0) return queues;
-  frame0.processes.forEach((process) => {
-    const queueIds = process.queue.map((_, idx) => idx + 1);
-    queues.set(process.warriorId, { queueIds, nextId: queueIds.length + 1 });
-  });
-  return queues;
-}
-
-function normalizeQueueState(queueState, desiredLength) {
-  while (queueState.queueIds.length > desiredLength) {
-    queueState.queueIds.pop();
-  }
-  while (queueState.queueIds.length < desiredLength) {
-    queueState.queueIds.push(queueState.nextId);
-    queueState.nextId += 1;
-  }
-}
-
-function syncExecutionFeeds(frameIndex) {
-  if (!state.match) {
-    resetExecutionFeeds();
-    renderExecutionFeeds();
-    return;
-  }
-
-  const events = state.match.trace.events;
-  const frames = state.match.trace.frames;
-  const clampedFrame = Math.max(0, Math.min(frameIndex, events.length));
-  if (clampedFrame === state.executionLogs.lastFrame) {
-    return;
-  }
-
+function syncExecutionFeeds() {
   resetExecutionFeeds();
-  const processQueues = seededProcessQueues(frames[0]);
-  for (let idx = 0; idx < clampedFrame; idx += 1) {
-    const event = events[idx];
-    const before = frames[idx];
-    const after = frames[idx + 1];
-
-    before.processes.forEach((snapshot) => {
-      const current = processQueues.get(snapshot.warriorId) || { queueIds: [], nextId: 1 };
-      normalizeQueueState(current, snapshot.queue.length);
-      processQueues.set(snapshot.warriorId, current);
-    });
-
-    const active = processQueues.get(event.warriorId) || { queueIds: [], nextId: 1 };
-    normalizeQueueState(active, before.processes.find((p) => p.warriorId === event.warriorId)?.queue.length || 0);
-    let processId = active.queueIds.shift();
-    if (processId == null) {
-      processId = active.nextId;
-      active.nextId += 1;
-    }
-    if (event.spawned != null) {
-      active.queueIds.push(active.nextId);
-      active.nextId += 1;
-    }
-    if (!event.died) {
-      active.queueIds.push(processId);
-    }
-    processQueues.set(event.warriorId, active);
-
-    after.processes.forEach((snapshot) => {
-      const current = processQueues.get(snapshot.warriorId) || { queueIds: [], nextId: 1 };
-      normalizeQueueState(current, snapshot.queue.length);
-      processQueues.set(snapshot.warriorId, current);
-    });
-
-    appendExecutionEvent(event, idx + 1, processId);
+  if (state.match) {
+    const { player } = state.match;
+    state.executionLogs.a = player.recentEvents(0, ARENA_LOG_LIMIT.warrior).map(makeExecutionRow);
+    state.executionLogs.b = player.recentEvents(1, ARENA_LOG_LIMIT.warrior).map(makeExecutionRow);
   }
-  state.executionLogs.lastFrame = clampedFrame;
   renderExecutionFeeds();
 }
 
@@ -755,7 +689,12 @@ function initModeSelector() {
 
 function getPlaybackIntervalMs() {
   const speed = state.uiState.speed;
-  return Math.max(20, Math.floor(85 / speed));
+  return Math.max(MIN_PLAYBACK_INTERVAL_MS, Math.floor(85 / speed));
+}
+
+/** Turns to advance per tick, once the timer alone can't keep up with the chosen speed. */
+function getPlaybackStride() {
+  return Math.max(1, Math.round((MIN_PLAYBACK_INTERVAL_MS * state.uiState.speed) / 85));
 }
 
 function currentShareUrl() {
@@ -1325,14 +1264,13 @@ function initPostalControls() {
       return;
     }
     const response = await state.adapters.postal.getReplay(matchId);
-    if (response.ok && response.replay?.trace) {
+    if (response.ok) {
+      const { player } = response;
       setPostalStage('complete');
-      loadMatch({
-        ok: true,
-        matchId,
-        seed: 0,
-        trace: response.replay.trace
-      });
+      loadMatch(response);
+      pushSystemLog('Replay verified: re-running the match reproduced the published result.');
+      reportPostalResponse('load-replay', { ok: true, matchId, verified: true, warriors: player.names, result: player.result });
+      return;
     }
     reportPostalResponse('load-replay', response);
   });
@@ -1342,9 +1280,9 @@ function getSettings() {
   const instructionSet = els.instructionSet.value === 'cwg-84' ? 'cwg-84' : 'icws-94';
   const startPolicy = els.startPolicy.value === 'seeded-randomized' ? 'seeded-randomized' : 'deterministic-fixed';
   return {
-    coreSize: clampInt(els.coreSize.value, 128, 32, 8196),
-    maxCycles: clampInt(els.maxCycles.value, 600, 50, 10000),
-    processLimit: clampInt(els.processLimit.value, 32, 1, 256),
+    coreSize: clampInt(els.coreSize.value, 128, 32, MATCH_LIMITS.maxCoreSize),
+    maxCycles: clampInt(els.maxCycles.value, 600, 50, MATCH_LIMITS.maxTurns),
+    processLimit: clampInt(els.processLimit.value, 32, 1, MATCH_LIMITS.maxProcesses),
     instructionSet,
     instructionProfile:
       instructionSet === 'icws-94' && state.settingsOverrides.instructionProfile === '94nop' ? '94nop' : 'default',
@@ -1536,7 +1474,7 @@ function drawCoreOverlay(frame = null) {
   const ctx = els.coreOverlayCanvas.getContext('2d', { alpha: false, desynchronized: true });
   if (!ctx) return;
 
-  const totalCells = state.match?.trace?.settings?.coreSize || getSettings().coreSize;
+  const totalCells = state.match?.player.settings.coreSize || getSettings().coreSize;
   const { cols, rows } = overlayGrid(totalCells);
   const { width, height } = overlayCanvasSize();
   const cellW = Math.max(1, Math.floor(width / cols));
@@ -1587,7 +1525,7 @@ function drawCoreOverlay(frame = null) {
     ctx.fillRect(x, y, cellW, cellH);
   }
 
-  const frameText = state.match ? `${state.frame}/${state.match.trace.frames.length - 1}` : 'n/a';
+  const frameText = state.match ? `${state.frame}/${state.match.player.lastFrame}` : 'n/a';
   els.coreOverlayMeta.textContent = `Core ${totalCells} cells | Grid ${cols} x ${rows} | Frame ${frameText}`;
 }
 
@@ -1596,7 +1534,7 @@ function setCoreOverlayOpen(open) {
   state.coreOverlayOpen = nextOpen;
   els.coreOverlay.hidden = !nextOpen;
   if (nextOpen) {
-    const frame = state.match?.trace?.frames?.[state.frame] || null;
+    const frame = state.match ? state.match.player.seek(state.frame) : null;
     applyCoreOverlayPosition();
     drawCoreOverlay(frame);
     els.coreOverlayClose.focus();
@@ -1630,25 +1568,29 @@ function opcodeGlyph(opcode) {
   return normalized.slice(0, 1) || '?';
 }
 
-function renderResults(trace, seed) {
-  const { result, settings } = trace;
-  const winner =
-    result.winnerId == null
-      ? 'Draw'
-      : result.winnerId === 0
-        ? els.nameA.value.trim() || 'Warrior A'
-        : els.nameB.value.trim() || 'Warrior B';
+function renderResults({ result, settings, names, seed }) {
+  const winner = result.winnerId == null ? 'Draw' : names[result.winnerId];
   const reasonMap = {
     elimination: 'by elimination',
     mutual_destruction: 'mutual destruction',
     cycle_limit: 'cycle limit reached'
   };
-  els.results.innerHTML = `
-    <p><strong>Winner:</strong> ${winner}</p>
-    <p><strong>Reason:</strong> ${reasonMap[result.reason] ?? result.reason}</p>
-    <p><strong>Cycles:</strong> ${result.cycles} / max ${settings.maxCycles}</p>
-    <p><strong>Seed:</strong> ${seed}</p>
-  `;
+  const rows = [
+    ['Winner', winner],
+    ['Reason', reasonMap[result.reason] ?? result.reason],
+    ['Cycles', `${result.cycles} / max ${settings.maxCycles}`],
+    ['Seed', seed]
+  ];
+  // Warrior names can come from share links and replays, so they must never be parsed as HTML.
+  els.results.replaceChildren(
+    ...rows.map(([label, value]) => {
+      const row = document.createElement('p');
+      const heading = document.createElement('strong');
+      heading.textContent = `${label}:`;
+      row.append(heading, ` ${value}`);
+      return row;
+    })
+  );
 }
 
 function renderRunMeta({ mode, settings, seed }) {
@@ -1665,15 +1607,14 @@ function renderRunMeta({ mode, settings, seed }) {
 
 function renderFrame(index) {
   if (!state.match) return;
-  const trace = state.match.trace;
-  const frame = trace.frames[index];
-  if (!frame) return;
+  const { player } = state.match;
+  const frame = player.seek(index);
 
   state.frame = index;
-  syncExecutionFeeds(index);
+  syncExecutionFeeds();
   els.slider.value = String(index);
   els.coreOverlaySlider.value = String(index);
-  const rangePercent = `${(index / Math.max(1, trace.frames.length - 1)) * 100}%`;
+  const rangePercent = `${(index / Math.max(1, player.lastFrame)) * 100}%`;
   els.slider.style.setProperty('--range-percent', rangePercent);
   els.coreOverlaySlider.style.setProperty('--range-percent', rangePercent);
 
@@ -1709,13 +1650,13 @@ function renderFrame(index) {
     drawCoreOverlay(frame);
   }
 
-  const event = trace.events[index - 1];
+  const event = player.currentEvent();
   if (!event) {
-    els.status.textContent = `Frame ${index}/${trace.frames.length - 1} | initial load (runtime feed below)`;
+    els.status.textContent = `Frame ${index}/${player.lastFrame} | initial load (runtime feed below)`;
     return;
   }
-  const warriorName = event.warriorId === 0 ? els.nameA.value || 'Warrior A' : els.nameB.value || 'Warrior B';
-  els.status.textContent = `Frame ${index}/${trace.frames.length - 1} | cycle ${event.cycle} | ${warriorName} @ ${event.pc} (${event.opcode})`;
+  const warriorName = player.names[event.warriorId];
+  els.status.textContent = `Frame ${index}/${player.lastFrame} | cycle ${event.cycle} | ${warriorName} @ ${event.pc} (${event.opcode})`;
 }
 
 function loadMatch(match) {
@@ -1725,14 +1666,14 @@ function loadMatch(match) {
   resetExecutionFeeds();
   syncWarriorMeta();
 
-  const frameCount = match.trace.frames.length;
-  syncPagination(match.trace.settings.coreSize, { resetPage: true });
-  els.slider.max = String(Math.max(0, frameCount - 1));
-  els.coreOverlaySlider.max = String(Math.max(0, frameCount - 1));
+  const { player } = match;
+  syncPagination(player.settings.coreSize, { resetPage: true });
+  els.slider.max = String(player.lastFrame);
+  els.coreOverlaySlider.max = String(player.lastFrame);
   els.coreOverlaySlider.value = '0';
   els.coreOverlaySlider.style.setProperty('--range-percent', '0%');
-  renderResults(match.trace, match.seed);
-  pushSystemLog(`Trace loaded: ${frameCount} frames.`);
+  renderResults(player);
+  pushSystemLog(`Match loaded: ${player.lastFrame} turns.`);
   renderFrame(0);
 }
 
@@ -1785,20 +1726,19 @@ async function compileMatch({ autoPlay = false } = {}) {
 
 function stepFrame() {
   if (!state.match) return;
-  const maxFrame = state.match.trace.frames.length - 1;
-  renderFrame(Math.min(maxFrame, state.frame + 1));
+  renderFrame(Math.min(state.match.player.lastFrame, state.frame + 1));
 }
 
 function runPlayback() {
   if (!state.match || state.timer) return;
   const intervalMs = getPlaybackIntervalMs();
   state.timer = window.setInterval(() => {
-    const maxFrame = state.match.trace.frames.length - 1;
-    if (state.frame >= maxFrame) {
+    const { lastFrame } = state.match.player;
+    if (state.frame >= lastFrame) {
       pausePlayback();
       return;
     }
-    renderFrame(state.frame + 1);
+    renderFrame(Math.min(lastFrame, state.frame + getPlaybackStride()));
   }, intervalMs);
 }
 
@@ -1857,15 +1797,22 @@ window.addEventListener('keydown', (event) => {
     togglePlaybackHotkey();
   }
 });
-els.slider.addEventListener('input', (event) => {
-  pausePlayback();
-  renderFrame(Number(event.target.value));
 
-});
-els.coreOverlaySlider.addEventListener('input', (event) => {
+// Seeking backwards re-runs the match, so while dragging only render the latest position.
+let scrubTarget = null;
+function scrubTo(event) {
   pausePlayback();
-  renderFrame(Number(event.target.value));
-});
+  const alreadyScheduled = scrubTarget !== null;
+  scrubTarget = Number(event.target.value);
+  if (alreadyScheduled) return;
+  window.requestAnimationFrame(() => {
+    const target = scrubTarget;
+    scrubTarget = null;
+    renderFrame(target);
+  });
+}
+els.slider.addEventListener('input', scrubTo);
+els.coreOverlaySlider.addEventListener('input', scrubTo);
 
 initUiState();
 initLibraryHandlers();
@@ -1891,7 +1838,7 @@ updatePageControls();
 });
 window.addEventListener('resize', () => {
   if (state.match) {
-    syncPagination(state.match.trace.settings.coreSize);
+    syncPagination(state.match.player.settings.coreSize);
     renderFrame(state.frame);
     return;
   }

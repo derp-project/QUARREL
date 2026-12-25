@@ -53,7 +53,7 @@ function main() {
 
   const batch = pending.slice(0, MATCH_BUDGET);
   const remainder = pending.slice(MATCH_BUDGET);
-  const { maxTraceCells } = readPostalPolicy();
+  const policy = readPostalPolicy();
   const generatedBy = {
     system: 'github-actions',
     runId: process.env.GITHUB_RUN_ID || 'local',
@@ -65,7 +65,7 @@ function main() {
   let failed = 0;
 
   for (const spec of batch) {
-    const outcome = adjudicate(spec, { readSource, maxTraceCells, generatedBy, now: new Date().toISOString() });
+    const outcome = adjudicate(spec, { readSource, policy, generatedBy, now: new Date().toISOString() });
     if (outcome.rejected) {
       failed += 1;
       console.warn(`[postal:run-matches] Dropped malformed request: ${outcome.rejected.join('; ')}`);

@@ -1,4 +1,4 @@
-import { runMatch } from '../../mars-vm/trace.js';
+import { createMatchPlayer } from '../../mars-vm/player.js';
 import { validateMatchSpec, validateWarriorSubmission } from '../../contracts/v1/validators.js';
 
 function makeUnsupported(method) {
@@ -22,15 +22,14 @@ export function createLocalAdapter() {
     },
 
     async compileAndRunFromEditor({ warriorA, warriorB, settings, seed }) {
-      const execution = runMatch(warriorA, warriorB, settings, seed);
-      if (!execution.ok) return execution;
+      const { ok, errors, player } = createMatchPlayer(warriorA, warriorB, settings, seed);
+      if (!ok) return { ok, errors };
 
       const matchId = `local_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
       const payload = {
         ok: true,
         matchId,
-        seed: execution.seed,
-        trace: execution.trace
+        player
       };
       matchStore.set(matchId, payload);
       return payload;
@@ -62,7 +61,7 @@ export function createLocalAdapter() {
     async getReplay(matchId) {
       const found = matchStore.get(matchId);
       if (!found) return { ok: false, errors: ['Replay not found in local cache.'] };
-      return { ok: true, matchId, trace: found.trace, seed: found.seed };
+      return found;
     },
 
     async getLeaderboard() {

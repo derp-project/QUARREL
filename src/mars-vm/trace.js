@@ -1,6 +1,6 @@
 import { assembleProgram } from '../redcode-parser/assembler.js';
 import { parseRedcode } from '../redcode-parser/parser.js';
-import { executeMatch } from './vm.js';
+import { createMatch, executeMatch } from './vm.js';
 import { normalizeInstructionProfile, normalizeInstructionSet } from '../simulator/instructionSets.js';
 import { DEFAULT_SETTINGS, normalizeStartPolicy } from '../simulator/types.js';
 
@@ -9,7 +9,7 @@ function withProgram(name, source, coreSize, options) {
   return assembleProgram(name, parsed, coreSize, options);
 }
 
-export function runMatch(warriorA, warriorB, settings, seed = 0) {
+function compileMatch(warriorA, warriorB, settings, seed = 0) {
   const coreSize = settings?.coreSize ?? DEFAULT_SETTINGS.coreSize;
   const instructionSet = normalizeInstructionSet(settings?.instructionSet);
   const instructionProfile = normalizeInstructionProfile(settings?.instructionProfile, instructionSet);
@@ -33,25 +33,27 @@ export function runMatch(warriorA, warriorB, settings, seed = 0) {
     ...compiledB.errors.map((message) => `[${warriorB.name}] ${message}`)
   ];
 
-  if (errors.length > 0) {
-    return {
-      ok: false,
-      seed,
-      errors,
-      trace: null
-    };
-  }
-
   return {
-    ok: true,
-    seed,
-    errors: [],
-    trace: executeMatch(compiledA, compiledB, {
-      ...settings,
-      seed,
-      instructionSet,
-      instructionProfile,
-      startPolicy
-    })
+    errors,
+    programs: [compiledA, compiledB],
+    settings: { ...settings, seed, instructionSet, instructionProfile, startPolicy }
   };
+}
+
+function start(play, warriorA, warriorB, settings, seed) {
+  const { errors, programs, settings: resolved } = compileMatch(warriorA, warriorB, settings, seed);
+  if (errors.length > 0) return { ok: false, seed, errors, value: null };
+  return { ok: true, seed, errors, value: play(...programs, resolved) };
+}
+
+/** Plays a match and returns its full trace. For long matches on large cores, use `startMatch`. */
+export function runMatch(warriorA, warriorB, settings, seed = 0) {
+  const { value: trace, ...outcome } = start(executeMatch, warriorA, warriorB, settings, seed);
+  return { ...outcome, trace };
+}
+
+/** Compiles both warriors and returns a match to step through, without recording anything. */
+export function startMatch(warriorA, warriorB, settings, seed = 0) {
+  const { value: match, ...outcome } = start(createMatch, warriorA, warriorB, settings, seed);
+  return { ...outcome, match };
 }

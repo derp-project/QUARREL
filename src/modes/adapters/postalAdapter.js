@@ -1,4 +1,5 @@
-import { traceLimitError } from '../../simulator/limits.js';
+import { openReplay } from '../../replay/replay.js';
+import { settingsLimitError } from '../../simulator/limits.js';
 import { validateMatchSpec, validateWarriorSubmission } from '../../contracts/v1/validators.js';
 
 const STORAGE_KEYS = Object.freeze({
@@ -76,7 +77,7 @@ async function readRepoFile(config, targetPath) {
   }
   if (!response.ok) return response;
 
-  // The contents API leaves out the body of files over 1 MB, which includes most replays.
+  // The contents API leaves out the body of files over 1 MB, which a long queue or ladder can reach.
   if (response.data.encoding === 'none') {
     const raw = await githubRequest(config, 'GET', endpoint, undefined, 'application/vnd.github.raw+json');
     if (!raw.ok) return raw;
@@ -224,7 +225,7 @@ export function createPostalAdapter() {
         );
       }
 
-      const limitError = traceLimitError(spec.settings, policy.maxTraceCells);
+      const limitError = settingsLimitError(spec.settings, policy);
       if (limitError) return failure(limitError);
 
       const pinnedA = await pinWarrior(config, spec.warriorARef);
@@ -280,7 +281,11 @@ export function createPostalAdapter() {
       const replay = await readRepoFile(config, `replays/${matchId}.json`);
       if (!replay.ok) return failure(replay.error);
       if (!replay.exists) return failure('Replay not found.');
-      return { ok: true, matchId, replay: JSON.parse(replay.content) };
+      const result = await readRepoFile(config, `results/matches/${matchId}.json`);
+      if (!result.ok) return failure(result.error);
+      if (!result.exists) return failure('Match result not found, so the replay cannot be verified.');
+      const opened = await openReplay(JSON.parse(replay.content), JSON.parse(result.content));
+      return opened.ok ? { ok: true, matchId, player: opened.player } : opened;
     },
 
     async getLeaderboard() {

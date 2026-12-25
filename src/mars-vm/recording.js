@@ -42,7 +42,7 @@ function makeInstructionSnapshot(instruction, coreSize) {
   return { opcode, modifier, a, b, rendered };
 }
 
-export function makeEvent(cycle, warriorId, processId, pc, instruction, outcome, coreSize) {
+export function makeEvent({ cycle, warriorId, processId, pc, instruction, outcome }, coreSize) {
   return {
     cycle,
     warriorId,

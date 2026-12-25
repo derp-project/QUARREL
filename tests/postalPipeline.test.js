@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { validateMatchResult } from '../src/contracts/v1/validators.js';
+import { openReplay } from '../src/replay/replay.js';
 import { sha256Hex } from '../scripts/postal/lib/replay-integrity.mjs';
 
 const SCRIPTS = path.resolve('scripts/postal');
@@ -59,7 +60,7 @@ function spec(matchId, a, b, overrides = {}) {
   };
 }
 
-test('a first match on an empty ladder is adjudicated, ranked and replayable', (t) => {
+test('a first match on an empty ladder is adjudicated, ranked and replayable', async (t) => {
   const repo = makeRepo(t);
   repo.addWarrior('alice', 'dwarf', DWARF);
   // Sits where the Dwarf, which bombs every fourth cell, will hit it.
@@ -71,11 +72,32 @@ test('a first match on an empty ladder is adjudicated, ranked and replayable', (
   const result = repo.read('results/matches/m1.json');
   assert.deepEqual(validateMatchResult(result), { ok: true, errors: [] });
   assert.equal(result.winner, 'A');
-  assert.equal(result.replayRef.traceSha256, sha256Hex(repo.text('replays/m1.json')));
+  assert.deepEqual((await openReplay(repo.read('replays/m1.json'), result)).errors, []);
   assert.deepEqual(
     repo.read('ladder/current.json').entries.map((entry) => [entry.rank, entry.warriorId, entry.rating]),
     [[1, 'dwarf', 1012], [2, 'idle', 988]]
   );
+});
+
+test('a match at standard settings produces a small replay that verifies', async (t) => {
+  const repo = makeRepo(t);
+  const published = (name) => fs.readFileSync(`docs/reference/warriors/${name}.red`, 'utf8');
+  const a = ['alice', 'phoenix', published('phoenix')];
+  const b = ['bob', 'timescape', published('timescape')];
+  repo.addWarrior(...a);
+  repo.addWarrior(...b);
+  const settings = { coreSize: 8000, maxCycles: 160000, processLimit: 8000, startPolicy: 'seeded-randomized' };
+  repo.enqueue(spec('standard', a, b, { settings }));
+  repo.run('run-matches');
+
+  const result = repo.read('results/matches/standard.json');
+  assert.equal(result.status, 'completed', result.errors?.join('; '));
+  assert.ok(repo.text('replays/standard.json').length < 20_000);
+  // Resubmitting a warrior must not affect replays of earlier matches.
+  repo.addWarrior('alice', 'phoenix', 'JMP 0');
+  const opened = await openReplay(repo.read('replays/standard.json'), result);
+  assert.deepEqual(opened.errors, []);
+  assert.equal(opened.player.lastFrame, result.cycles);
 });
 
 test('bad requests fail individually and do not block the queue', (t) => {

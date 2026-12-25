@@ -1,5 +1,3 @@
-import crypto from 'node:crypto';
-import { runMatch } from '../mars-vm/trace.js';
 import {
   validateLeaderboardEntry,
   validateMatchResult,
@@ -7,10 +5,10 @@ import {
   validateReplayRef,
   validateWarriorSubmission
 } from '../contracts/v1/validators.js';
-import { traceLimitError } from '../simulator/limits.js';
+import { settingsLimitError } from '../simulator/limits.js';
 import { SIMULATOR_VERSION } from '../simulator/types.js';
 import { loadLiveDb, saveLiveDb } from './datastore.js';
-import { buildReplayPayload, replayPayloadHash } from '../../scripts/postal/lib/replay-integrity.mjs';
+import { recordMatch, sha256Hex } from '../../scripts/postal/lib/replay-integrity.mjs';
 
 const MAX_JOB_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 15_000;
@@ -21,10 +19,6 @@ function nowIso() {
 
 function randomId(prefix) {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-}
-
-function sha256(value) {
-  return crypto.createHash('sha256').update(value).digest('hex');
 }
 
 function upsertWarriorRecord(db, submission) {
@@ -125,16 +119,12 @@ function updateRatings(db, spec, winner) {
   });
 }
 
-function buildLiveReplay(matchId, trace, generatedBy) {
-  const payload = buildReplayPayload(matchId, trace);
+function buildReplayRef(matchId, trace) {
   const replayRef = {
     contractVersion: 'v1',
     replayId: `live_replay_${matchId}`,
     matchId,
-    traceFormat: trace.traceFormat,
-    traceSha256: replayPayloadHash(payload),
-    frameCount: trace.frames.length,
-    eventCount: trace.events.length,
+    ...trace,
     storage: {
       provider: 'http',
       uri: `/api/live/replays/${matchId}`,
@@ -145,16 +135,7 @@ function buildLiveReplay(matchId, trace, generatedBy) {
   if (!check.ok) {
     throw new Error(`live replayRef invalid: ${check.errors.join('; ')}`);
   }
-  return {
-    replayRef,
-    replayPayload: payload,
-    generatedBy
-  };
-}
-
-function winnerFromTrace(trace) {
-  if (trace.result.winnerId == null) return 'draw';
-  return trace.result.winnerId === 0 ? 'A' : 'B';
+  return replayRef;
 }
 
 function processMatch(db, matchRecord, job) {
@@ -165,14 +146,9 @@ function processMatch(db, matchRecord, job) {
     throw new Error('one or both warrior refs not found in live datastore');
   }
 
-  const execution = runMatch(
-    { name: warriorA.name, source: warriorA.source },
-    { name: warriorB.name, source: warriorB.source },
-    spec.settings,
-    spec.seed
-  );
-  if (!execution.ok) {
-    throw new Error(`live match execution failed: ${execution.errors.join('; ')}`);
+  const recording = recordMatch(spec, [warriorA, warriorB]);
+  if (!recording.ok) {
+    throw new Error(`live match execution failed: ${recording.errors.join('; ')}`);
   }
 
   const generatedBy = {
@@ -180,20 +156,17 @@ function processMatch(db, matchRecord, job) {
     runId: job.jobId,
     commitSha: process.env.GITHUB_SHA || '0'.repeat(40)
   };
-  const replay = buildLiveReplay(spec.matchId, execution.trace, generatedBy);
-  const winner = winnerFromTrace(execution.trace);
+  const replayRef = buildReplayRef(spec.matchId, recording.trace);
   const result = {
     contractVersion: 'v1',
     matchId: spec.matchId,
-    specSha256: sha256(JSON.stringify(spec)),
+    specSha256: sha256Hex(JSON.stringify(spec)),
     status: 'completed',
-    winner,
-    reason: execution.trace.result.reason,
-    cycles: execution.trace.result.cycles,
+    ...recording.outcome,
     simulatorVersion: SIMULATOR_VERSION,
     generatedAt: nowIso(),
     generatedBy,
-    replayRef: replay.replayRef
+    replayRef
   };
   const resultCheck = validateMatchResult(result);
   if (!resultCheck.ok) {
@@ -203,8 +176,8 @@ function processMatch(db, matchRecord, job) {
   const replayIdx = db.replays.findIndex((entry) => entry.matchId === spec.matchId);
   const replayRecord = {
     matchId: spec.matchId,
-    replayRef: replay.replayRef,
-    replayPayload: replay.replayPayload,
+    replayRef,
+    replayPayload: recording.replay,
     updatedAt: nowIso()
   };
   if (replayIdx >= 0) db.replays.splice(replayIdx, 1, replayRecord);
@@ -213,7 +186,7 @@ function processMatch(db, matchRecord, job) {
   matchRecord.result = result;
   matchRecord.status = 'completed';
   matchRecord.updatedAt = nowIso();
-  updateRatings(db, spec, winner);
+  updateRatings(db, spec, recording.outcome.winner);
 }
 
 function canRun(job) {
@@ -252,7 +225,7 @@ export function enqueueMatch(spec, options = {}) {
   const check = validateMatchSpec(spec);
   if (!check.ok) return { ok: false, errors: check.errors };
 
-  const limitError = traceLimitError(spec.settings);
+  const limitError = settingsLimitError(spec.settings);
   if (limitError) return { ok: false, errors: [limitError] };
 
   const idempotencyKey = options.idempotencyKey || `match:${spec.matchId}`;

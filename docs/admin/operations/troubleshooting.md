@@ -57,7 +57,8 @@ Decision tree:
 2. Confirm result `replayRef.storage.uri` points to `replays/<match-id>.json`.
 3. Confirm `replays/<match-id>.json` exists.
 4. Confirm `replays/index.json` has the match and matching `traceSha256`.
-5. If the replay file is missing but result exists, preserve evidence and rerun from a known-good queue/result state rather than hand-editing ranked data.
+5. A verification error means re-running the match did not reproduce the published result. Check the Git history of the replay and result files for edits, and compare `simulatorVersion` with the deployed app.
+6. If the replay file is missing but result exists, preserve evidence and rerun from a known-good queue/result state rather than hand-editing ranked data.
 
 ## Live Alpha Failure
 Symptoms:

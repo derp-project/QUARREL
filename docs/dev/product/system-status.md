@@ -31,7 +31,8 @@ Status date: 2026-05-23.
 - Queue and result latency depends on GitHub Actions schedule, workflow dispatch, and repository permissions.
 - The UI does not yet expose workflow logs or artifact pagination.
 - OAuth/GitHub App auth is documented as the preferred direction but not wired into the MVP UI.
-- Ranked matches are limited by `maxTraceCells`, because replays store the full core for every turn. Standard 8000-cell settings exceed it.
+- Replays are re-run rather than stored turn by turn, so one recorded by an older `simulatorVersion` can only be played if the current simulator still produces the same battle.
+- Ranked matches allow standard 8000-cell settings, but the scheduler still queues matches at the app defaults (128 cells, 600 turns).
 
 ## Live Alpha Known Limits
 - Live is visible in the mode selector but disabled until `quarrel.live.alpha` is set to `1`.

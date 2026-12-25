@@ -4,5 +4,7 @@
   "maxQueueSize": 500,
   "maxScheduledMatchesPerRun": 20,
   "maxPendingPerRequesterDay": 25,
-  "maxTraceCells": 1000000
+  "maxCoreSize": 8192,
+  "maxTurns": 160000,
+  "maxProcesses": 8192
 }

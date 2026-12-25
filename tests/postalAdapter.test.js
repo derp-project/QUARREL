@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { recordMatch, sha256Hex } from '../scripts/postal/lib/replay-integrity.mjs';
 import { createPostalAdapter } from '../src/modes/adapters/postalAdapter.js';
 
 function makeLocalStorage(seed = {}) {
@@ -217,20 +218,43 @@ test('postal adapter pins queued warriors to their registered source', async () 
   assert.equal(queued.warriorBRef.sourceSha256, 'b'.repeat(64));
 });
 
-test('postal adapter rejects matches too large to replay', async () => {
-  fakeRepository({});
-  const settings = { coreSize: 8000, maxCycles: 10000, processLimit: 256 };
-  const response = await createPostalAdapter().requestMatch(unpinnedSpec({ settings }));
-  assert.match(response.errors[0], /too large to replay/);
+test('postal adapter accepts standard settings and rejects larger ones', async () => {
+  const manifest = { json: { warrior: { sourceSha256: 'a'.repeat(64) } } };
+  const files = { 'warriors/alice/a.json': manifest, 'warriors/alice/b.json': manifest };
+  fakeRepository(files);
+  const settings = { coreSize: 8000, maxCycles: 160000, processLimit: 8000 };
+  const request = (overrides) =>
+    createPostalAdapter().requestMatch(unpinnedSpec({ settings: { ...settings, ...overrides } }));
+  assert.deepEqual((await request()).errors, undefined);
+  assert.match((await request({ maxCycles: 160001 })).errors[0], /too large: maxCycles 160001 \(limit 160000\)/);
+  files['ladder/policy.json'] = { json: { maxCoreSize: 800 } };
+  assert.match((await request()).errors[0], /coreSize 8000 \(limit 800\)/);
 });
 
-test('postal adapter reports failed matches and loads replays over 1 MB', async () => {
+test('postal adapter reports failed matches and verifies replays', async () => {
+  const source = 'JMP 0';
+  const ref = (warriorId) => ({ ownerLogin: 'alice', warriorId, sourceSha256: sha256Hex(source) });
+  const spec = {
+    ...unpinnedSpec({ settings: { coreSize: 80, maxCycles: 100, processLimit: 4 } }),
+    matchId: 'm2',
+    warriorARef: ref('a'),
+    warriorBRef: ref('b')
+  };
+  const { replay, outcome, trace } = recordMatch(spec, [{ name: 'a', source }, { name: 'b', source }]);
+  const published = { matchId: 'm2', specSha256: sha256Hex(JSON.stringify(spec)), ...outcome, replayRef: trace };
   fakeRepository({
     'results/matches/m1.json': { json: { status: 'failed', errors: ['boom'] } },
-    'replays/m2.json': { json: { matchId: 'm2', trace: { frames: [] } }, large: true }
+    'replays/m2.json': { json: replay },
+    'replays/m3.json': { json: replay },
+    'results/matches/m2.json': { json: published, large: true },
+    'results/matches/m3.json': { json: { ...published, winner: 'B' } }
   });
   const status = await createPostalAdapter().getMatchStatus('m1');
   assert.equal(status.status, 'failed');
   assert.deepEqual(status.errors, ['boom']);
-  assert.equal((await createPostalAdapter().getReplay('m2')).replay.matchId, 'm2');
+  const opened = await createPostalAdapter().getReplay('m2');
+  assert.deepEqual(opened.errors, undefined);
+  assert.equal(opened.player.lastFrame, 100);
+  assert.match((await createPostalAdapter().getReplay('m3')).errors[0], /does not match the published result/);
+  assert.match((await createPostalAdapter().getReplay('m4')).errors[0], /Replay not found/);
 });

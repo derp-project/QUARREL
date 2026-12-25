@@ -10,7 +10,7 @@ Status: accepted target layout for Sprint 5.
 - `ladder/`
   - Current leaderboard snapshots and season metadata.
 - `replays/`
-  - Replay trace indexes and durable replay references.
+  - Replay index and one small replay per match: warriors, settings, seed and a hash to verify the re-run.
 
 ## Proposed Structure
 ```
