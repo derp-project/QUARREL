@@ -48,12 +48,12 @@ GitHub Actions sets `GITHUB_TOKEN` (from the workflow), `GITHUB_REPOSITORY`, `GI
 
 | Key | Contents |
 | --- | --- |
-| `quarrel.uiState.v1` | Open tab, mode, match settings, seed and speed. |
+| `quarrel.uiState.v1` | Mode, match settings, seed and speed. The open tab is in the address instead: `#hill`, `#arena` or `#workshop`. |
 | `quarrel.warriorLibrary.v1` | The warrior library, including custom warriors. |
 
 ## Live Browser Config
 
-Live is experimental code for running on your own machine; there is no public server. These fields are under `Advanced` on the `Postal` tab:
+Live is experimental code for running on your own machine; there is no public server. These fields are under `Advanced` on the `The Hill` tab:
 
 | Key | UI field | Default | Notes |
 | --- | --- | --- | --- |

@@ -22,7 +22,7 @@ The first submission creates the `ladder` branch.
 Submit a warrior yourself, then confirm that:
 - the issue form opened with the source filled in
 - the `Postal` workflow ran, replied and closed the issue
-- the warrior appears on the `Postal` tab after a minute or so
+- the warrior appears on the `The Hill` tab after a minute or so
 
 ## Everyday Operation
 There is usually nothing to do. The workflow runs when a submission is opened, and hourly to catch anything left behind.

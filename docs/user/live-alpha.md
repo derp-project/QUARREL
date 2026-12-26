@@ -21,7 +21,7 @@ LIVE_ENABLE_PROCESS_ENDPOINT=1 npm run live:server
 
 In another, run `npm run dev` and open the URL it prints. Then:
 
-1. Open `Configuration`, then its `Postal` tab, then `Advanced`.
+1. Open `The Hill`, then `Advanced`.
 2. Leave `Live Base URL` at `http://127.0.0.1:8787`, set `Live Alpha Enabled` to `Enabled`, and click `Save`.
 3. Set `Mode` to `Live` and click `Use Ranked Rules`. Live refuses any others.
 4. Open `Arena` and click `Compile + Play`.

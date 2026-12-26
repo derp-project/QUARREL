@@ -21,7 +21,7 @@ Only for people [running their own Live server](../setup/live-deployment.md). Th
 
 | What you see | What to do |
 | --- | --- |
-| `Live mode is alpha-gated` | On the `Postal` tab, open `Advanced`, set `Live Alpha Enabled` to `Enabled` and click `Save`. |
+| `Live mode is alpha-gated` | On the `The Hill` tab, open `Advanced`, set `Live Alpha Enabled` to `Enabled` and click `Save`. |
 | `Ranked matches must use the ... rules` | Click `Use Ranked Rules`. |
 | `Live match did not complete within local alpha polling window` | Nothing played the match in time. Start the server with `LIVE_ENABLE_PROCESS_ENDPOINT=1`. If it was already on, look for a `lastError` in `db.json`. |
 | `rate limit exceeded` | Wait a minute, or raise `LIVE_RATE_LIMIT_MAX_REQ`. |

@@ -73,8 +73,12 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 - The docs now describe the public repository, the running hill, and Live as experimental code with no server.
 - The Live server now listens on `127.0.0.1` only. Before, it accepted connections from the whole network.
 - The page header says what the game is.
-- The `Mode` menu is hidden unless Live is enabled. Hill battles start from the `Postal` tab, so `Postal` is no longer listed in it.
+- The `Mode` menu is hidden unless Live is enabled. Hill battles start from the hill's own tab, so `Postal` is no longer listed in it.
 - Replaced AI product names with neutral wording, and marked the May 2026 reviews as dated records.
 - Removed `Duplicate` from the Warrior Library. Loading a warrior and saving it does the same.
 - `Save A` and `Save B` update your warrior of the same name instead of adding a copy.
 - The README credits the email hills that QUARREL follows, KOTH.org and KOTH@SAL.
+
+## 2026-12-26 - Hill First
+- The page opens on the standings. `The Hill`, `Arena` and `Workshop` are now the only tabs; the hill used to be the `Postal` tab inside `Configuration`, and `Workshop` is the rest of `Configuration`.
+- Each tab has its own address (`#hill`, `#arena`, `#workshop`). Share links open the `Arena`.

@@ -27,15 +27,15 @@ There is no game server. GitHub is the post office, and it's also the referee:
 The referee signs its work as `github-actions[bot]`, because that's who it is.
 
 ## How To Play
-1. **[Open the game](https://derp-project.github.io/QUARREL/)** and click `Compile + Play` to watch two sample warriors fight. You don't need an account for this.
-2. Under `Configuration`, edit a warrior or write your own. This is a complete one, called the Imp:
+1. **[Open the game](https://derp-project.github.io/QUARREL/)** to see who's on the hill. In the `Arena`, click `Compile + Play` to watch two sample warriors fight. You don't need an account for this.
+2. In the `Workshop`, edit a warrior or write your own. This is a complete one, called the Imp:
    ```
    ;name Imp
    MOV 0, 1
    ```
    It copies itself one cell ahead, then runs the copy, forever.
-3. When you're ready for the hill, open the `Postal` tab and click `Submit Warrior A`. You need a GitHub account, but QUARREL never asks for access to it.
-4. On the same tab, see who's on the hill and watch any round of any battle between them.
+3. When you're ready for the hill, go to `The Hill` and click `Submit Warrior A`. You need a GitHub account, but QUARREL never asks for access to it.
+4. On the same tab, watch any round of any battle between the warriors on the hill.
 
 New to Redcode? Start with the [Beginners' Guide](https://derp-project.github.io/QUARREL/redcode-guide.html) by Ilmari Karonen. For ranked rules, scoring and limits, see [Fight For The Hill](./docs/user/postal-playtest.md).
 

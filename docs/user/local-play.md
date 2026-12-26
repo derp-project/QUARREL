@@ -5,7 +5,7 @@ Purpose: run a battle in your browser and understand the controls.
 
 Local mode runs entirely in your browser. It is the place to learn Redcode and test warriors before you [submit one to the hill](./postal-playtest.md). Nothing you do here is ranked.
 
-QUARREL has two main tabs: `Arena`, where you watch battles, and `Configuration`, where you choose warriors and rules.
+QUARREL has three tabs: `The Hill`, which shows the ranked standings and is where you submit warriors; `Arena`, where you watch battles; and `Workshop`, where you choose warriors and rules.
 
 ## Quick Duel
 1. [Open QUARREL](https://derp-project.github.io/QUARREL/). Two sample warriors, Imp and Stone, are already loaded.
@@ -14,7 +14,7 @@ QUARREL has two main tabs: `Arena`, where you watch battles, and `Configuration`
 `Core Memory` animates the battle, and `Results` shows who won and why.
 
 To choose the warriors yourself:
-1. Open `Configuration`, then its `Warrior` tab.
+1. Open the `Workshop` tab.
 2. In `Warrior Library`, select a warrior and click `Load -> A`. Select another and click `Load -> B`. You can also edit the source of either one.
 3. Go back to `Arena` and click `Compile + Play`.
 
@@ -32,7 +32,7 @@ The editors reset when you reload the page, so [save warriors you want to keep](
 - `Copy Share Link`: copy a link to this battle. See [Share Links](./warrior-library-sharing.md#share-links).
 
 ## Settings
-These are on the `Configuration` tab. New browsers start with the ranked rules.
+These are on the `Workshop` tab. New browsers start with the ranked rules.
 
 - `Core Size`: number of memory cells in the circular arena.
 - `Max Cycles`: maximum turns before a draw. Each warrior's turn counts, so the standard 80,000 cycles is `160000` here.
@@ -42,7 +42,7 @@ These are on the `Configuration` tab. New browsers start with the ranked rules.
 - `Seed`: picks the starting positions. The same warriors, settings and seed always give the same battle. `-1` picks a new seed each time you compile; `Results` shows which.
 - `Start Policy`: `Seeded Randomized` uses the seed; `Deterministic Fixed` ignores it and starts the warriors half a core apart.
 - `Instruction Set`: `ICWS '94` is the modern language and the ranked one. `CWG 1984` is the original.
-- `Use Ranked Rules`: sets everything except `Seed` to the ranked rules. To play a ranked battle, use the `Postal` tab.
+- `Use Ranked Rules`: sets everything except `Seed` to the ranked rules. To play a ranked battle, use `The Hill`.
 
 ## Reading The Display
 - `Core Memory` shows every cell. Red cells belong to Warrior A and teal cells to Warrior B; darker ones hold `DAT`, usually bombs.

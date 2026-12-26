@@ -101,12 +101,6 @@ h2 {
   gap: 0.38rem;
 }
 
-.hero-nav {
-  display: grid;
-  justify-items: end;
-  gap: 0.28rem;
-}
-
 .tab-btn {
   border: 1px solid var(--line);
   background: #161a1b;
@@ -117,6 +111,7 @@ h2 {
   font-size: 0.79rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -549,36 +544,8 @@ button:hover,
   gap: 0.5rem;
 }
 
-.config-subtabs {
-  margin-top: 0;
-  display: none;
-  gap: 0.4rem;
-  justify-content: flex-end;
-}
-
-.config-subtabs .tab-btn {
-  padding: 0.2rem 0.42rem;
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
-  border-radius: 4px;
-  line-height: 1.1;
-}
-
-.config-subtabs.is-visible {
-  display: flex;
-}
-
-.field[hidden],
-.config-subtabs[hidden] {
+.field[hidden] {
   display: none !important;
-}
-
-.config-pane {
-  display: none;
-}
-
-.config-pane.is-active {
-  display: block;
 }
 
 .span-all {
@@ -647,6 +614,7 @@ button:hover,
   text-align: center;
 }
 
+.hint a,
 .site-footer a {
   color: var(--accent-2);
 }
@@ -806,14 +774,6 @@ button:hover,
   }
 
   .top-tabs {
-    justify-content: flex-start;
-  }
-
-  .hero-nav {
-    justify-items: start;
-  }
-
-  .config-subtabs {
     justify-content: flex-start;
   }
 
