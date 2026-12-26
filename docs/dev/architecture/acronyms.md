@@ -1,6 +1,6 @@
 # QUARREL Acronyms And Lore Texture
 
-Status: active naming/lore scratchpad.
+Status: active naming/lore scratchpad. Apart from QUARREL itself, none of these names appear in the app yet.
 Audience: writers and product contributors.
 
 ## Usage Guardrails
@@ -26,7 +26,7 @@ QUICKMATCH     Instant matchmaking.
 
 --
 
-## In UI:
+## In UI (ideas):
 
 ### QUICKMATCH
 Find a random opponent
@@ -48,7 +48,7 @@ Issued by: Northwestern Office of Quantified Unmanned Algorithmic Retaliation Ta
 important design rule: the acronym expansions should not be required to understand the game. They should be reward texture. People who like the joke will keep opening the panels.
 
 ## BACKRONYMS
-We're going to backronym terms from the original variants using combinatorics of a pool of words is possible.  Some examples:
+We're going to backronym terms from the original variants using combinatorics of a pool of words if possible. Some examples:
 
 ### WARRIOR
 - War Algorithm for Redcode Runtime Instructional Offensive Recursion
@@ -57,7 +57,7 @@ We're going to backronym terms from the original variants using combinatorics of
 - Wartime Automated Recreational Robot Intelligence Operations Runtime
 - Weaponized Algorithmic Raider for Runtime Intrusion and Occupation of Registers
 
-## Mythos ifrastructure:
+## Mythos infrastructure:
 - BRAIN-FARTS, Tx, Inc.
 Big Redundant AI Network For Augmented Reality Tactical Systems
 - WARRIOR Labs

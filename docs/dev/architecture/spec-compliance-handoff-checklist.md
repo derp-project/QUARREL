@@ -9,10 +9,12 @@ Use this checklist for any future parser/assembler/VM ruleset work.
 
 ## 2) Touch The Right Code Paths
 - Instruction-set definition: `src/simulator/instructionSets.js`
-- Parser/preprocess: `src/redcode-parser/parser.js`
-- Assembler/symbol resolution: `src/redcode-parser/assembler.js`
-- Runtime semantics: `src/mars-vm/addressing.js`, `src/mars-vm/opcodeHandlers.js`, `src/mars-vm/vm.js`
-- Adapter contract flow (if needed): `src/modes/adapters/*`, `src/live/service.js`
+- Parser/preprocess: `src/redcode-parser/parser.js`, `src/redcode-parser/preprocess.js`
+- Assembler/symbol resolution: `src/redcode-parser/assembler.js`, `src/redcode-parser/expression.js`
+- Runtime semantics: `src/mars-vm/addressing.js`, `src/mars-vm/opcodeHandlers.js`, `src/mars-vm/scheduler.js`, `src/mars-vm/vm.js`
+- New instruction set, profile or start policy: also `src/contracts/v1/validators.js` and `getSettings()` in `src/main.js`
+- Ranked play: `src/simulator/rulesets.js`, `src/ranked/hill.js`, `src/live/service.js`
+- If an existing match could end differently, bump `SIMULATOR_VERSION` in `src/simulator/types.js`
 
 ## 3) Required Test Updates
 - Add or update tagged coverage in `tests/specComplianceBuckets.test.js`.
@@ -22,8 +24,9 @@ Use this checklist for any future parser/assembler/VM ruleset work.
   - `tests/marsVmOpcodes.test.js`
   - `tests/marsVmModifiers.test.js`
   - `tests/instructionSets.test.js`
-- If runtime behavior changes materially, update `tests/goldenTraces.test.js` fixtures.
-- If contract payloads can change, re-run parity in `tests/parity.test.js`.
+- `tests/pmarsConformance.test.js` must pass unchanged. If it fails, fix the simulator, not the fixture.
+- If a trace was meant to change, rewrite the golden fixtures with `UPDATE_GOLDEN=1 npm test -- tests/goldenTraces.test.js`.
+- If contract payloads can change, check `tests/contracts.test.js` and `tests/parity.test.js`.
 
 ## 4) Required Doc Updates
 - Update `spec-compliance-matrix.md` row statuses/evidence.
@@ -32,5 +35,5 @@ Use this checklist for any future parser/assembler/VM ruleset work.
 
 ## 5) Verification Gate
 1. Run `npm test`.
-2. Confirm no accidental writes to committed live data paths.
+2. Run `git status --short` and confirm `live-data/` is unchanged.
 3. Confirm changed matrix rows have matching CI-visible tests.

@@ -1,44 +1,39 @@
-# Live Deployment Notes (Alpha)
+# Run Your Own Live Server
 
-Topology: `apache/nginx` edge + Live API + Live worker.
+Audience: developers.
 
-## Reference Topology
-1. Edge (`apache` or `nginx`)
-- Terminates TLS
-- Serves built frontend (`dist/`)
-- Reverse proxies `/api/live/*` to Live API service
-- Applies coarse request rate limits
+Live is an experimental mode that uses a server instead of GitHub. Nobody hosts one. This page gets one running on your own machine; [Live alpha](../../user/live-alpha.md) covers the browser side.
 
-2. Live API service
-- Command: `npm run live:server`
-- Default bind: `127.0.0.1:8787`
-- Handles submission, queueing, status, leaderboard, replay read APIs
+**Don't put it on the internet.** It has no logins, so it only accepts connections from your own machine. The [security notes](../security/live-security-baseline.md) list what else is missing.
 
-3. Live worker service
-- Command: `npm run live:worker`
-- Processes queued jobs from `live-data/db.json`
-- Can be run on cron/systemd interval for alpha
+## Start It
+Keep the data outside the repository, because `live-data/` is tracked by Git:
 
-## Example nginx Snippet
-```nginx
-location /api/live/ {
-  proxy_pass http://127.0.0.1:8787;
-  proxy_set_header Host $host;
-  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-}
+```sh
+export QUARREL_LIVE_DATA_DIR="$HOME/quarrel-live"
+npm run live:init
+LIVE_ENABLE_PROCESS_ENDPOINT=1 npm run live:server
 ```
 
-## Minimal Runbook
-1. Initialize store: `npm run live:init`
-2. Start API: `npm run live:server`
-3. Start worker loop (external scheduler or repeated invocation):
-- e.g. run `npm run live:worker` every few seconds/minutes in alpha
-4. Monitor:
-- API health: `GET /api/live/health`
-- queue depth via health stats
+Check it with `curl http://127.0.0.1:8787/api/live/health`. Then run `npm run dev` in another terminal, turn on Live in the browser, and click `Use Ranked Rules`: the server refuses any other settings.
 
-## Notes
-- For alpha simplicity, datastore is file-backed (`live-data/db.json`).
-- Move to transactional DB before larger-scale public rollout.
-- For browser testing, see `docs/user/live-alpha.md`.
-- For exact Live env vars and browser localStorage keys, see `docs/dev/product/config-reference.md`.
+## Who Plays The Matches
+A submitted match waits in a queue until something plays it:
+
+- With `LIVE_ENABLE_PROCESS_ENDPOINT=1`, the browser asks the server to play the next match as soon as it has queued one.
+- `npm run live:worker` plays up to 20 waiting matches and exits. Run it from a terminal with the same `QUARREL_LIVE_DATA_DIR`. It isn't a daemon, and the browser gives up after a few seconds, so on its own it suits scripts that call the API better than the page.
+
+Avoid running the worker while the server is busy. Both rewrite the same `db.json` without locking, so one can undo the other's changes.
+
+## Endpoints
+| Request | Purpose |
+| --- | --- |
+| `GET /api/live/health` | Counts of warriors, matches and jobs |
+| `POST /api/live/warriors` | Submit a warrior |
+| `POST /api/live/matches` | Queue a match |
+| `GET /api/live/matches/<matchId>` | Status and result |
+| `GET /api/live/replays/<matchId>` | Replay |
+| `GET /api/live/leaderboard` | Ratings |
+| `POST /api/live/jobs/process-one` | Play the next match, if enabled |
+
+Payloads are described in [contracts](../../dev/architecture/contracts-v1.md), and environment variables in the [config reference](../../dev/product/config-reference.md#live-environment-variables).

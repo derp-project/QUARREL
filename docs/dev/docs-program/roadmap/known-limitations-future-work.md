@@ -1,34 +1,20 @@
 # Known Limitations And Future Work
 
 Audience: players, admins, and developers.
-Purpose: centralize mode-specific constraints and planned improvements.
+Purpose: list possible improvements. Current limits are in [System Status](../../product/system-status.md).
 
 Status date: 2026-12-26.
 
-## Postal Mode
-
-### Current Limitations
-See [system status](../../product/system-status.md#postal-known-limits).
-
-### Planned Work
-- Trial run on the real repository.
+## Postal
 - Links that open a specific battle, so replies can point to them.
 - A tool to replay the whole hill after a simulator change.
 
-## Live Alpha Mode
+## Live
+Nobody is working towards a public Live server, and no date is planned. One would first need:
+- Authentication and abuse controls.
+- A database that several processes can share.
+- Reliable job processing and monitoring.
+- Safe deployment defaults, including restricted CORS.
 
-### Current Limitations
-- Disabled by default behind local feature flag.
-- File-backed datastore (`live-data/db.json`) is not production-grade.
-- AuthN/AuthZ and strict rate-limit defenses are incomplete.
-- CORS is permissive for alpha testing.
-
-### Planned Work
-- Replace file datastore with durable multi-user backend.
-- Add strong auth and operator-level abuse controls.
-- Add production-safe job processing and observability standards.
-- Harden deployment defaults and provide immutable config baselines.
-
-## Documentation Follow-Ups
-- Update user/admin onboarding once Live mode exits alpha gate.
-- Keep `docs/dev/product/system-status.md` and `docs/dev/product/feature-coverage-matrix.md` synchronized with implementation changes.
+## Simulator
+See [Spec Compliance Deferred Items](../../architecture/spec-compliance-deferred-items.md) and the [ICWS94 Extensions epic](../../epic-icws94-ext.md).

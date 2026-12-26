@@ -19,10 +19,10 @@ Players authenticate to GitHub, not to QUARREL. The page stores no credentials.
 - Replies quote errors only inside a code block, and refer to warriors by a restricted form of their name.
 
 ## Checking The Referee
-Every record names both warriors' commits and hashes, the seed and the simulator version. Anyone can re-run any round, and the page does so before playing one. The seed is chosen after the warrior is committed, and is pushed before the battles begin.
+Every record names both warriors' commits and hashes, the seed and the simulator version. Anyone can re-run any round, and the page does so before playing one. The seed is chosen after the warrior is submitted, and both are pushed before the battles begin.
 
 This proves the battles were played as recorded. It doesn't prove the seed was random, or stop someone with write access from rewriting the branch; the public history is the safeguard there.
 
 ## Known Weak Spots
 - One person with several accounts can hold more places than the per-owner limit, or lose on purpose to help a friend.
-- The workflow's token can write to `main` unless branch protection stops it.
+- The workflow's token can write to `main` unless branch protection stops it. This repository's `main` is protected; a fork has to [set that up](../setup/github-ops-bootstrap.md#first-time-setup).

@@ -67,3 +67,9 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 ## 2026-12-26 - Launch
 - Rewrote the README for players: what Core War is, how playing by mail works, and a link to the game.
 - The page now reads the hill from GitHub's API, so new results show up within about a minute.
+
+## 2026-12-26 - Accuracy Pass
+- The docs now describe the public repository, the running hill, and Live as experimental code with no server.
+- The Live server now listens on `127.0.0.1` only. Before, it accepted connections from the whole network.
+- The page header says what the game is, and Live is labeled `(experimental)`.
+- Replaced AI product names with neutral wording, and marked the May 2026 reviews as dated records.

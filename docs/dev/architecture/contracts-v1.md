@@ -1,12 +1,12 @@
 # QUARREL Contracts v1
 
-These payloads are used by Live mode. Postal records are described in [ADR 0002](./adr/0002-postal-hill-and-issue-intake.md#data-on-the-ladder-branch).
+These payloads are used by Live mode. Postal records also carry `contractVersion: "v1"`, but have their own shapes: see [ADR 0002](./adr/0002-postal-hill-and-issue-intake.md#data-on-the-ladder-branch).
 
-Status: frozen for Sprint 4 foundation work.
+Status: frozen. `src/contracts/v1/validators.js` enforces them.
 
 ## Versioning Rules
 - `contractVersion` is required on all payloads.
-- v1 payloads must be backward-stable within the MVP phase.
+- v1 payloads must stay backward-compatible. A breaking change needs a new version.
 - Additive fields are allowed only if existing fields remain semantics-compatible.
 
 ## IDs
@@ -61,8 +61,11 @@ Settings:
 - `processLimit`: integer >= 1
 - `maxLength` (optional): integer >= 1, most instructions per warrior; defaults to half the core
 - `minDistance` (optional): integer from `maxLength` to half of `coreSize`, least cells between randomized starts; requires `maxLength`
+- `instructionSet` (optional): `"cwg-84" | "icws-94"`
+- `instructionProfile` (optional): `"default" | "94nop"`; `94nop` requires `icws-94`
+- `startPolicy` (optional): `"deterministic-fixed" | "seeded-randomized"`
 
-Ranked matches must set `rulesetVersion` to `koth-94nop` and use exactly the settings of `RANKED_RULESET` in `src/simulator/rulesets.js`.
+Live matches must set `rulesetVersion` to `koth-94nop` and use exactly the settings of `RANKED_RULESET` in `src/simulator/rulesets.js`.
 
 Warrior refs:
 - `warriorId`: string

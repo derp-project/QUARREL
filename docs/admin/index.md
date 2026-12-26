@@ -1,22 +1,23 @@
 # QUARREL Admin Docs
 
-Operational docs for setup, security, playtest operations, and governance.
+For whoever runs this repository, or a fork with its own hill.
 
 ## Setup
-- [GitHub Ops Bootstrap](./setup/github-ops-bootstrap.md)
-- [Live Deployment](./setup/live-deployment.md)
-- [Postal Repo Layout](./setup/postal-repo-layout.md)
+- [Set Up The Hill On GitHub](./setup/github-ops-bootstrap.md)
+- [Postal Repository Layout](./setup/postal-repo-layout.md)
 
 ## Security
-- [Postal Auth Trust Model](./security/postal-auth-trust-model.md)
-- [Live Security Baseline](./security/live-security-baseline.md)
+- [Postal Trust Model](./security/postal-auth-trust-model.md)
 
 ## Operations
-- [Playtest Checklist](./operations/playtest-checklist.md)
+- [Postal Operator Checklist](./operations/playtest-checklist.md)
 - [Troubleshooting](./operations/troubleshooting.md)
-- [Observability](./operations/observability.md)
-- [Replay Durability](./operations/replay-durability.md)
-- [Seasonal Versioning](./operations/seasonal-versioning.md)
+- [Watching Postal](./operations/observability.md)
+- [Battle Records](./operations/replay-durability.md)
+- [Hill History](./operations/seasonal-versioning.md)
 
-## Governance
-- [Live Alpha Rollback](./governance/live-alpha-rollback.md)
+## Live (Experimental)
+Live is code you can run on your own machine. There is no hosted server.
+- [Run Your Own Live Server](./setup/live-deployment.md)
+- [Live Security Notes](./security/live-security-baseline.md)
+- [Stopping A Live Server](./governance/live-alpha-rollback.md)

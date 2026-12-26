@@ -1,76 +1,39 @@
-# QUARREL Dual-Mode Architecture
+# QUARREL Mode Architecture
 
-Status: accepted for MVP direction.
+Status: accepted. Postal is running; Live is experimental code with no server.
 
 ## Product Statement
-QUARREL is one product with one deterministic simulator core and one replay UI, exposed through two execution modes:
-- Postal Mode (primary): GitHub-native asynchronous ladder
-- Live Mode (stretch): low-latency server-authoritative ladder
-
-Neither mode is a toy. They share contracts and replay semantics.
+QUARREL is one product with one deterministic simulator core and one playback UI, exposed through three modes:
+- **Local**: plays a match in the browser, unranked.
+- **Postal** (primary): a ranked hill, with GitHub as the backend.
+- **Live** (experimental): a ranked ladder behind an HTTP API, for development on your own machine.
 
 ## Non-Negotiables
 - Determinism is the core brand promise.
-- Client execution is visual-only; ranked truth comes from authoritative execution.
-- Core simulation package is transport-agnostic and side-effect free.
-- Mode adapters are thin orchestration layers over the same contracts.
-
-## Shared Contracts
-- WarriorSubmission: identity + source + metadata + content hash
-- MatchSpec: warrior refs + settings + seed + ruleset version
-- MatchResult: winner + reason + cycles + simulator version + signatures/hashes
-- ReplayRef: immutable pointer to trace payload + integrity hash
-- LeaderboardEntry: rating + W/L/D + updated timestamp
+- The browser is never the source of a ranked result. It can only re-run one to check it.
+- The simulator core knows nothing about modes or networks and has no side effects.
+- Mode adapters are thin orchestration layers over the same core.
+- Every ranked result records its simulator version.
 
 ## Adapter Boundary
-The frontend consumes a mode adapter with these capabilities:
-- `submitWarrior(draft)`
+The page uses a mode adapter from `src/modes/adapters/` with these methods:
+- `compileAndRunFromEditor({ warriorA, warriorB, settings, seed })`
+- `submitWarrior(submission)`
 - `requestMatch(spec)`
 - `getMatchStatus(matchId)`
 - `getReplay(matchId)`
 - `getLeaderboard()`
 
-## Postal Mode (Primary)
-Execution path:
-- Player submits a warrior by opening a GitHub issue
-- A workflow plays it against everyone on the hill and pushes the results
-- The page reads the hill and re-runs any battle to verify it
+Problems come back as `{ ok: false, errors: [...] }`; that includes methods a mode doesn't support. `compileAndRunFromEditor` and `getReplay` return a `player` for the playback UI.
 
-See [ADR 0002](./adr/0002-postal-hill-and-issue-intake.md).
+## Postal Mode
+A player submits a warrior by opening a GitHub issue. A workflow plays it against everyone on the hill and pushes the results, and the page reads them and re-runs any battle to verify it. [ADR 0002](./adr/0002-postal-hill-and-issue-intake.md) covers the data, scoring and consequences; [Postal Adapter](./postal-adapter-config.md) covers the browser side.
 
-Strengths:
-- Zero always-on backend requirement
-- Full audit trail
-- Novel gameplay meta loop for developers
+- Strengths: no server to run, and a public record of everything.
+- Tradeoffs: replies take minutes, and GitHub's limits apply.
 
-Tradeoffs:
-- Slower feedback loop
-- Queue latency and workflow limits
-- UX must make waiting feel intentional, not broken
+## Live Mode
+The page sends warriors and a match request to `src/live/server.js`, which queues a job. The job runs in `scripts/live/worker.mjs`, which empties the queue and exits, or in the server itself if its process endpoint is enabled. The page polls for the result, then re-runs the replay to verify it. Payloads follow [Contracts v1](./contracts-v1.md).
 
-## Live Mode (Stretch)
-Execution path:
-- User submits warrior to API
-- API enqueues deterministic match jobs
-- Worker executes authoritative matches
-- UI receives progress via polling/SSE/WebSocket
-
-Strengths:
-- Fast iteration and better spectator flow
-- Lower perceived friction
-
-Tradeoffs:
-- Infra burden (API/queue/db/ops)
-- Abuse prevention and cost concerns
-
-## Risks and Objections (Speak Now)
-- GitHub rate limits and Actions concurrency can bottleneck Postal Mode.
-- If contracts are not locked early, dual-mode parity will drift.
-- Ladder integrity needs strict version pinning of simulator/runtime in CI.
-
-## Recommendations
-- Build Postal Mode as launch path, not side path.
-- Freeze v1 contracts before heavy UI work.
-- Version simulator outputs and include checksum in all match results.
-- Store a local cache/index of replays to survive artifact expiry.
-- Keep Live Mode behind a feature flag until parity tests pass.
+- Strengths: results in seconds.
+- Tradeoffs: someone has to run, secure and pay for a server. The code has no authentication and keeps its data in one JSON file, so don't expose it.

@@ -43,9 +43,8 @@ app.innerHTML = `
   <main class="shell">
     <header class="hero">
       <div>
-        <p class="eyebrow">QUARREL MVP</p>
+        <p class="eyebrow">QUARREL: Core War, played by mail</p>
         <h1>Redcode Arena</h1>
-<!-- //        <p class="lede">Deterministic duel playback with a compact, old-school arena debugger.</p> // -->
       </div>
       <div class="hero-nav">
         <nav class="top-tabs" aria-label="Primary views">
@@ -645,7 +644,7 @@ function initModeSelector() {
       if (!modeFlags.visible) return;
       const option = document.createElement('option');
       option.value = mode;
-      option.textContent = modeFlags.enabled ? adapter.name : `${adapter.name} (coming soon)`;
+      option.textContent = modeFlags.enabled ? adapter.name : `${adapter.name} (experimental)`;
       option.disabled = !modeFlags.enabled;
       if (mode === state.activeMode) option.selected = true;
       els.modeSelect.append(option);

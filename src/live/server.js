@@ -165,7 +165,8 @@ export function startLiveServer() {
     }
   });
 
-  server.listen(PORT, () => {
+  // There is no authentication, so stay unreachable from other machines.
+  server.listen(PORT, '127.0.0.1', () => {
     // eslint-disable-next-line no-console
     console.log(`[live-server] listening on http://127.0.0.1:${PORT}`);
   });
