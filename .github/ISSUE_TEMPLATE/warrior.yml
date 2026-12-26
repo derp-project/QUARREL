@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         The referee checks your warrior, plays it against everyone on the hill, and replies here. It fights under your GitHub name.
-        Your warrior needs a `;name` line. Using the name of a warrior you already have on the hill replaces it.
+        Your warrior needs a `;name` line. To retire one of yours from the hill first, add a line such as `;kill Old Name`.
         Everything here is public, and the source is kept with the results.
   - type: textarea
     id: source

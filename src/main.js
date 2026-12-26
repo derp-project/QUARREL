@@ -60,7 +60,7 @@ app.innerHTML = `
         <p id="postal-hill-meta" class="hint">Loading the hill...</p>
         <div class="hill-scroll">
           <table class="hill-table">
-            <thead><tr><th>#</th><th>Warrior</th><th>Player</th><th>Score</th><th>Won</th><th>Lost</th><th>Drawn</th><th>Submission</th></tr></thead>
+            <thead><tr><th>#</th><th>Warrior</th><th>Player</th><th>Score</th><th title="Successful challenges survived. A new version starts at 0.">Age</th><th>Won</th><th>Lost</th><th>Drawn</th><th>Submission</th></tr></thead>
             <tbody id="postal-hill"></tbody>
           </table>
         </div>
@@ -1038,12 +1038,16 @@ async function submitChosenWarrior() {
   const steps = [opened ? 'GitHub opened in a new tab.' : `Your browser blocked the new tab. Open this link:\n${response.url}`];
   if (response.prefilled) steps.push('Check that your warrior is filled in, then create the issue.');
   else steps.push(`It is too long to fill in for you. Paste it into "Warrior source"${copied ? '; it is on your clipboard' : ''}, then create the issue.`);
+  const { all, names } = response.kills;
+  if (all || names.length > 0) {
+    steps.push(`Its ;kill line retires ${all ? 'all your warriors' : names.join(', ')} first, even if this one doesn't make the hill.`);
+  }
   setPostalDiagnostics(`${response.name} passed the ranked checks. ${steps.join(' ')}`);
 }
 
 function hillRow(entry) {
   const row = document.createElement('tr');
-  const cells = [entry.rank, entry.name, entry.ownerLogin, entry.score, entry.wins, entry.losses, entry.draws, `#${entry.issue}`];
+  const cells = [entry.rank, entry.name, entry.ownerLogin, entry.score, entry.age ?? '-', entry.wins, entry.losses, entry.draws, `#${entry.issue}`];
   row.append(
     ...cells.map((value) => {
       const cell = document.createElement('td');

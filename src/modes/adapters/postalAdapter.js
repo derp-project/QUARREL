@@ -1,5 +1,5 @@
 import { countResults, findPairing, openRound, parseBattleId, recordPath } from '../../ranked/hill.js';
-import { checkWarrior, warriorName } from '../../ranked/submission.js';
+import { checkWarrior, warriorName, warriorKills } from '../../ranked/submission.js';
 
 /** Where Postal lives unless this browser is set to use a fork. */
 export const POSTAL_HOME = Object.freeze({ owner: 'derp-project', repo: 'QUARREL', branch: 'ladder' });
@@ -93,7 +93,7 @@ export function createPostalAdapter() {
       const fields = { template: 'warrior.yml', title: `Warrior: ${finalName}` };
       const full = link({ ...fields, source: named });
       const prefilled = full.length <= MAX_LINK_LENGTH;
-      return { ok: true, name: finalName, source: named, prefilled, url: prefilled ? full : link(fields) };
+      return { ok: true, name: finalName, source: named, kills: warriorKills(named), prefilled, url: prefilled ? full : link(fields) };
     }),
 
     async requestMatch() {

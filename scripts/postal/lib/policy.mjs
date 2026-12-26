@@ -4,7 +4,7 @@ const DEFAULT_POLICY = Object.freeze({
   hillSize: 20,
   roundsPerPairing: 100,
   maxWarriorSourceBytes: 20000,
-  maxWarriorsPerOwner: 3,
+  maxWarriorsPerOwner: 5,
   maxSubmissionsPerOwnerDay: 5
 });
 

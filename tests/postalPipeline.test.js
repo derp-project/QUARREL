@@ -149,16 +149,58 @@ test('a newcomer pushes off the lowest warrior, and loses ties', async (t) => {
   assert.match(second.replies[0], /pushed off `bob\/target`/);
 });
 
-test('a new version replaces the old one but leaves its battles watchable', async (t) => {
+test('a player can retire a warrior with ;kill, and its battles stay watchable', async (t) => {
   const postal = await makePostal(t);
   postal.open(ALICE, asForm(DWARF));
   postal.open(BOB, asForm(TARGET));
-  postal.open(ALICE, asForm(DWARF.replace('ADD', 'NOP\nADD')));
   await postal.succeed();
-  assert.deepEqual(postal.read('hill.json').entries.map((entry) => entry.issue).sort(), [2, 3]);
-  assert.deepEqual(postal.read('challenges/0/3.json').pairings.map((pairing) => pairing.opponent.issue), [2]);
-  const opened = await browseRemote(t, postal).getReplay('2.1.1');
-  assert.deepEqual(opened.errors, undefined);
+  const second = postal.open(ALICE, asForm(`;kill dwarf\n${DWARF.replace('ADD', 'NOP\nADD')}`));
+  await postal.succeed();
+  const settled = postal.read('hill.json').entries;
+  assert.deepEqual(settled.map(({ issue }) => issue).sort(), [2, 3]);
+  assert.match(second.replies[0], /Retired first, as you asked: `alice\/dwarf`/);
+  assert.deepEqual(postal.read('challenges/0/3.json').pairings.map(({ opponent }) => opponent.issue), [2]);
+  assert.equal((await browseRemote(t, postal).getReplay('2.1.1')).ok, true);
+
+  // A run that died after admitting the warrior still retires what was asked, whatever the issue says now.
+  postal.git('update-ref', 'refs/heads/ladder', 'ladder~1');
+  Object.assign(second, { state: 'open', body: asForm(IMP) });
+  await postal.succeed();
+  assert.deepEqual(postal.read('hill.json').entries, settled);
+});
+
+test('a retired warrior is gone even if the new one falls short, but a rejected one retires nobody', async (t) => {
+  const postal = await makePostal(t, { hillSize: 2 });
+  const idle = (name, extra) => `;name ${name}\n${extra}\n${'JMP 1\n'.repeat(4)}JMP -4`;
+  postal.open(ALICE, asForm(DWARF));
+  postal.open(BOB, asForm(TARGET));
+  await postal.succeed();
+  const broken = postal.open(ALICE, asForm(';kill\n;name Broken\nNOT REDCODE'));
+  const stranger = postal.open(CAROL, asForm(idle('Idle', ';kill Dwarf')));
+  await postal.succeed();
+  assert.match(broken.replies[0], /Nothing on the hill has changed/);
+  assert.match(stranger.replies[0], /";kill Dwarf" doesn't match a warrior of yours on the hill \(none\)/);
+  assert.deepEqual(postal.standings(), ['alice/dwarf', 'bob/target']);
+
+  postal.open(CAROL, asForm(DWARF.replace('Dwarf', 'Other').replace('ADD', 'NOP\nADD')));
+  await postal.succeed();
+  const members = postal.standings();
+  assert.ok(members.includes('alice/dwarf') && members.includes('Carol-C/other'));
+  postal.open(ALICE, asForm(idle('Weak', ';kill')));
+  await postal.succeed();
+  assert.deepEqual(postal.standings(), ['Carol-C/other', 'alice/weak']);
+});
+
+test('age counts the successful challenges a warrior has survived', async (t) => {
+  const postal = await makePostal(t, { hillSize: 2 });
+  const ages = () => Object.fromEntries(postal.read('hill.json').entries.map(({ name, age }) => [name, age]));
+  postal.open(ALICE, asForm(DWARF));
+  postal.open(BOB, asForm(TARGET));
+  await postal.succeed();
+  assert.deepEqual(ages(), { Dwarf: 1, Target: 0 });
+  postal.open(CAROL, asForm(`;name Idle\n${'JMP 1\n'.repeat(4)}JMP -4`));
+  await postal.succeed();
+  assert.deepEqual(ages(), { Dwarf: 1, Target: 0 });
 });
 
 test('bad submissions are explained and never reach the ladder branch', async (t) => {
@@ -171,8 +213,9 @@ test('bad submissions are explained and never reach the ladder branch', async (t
     [postal.open(BOB, asForm(`;name Big\nMOV 0, 1\n${';'.repeat(20000)}`)), /the limit is 20000/],
     [postal.open(BOB, asForm(DWARF.replace('Dwarf', 'Mine ; honest'))), /already on the hill as alice\/dwarf/],
     [postal.open({ id: 9, login: 'some[bot]', type: 'Bot' }, asForm(IMP)), /Only personal/],
-    [postal.open(ALICE, asForm(IMP)), /already have 1 warriors on the hill \(dwarf\)/],
-    [postal.open(ALICE, asForm(DWARF.replace('ADD', 'NOP\nADD'))), /#1 of 1/],
+    [postal.open(ALICE, asForm(IMP)), /already have 1 warriors on the hill \(dwarf\), which is the limit[^]*;kill Dwarf/],
+    [postal.open(ALICE, asForm(DWARF.replace('ADD', 'NOP\nADD'))), /already have a warrior called dwarf[^]*;kill Dwarf/],
+    [postal.open(ALICE, asForm(DWARF.replace('ADD', ';kill Dwarf\nNOP\nADD'))), /#1 of 1/],
     [postal.open(ALICE, asForm(DWARF)), /2 warriors in 24 hours/]
   ];
   const { code, stderr } = await postal.run();
@@ -184,7 +227,7 @@ test('bad submissions are explained and never reach the ladder branch', async (t
   }
   assert.deepEqual(postal.git('ls-tree', '-r', '--name-only', 'ladder', 'submissions/').trim().split('\n'), [
     'submissions/0/1.json',
-    'submissions/0/9.json'
+    'submissions/0/10.json'
   ]);
 });
 
