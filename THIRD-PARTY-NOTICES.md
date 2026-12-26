@@ -10,7 +10,7 @@ QUARREL's own code and documentation are under the [MIT License](./LICENSE). The
 - Changes: none
 
 ## Vite project template
-- Files: `public/favicon.svg`, `public/icons.svg` and the copies in `public/public/`
+- Files: `public/icons.svg`, `public/public/favicon.svg`, `public/public/icons.svg`
 - Copyright (c) 2019-present, VoidZero Inc. and Vite contributors
 - License: MIT
 
