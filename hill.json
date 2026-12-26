@@ -2,11 +2,27 @@
   "contractVersion": "v1",
   "ladderId": "postal-main",
   "rulesetVersion": "koth-94nop",
-  "updatedAt": "2026-12-26T21:15:39.692Z",
+  "updatedAt": "2026-12-26T21:19:29.467Z",
   "hillSize": 20,
   "entries": [
     {
       "rank": 1,
+      "issue": 23,
+      "ownerId": 916540,
+      "ownerLogin": "jmasseo",
+      "warriorId": "phase-407",
+      "name": "Phase 407",
+      "sourceSha256": "f650e4bf9c73808cc80952398189f45e21156c04b5d4575e500e5a6212b64ed5",
+      "path": "warriors/jmasseo/phase-407.red",
+      "commit": "8de1a08c2d5b5760d934f402724043d90f822d51",
+      "score": 249,
+      "wins": 248,
+      "losses": 49,
+      "draws": 3,
+      "age": 0
+    },
+    {
+      "rank": 2,
       "issue": 18,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -15,27 +31,11 @@
       "sourceSha256": "3ca411c399ea7696b6e3b9eeded14241fe544b23c4c9d919c4bd60de209bd62e",
       "path": "warriors/scottvr/agony-2-4b.red",
       "commit": "de679cf9c92b992d25668ba4954e955fc9118560",
-      "score": 247.67,
-      "wins": 244,
-      "losses": 45,
-      "draws": 11,
-      "age": 2
-    },
-    {
-      "rank": 2,
-      "issue": 21,
-      "ownerId": 916540,
-      "ownerLogin": "jmasseo",
-      "warriorId": "multitune",
-      "name": "MultiTune",
-      "sourceSha256": "eaa818b3681702df1f4e318e5338cc8220ba5517048f74c502363d56de08558d",
-      "path": "warriors/jmasseo/multitune.red",
-      "commit": "a0df9869f18ad01c40db3363f67785a8e43eb0ee",
-      "score": 240,
-      "wins": 237,
-      "losses": 54,
-      "draws": 9,
-      "age": 0
+      "score": 215.67,
+      "wins": 214,
+      "losses": 81,
+      "draws": 5,
+      "age": 3
     },
     {
       "rank": 3,
@@ -47,11 +47,11 @@
       "sourceSha256": "eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3",
       "path": "warriors/scottvr/photocopier.red",
       "commit": "b5a920294f7709e89de6e4c7a651c4fad24205a4",
-      "score": 108.67,
-      "wins": 108,
-      "losses": 190,
+      "score": 133.67,
+      "wins": 133,
+      "losses": 165,
       "draws": 2,
-      "age": 5
+      "age": 6
     },
     {
       "rank": 4,
@@ -67,7 +67,7 @@
       "wins": 0,
       "losses": 300,
       "draws": 0,
-      "age": 1
+      "age": 2
     }
   ]
 }
