@@ -86,10 +86,13 @@ app.innerHTML = `
         <p id="postal-pairing" class="hint"></p>
         <h2>Send A Warrior</h2>
         <p class="hint">Submitting opens a GitHub issue for you to post; the referee then plays your warrior against everyone on the hill and replies there. You need a GitHub account, but QUARREL never asks for access to it.</p>
-        <p class="hint"><span id="postal-loaded"></span> Change them in the <a href="#workshop">Workshop</a>.</p>
-        <div class="library-actions">
-          <button id="postal-submit-a" class="primary">Submit Warrior A</button>
-          <button id="postal-submit-b" class="primary">Submit Warrior B</button>
+        <p class="hint">Write, edit and save warriors in the <a href="#workshop">Workshop</a>.</p>
+        <div class="postal-grid">
+          <div class="field">
+            <label for="postal-choice">Your Warrior</label>
+            <select id="postal-choice"></select>
+          </div>
+          <button id="postal-submit" class="primary">Submit To The Hill</button>
         </div>
         <pre id="postal-diagnostics" class="diagnostics"></pre>
         <details class="postal-advanced">
@@ -346,9 +349,8 @@ const libraryEls = {
 };
 
 const postalEls = {
-  submitA: document.querySelector('#postal-submit-a'),
-  submitB: document.querySelector('#postal-submit-b'),
-  loaded: document.querySelector('#postal-loaded'),
+  choice: document.querySelector('#postal-choice'),
+  submit: document.querySelector('#postal-submit'),
   refresh: document.querySelector('#postal-refresh'),
   hillMeta: document.querySelector('#postal-hill-meta'),
   hill: document.querySelector('#postal-hill'),
@@ -510,7 +512,7 @@ function showTab(tab) {
   els.tabPages.forEach((page) => page.classList.toggle('is-active', page.dataset.tabPage === tab));
   if (tab === 'arena') layoutArena();
   if (tab === 'hill') {
-    showLoadedWarriors();
+    renderSendChoices();
     if (!state.hillLoaded) void refreshHill();
   }
 }
@@ -989,12 +991,42 @@ function savePostalConfigFromInputs() {
   window.localStorage.setItem('quarrel.live.alpha', postalEls.liveAlphaEnabled.value === '1' ? '1' : '0');
 }
 
-async function submitFromSlot(slot) {
+const EDITOR_CHOICES = { 'editor-a': 'A', 'editor-b': 'B' };
+
+function editorDraft(slot) {
   const [name, source] = slot === 'A' ? [els.nameA, els.srcA] : [els.nameB, els.srcB];
-  const response = await state.adapters.postal.submitWarrior({
-    name: name.value.trim() || `Warrior ${slot}`,
-    source: source.value
-  });
+  return { name: name.value.trim() || `Warrior ${slot}`, source: source.value };
+}
+
+/** Lists the warriors that can be sent: the ones in the editors, then the player's other saved ones. */
+function renderSendChoices() {
+  const { choice } = postalEls;
+  const chosen = choice.value;
+  const editors = Object.entries(EDITOR_CHOICES).map(([value, slot]) => ({ value, slot, ...editorDraft(slot) }));
+  // A saved warrior that is open in an editor may have newer changes there, so offer only that version.
+  const isOpen = ({ id, name }) => editors.some((editor) => state.slotWarriorIds[editor.slot] === id && editor.name === name);
+  const saved = state.library.warriors.filter((warrior) => !warrior.builtIn && !isOpen(warrior));
+
+  const group = (label, options) => {
+    const element = document.createElement('optgroup');
+    element.label = label;
+    element.append(...options);
+    return element;
+  };
+  choice.replaceChildren(
+    group('In the Workshop editors', editors.map(({ value, slot, name }) => new Option(`${name} (Warrior ${slot})`, value)))
+  );
+  if (saved.length > 0) {
+    choice.append(group('Your saved warriors', saved.map(({ id, name }) => new Option(name, id))));
+  }
+  if ([...choice.options].some(({ value }) => value === chosen)) choice.value = chosen;
+}
+
+async function submitChosenWarrior() {
+  const { value } = postalEls.choice;
+  const slot = EDITOR_CHOICES[value];
+  const { name, source } = slot ? editorDraft(slot) : state.library.warriors.find(({ id }) => id === value);
+  const response = await state.adapters.postal.submitWarrior({ name, source });
   if (!response.ok) {
     setPostalDiagnostics(response.errors.join('\n'), true);
     return;
@@ -1006,11 +1038,6 @@ async function submitFromSlot(slot) {
   if (response.prefilled) steps.push('Check that your warrior is filled in, then create the issue.');
   else steps.push(`It is too long to fill in for you. Paste it into "Warrior source"${copied ? '; it is on your clipboard' : ''}, then create the issue.`);
   setPostalDiagnostics(`${response.name} passed the ranked checks. ${steps.join(' ')}`);
-}
-
-function showLoadedWarriors() {
-  const [nameA, nameB] = [els.nameA, els.nameB].map((input) => input.value.trim() || 'unnamed');
-  postalEls.loaded.textContent = `Warrior A is ${nameA}, and Warrior B is ${nameB}.`;
 }
 
 function hillRow(entry) {
@@ -1091,8 +1118,7 @@ async function watchRound() {
 function initPostalControls() {
   loadPostalConfigIntoInputs();
   postalEls.watch.disabled = true;
-  postalEls.submitA.addEventListener('click', () => void submitFromSlot('A'));
-  postalEls.submitB.addEventListener('click', () => void submitFromSlot('B'));
+  postalEls.submit.addEventListener('click', () => void submitChosenWarrior());
   postalEls.refresh.addEventListener('click', () => void refreshHill());
   postalEls.first.addEventListener('change', () => void refreshPairing());
   postalEls.second.addEventListener('change', () => void refreshPairing());

@@ -34,7 +34,7 @@ The referee signs its work as `github-actions[bot]`, because that's who it is.
    MOV 0, 1
    ```
    It copies itself one cell ahead, then runs the copy, forever.
-3. When you're ready for the hill, go to `The Hill` and click `Submit Warrior A`. You need a GitHub account, but QUARREL never asks for access to it.
+3. When you're ready for the hill, go to `The Hill`, choose it under `Your Warrior` and click `Submit To The Hill`. That opens a GitHub issue for you to create. You need a GitHub account, but QUARREL never asks for access to it.
 4. On the same tab, watch any round of any battle between the warriors on the hill.
 
 New to Redcode? Start with the [Beginners' Guide](https://derp-project.github.io/QUARREL/redcode-guide.html) by Ilmari Karonen. For ranked rules, scoring and limits, see [Fight For The Hill](./docs/user/postal-playtest.md).
