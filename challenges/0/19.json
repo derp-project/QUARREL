@@ -1,0 +1,35 @@
+{
+  "contractVersion": "v1",
+  "rulesetVersion": "koth-94nop",
+  "simulatorVersion": "quarrel-sim-v4",
+  "warrior": {
+    "issue": 19,
+    "ownerId": 7464239,
+    "ownerLogin": "scottvr",
+    "warriorId": "q-sable-bomber",
+    "name": "Q-Sable Bomber",
+    "sourceSha256": "b472d01d2074843306b8a9d9da0f05173a42e9e3532b4c5aa6adc3c8366a4b91",
+    "path": "warriors/scottvr/q-sable-bomber.red",
+    "commit": "99da934ddf9db8f11a04130ca7ba0ebe6de72b43"
+  },
+  "seed": 1279126370,
+  "rounds": 100,
+  "playedAt": "2026-12-26T20:52:24.346Z",
+  "verdict": {
+    "rank": 3,
+    "score": 0,
+    "hillCount": 3,
+    "killed": [
+      {
+        "issue": 3,
+        "ownerLogin": "scottvr",
+        "warriorId": "gatekeeper"
+      }
+    ],
+    "dropped": []
+  },
+  "pairings": [
+    {"opponent":{"issue":18,"ownerId":7464239,"ownerLogin":"scottvr","warriorId":"agony-2-4b","name":"Agony 2.4b","sourceSha256":"3ca411c399ea7696b6e3b9eeded14241fe544b23c4c9d919c4bd60de209bd62e","path":"warriors/scottvr/agony-2-4b.red","commit":"de679cf9c92b992d25668ba4954e955fc9118560"},"results":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL","turns":[31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,61,32,31,32,31,32,31,32,31,32,31,32,31,32,31,58,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,59,32,31,32,31,32,31,32]},
+    {"opponent":{"issue":1,"ownerId":7464239,"ownerLogin":"scottvr","warriorId":"photocopier","name":"Photocopier","sourceSha256":"eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3","path":"warriors/scottvr/photocopier.red","commit":"b5a920294f7709e89de6e4c7a651c4fad24205a4"},"results":"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL","turns":[31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,6503,32,31,32,31,32,31,32,31,32,31,32,31,32,61,32,31,32,31,32,31,32,31,32,31,32,31,32,31,58,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,31,32,59,32,31,32,31,32,31,32]}
+  ]
+}

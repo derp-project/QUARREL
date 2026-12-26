@@ -2,7 +2,7 @@
   "contractVersion": "v1",
   "ladderId": "postal-main",
   "rulesetVersion": "koth-94nop",
-  "updatedAt": "2026-12-26T20:02:43.077Z",
+  "updatedAt": "2026-12-26T20:52:24.346Z",
   "hillSize": 20,
   "entries": [
     {
@@ -19,26 +19,10 @@
       "wins": 194,
       "losses": 4,
       "draws": 2,
-      "age": 0
+      "age": 1
     },
     {
       "rank": 2,
-      "issue": 3,
-      "ownerId": 7464239,
-      "ownerLogin": "scottvr",
-      "warriorId": "gatekeeper",
-      "name": "Gatekeeper",
-      "sourceSha256": "d1c62cb751153bd5b5a53368bb068b3feca01f50ff49ae261114a1c6e44fe99c",
-      "path": "warriors/scottvr/gatekeeper.red",
-      "commit": "3fdd2e01d1e3612b8aff6966538f2307d54959bf",
-      "score": 102,
-      "wins": 68,
-      "losses": 132,
-      "draws": 0,
-      "age": 2
-    },
-    {
-      "rank": 3,
       "issue": 1,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -47,11 +31,27 @@
       "sourceSha256": "eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3",
       "path": "warriors/scottvr/photocopier.red",
       "commit": "b5a920294f7709e89de6e4c7a651c4fad24205a4",
-      "score": 55,
-      "wins": 36,
-      "losses": 162,
+      "score": 157,
+      "wins": 104,
+      "losses": 94,
       "draws": 2,
-      "age": 3
+      "age": 4
+    },
+    {
+      "rank": 3,
+      "issue": 19,
+      "ownerId": 7464239,
+      "ownerLogin": "scottvr",
+      "warriorId": "q-sable-bomber",
+      "name": "Q-Sable Bomber",
+      "sourceSha256": "b472d01d2074843306b8a9d9da0f05173a42e9e3532b4c5aa6adc3c8366a4b91",
+      "path": "warriors/scottvr/q-sable-bomber.red",
+      "commit": "99da934ddf9db8f11a04130ca7ba0ebe6de72b43",
+      "score": 0,
+      "wins": 0,
+      "losses": 200,
+      "draws": 0,
+      "age": 0
     }
   ]
 }
