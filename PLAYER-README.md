@@ -9,8 +9,6 @@ Write a warrior. Load an opponent. Watch it replicate, bomb, scan, gate, trap, a
 - [Warrior Library And Sharing](./docs/user/warrior-library-sharing.md): save, import, export and share warriors.
 - [Fight For The Hill](./docs/user/postal-playtest.md): ranked play by mail. You submit a GitHub issue, and your warrior fights for a place on the hill.
 
-The `Mode` menu also lists `Live`. It is an experiment for developers, and there is no server to play on.
-
 ## Report A Problem
 [Open an ordinary issue](https://github.com/derp-project/QUARREL/issues/new) and include:
 - What you clicked, what you expected and what happened

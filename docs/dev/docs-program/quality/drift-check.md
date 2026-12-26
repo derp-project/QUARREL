@@ -29,7 +29,7 @@ grep -nE '<(button|h2|h3|label|summary)' src/main.js
 - Tabs: `Arena`, `Configuration`, and under that `Warrior`, `Postal`.
 - Playback: `Compile`, `Compile + Play`, `Step`, `Play`, `Pause`, `Reset`, `Copy Share Link`, `Speed`, `Frame`.
 - Arena panels: `Core Memory`, `Close-up`, `Results`.
-- Settings: `Seed`, `Start Policy`, `Instruction Set`, `Mode` (`Local`, `Postal`, `Live`), `Use Ranked Rules`.
+- Settings: `Seed`, `Start Policy`, `Instruction Set`, `Mode` (`Local`, `Live`; hidden until Live is enabled), `Use Ranked Rules`.
 - `Warrior Library`: `Load -> A`, `Load -> B`, `Save A`, `Save B`, `New`, `Rename`, `Duplicate`, `Delete`, `Export .red`, `Import .red`.
 - `The Hill`: `Submit Warrior A`, `Submit Warrior B`, `Refresh Hill`.
 - `Watch A Battle`: `Warrior`, `Opponent`, `Round`, `Watch`.

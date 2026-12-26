@@ -568,6 +568,7 @@ button:hover,
   display: flex;
 }
 
+.field[hidden],
 .config-subtabs[hidden] {
   display: none !important;
 }

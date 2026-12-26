@@ -58,7 +58,7 @@ Live is experimental code for running on your own machine; there is no public se
 | Key | UI field | Default | Notes |
 | --- | --- | --- | --- |
 | `quarrel.live.baseUrl` | `Live Base URL` | `http://127.0.0.1:8787` | Base URL for `/api/live/*` requests. |
-| `quarrel.live.alpha` | `Live Alpha Enabled` | `0` | Set to `1` to enable Live in the mode selector. |
+| `quarrel.live.alpha` | `Live Alpha Enabled` | `0` | Set to `1` to enable Live and show the `Mode` menu. |
 
 Keep `MODE_FLAGS.live.enabled` false in `src/modes/adapters/index.js`.
 

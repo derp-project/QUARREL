@@ -14,7 +14,7 @@ QUARREL has two main tabs: `Arena`, where you watch battles, and `Configuration`
 `Core Memory` animates the battle, and `Results` shows who won and why.
 
 To choose the warriors yourself:
-1. Open `Configuration`, then its `Warrior` tab, and check that `Mode` is `Local`.
+1. Open `Configuration`, then its `Warrior` tab.
 2. In `Warrior Library`, select a warrior and click `Load -> A`. Select another and click `Load -> B`. You can also edit the source of either one.
 3. Go back to `Arena` and click `Compile + Play`.
 
@@ -42,8 +42,7 @@ These are on the `Configuration` tab. New browsers start with the ranked rules.
 - `Seed`: picks the starting positions. The same warriors, settings and seed always give the same battle. `-1` picks a new seed each time you compile; `Results` shows which.
 - `Start Policy`: `Seeded Randomized` uses the seed; `Deterministic Fixed` ignores it and starts the warriors half a core apart.
 - `Instruction Set`: `ICWS '94` is the modern language and the ranked one. `CWG 1984` is the original.
-- `Mode`: keep this on `Local`. Ranked battles don't use it; they start from the `Postal` tab.
-- `Use Ranked Rules`: sets everything except `Seed` and `Mode` to the ranked rules.
+- `Use Ranked Rules`: sets everything except `Seed` to the ranked rules. To play a ranked battle, use the `Postal` tab.
 
 ## Reading The Display
 - `Core Memory` shows every cell. Red cells belong to Warrior A and teal cells to Warrior B; darker ones hold `DAT`, usually bombs.
@@ -54,6 +53,5 @@ These are on the `Configuration` tab. New browsers start with the ranked rules.
 
 ## Troubleshooting
 - If a battle won't load, read `System Feed`. It lists errors in your warriors' source.
-- If it says `Postal battles are refereed on GitHub`, set `Mode` back to `Local`.
 - If a warrior dies at once, it probably ran a `DAT`. Dividing by zero also kills a process.
 - If a shared link loads the sample warriors instead, it was probably cut short. Ask for it again.

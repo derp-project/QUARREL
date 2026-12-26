@@ -176,12 +176,12 @@ app.innerHTML = `
             <option value="cwg-84">CWG 1984 (original 8)</option>
           </select>
         </div>
-        <div class="field">
+        <div id="mode-field" class="field" hidden>
           <label for="mode-select">Mode</label>
           <select id="mode-select"></select>
         </div>
-        <button id="use-ranked-rules" title="Set everything above except Seed and Mode to the rules ranked matches use.">Use Ranked Rules</button>
-        <p class="hint span-all">Flow: set options, tune warriors, then switch to Arena for compile/playback.</p>
+        <button id="use-ranked-rules" title="Set everything above except Seed to the rules ranked matches use.">Use Ranked Rules</button>
+        <p class="hint span-all">Flow: set options, tune warriors, then switch to Arena for compile/playback. Ranked play is on the Postal tab.</p>
       </section>
 
       <section id="config-pane-warrior" class="config-pane is-active" data-config-pane="warrior">
@@ -311,6 +311,7 @@ const els = {
   seed: document.querySelector('#seed'),
   startPolicy: document.querySelector('#start-policy'),
   instructionSet: document.querySelector('#instruction-set'),
+  modeField: document.querySelector('#mode-field'),
   modeSelect: document.querySelector('#mode-select'),
   useRankedRules: document.querySelector('#use-ranked-rules'),
   compile: document.querySelector('#compile-btn'),
@@ -609,21 +610,14 @@ function renderRuntimeHud() {
 }
 
 function initModeSelector() {
-  function effectiveFlags() {
+  function offeredModes() {
     const liveAlpha = window.localStorage.getItem('quarrel.live.alpha') === '1';
-    return {
-      ...MODE_FLAGS,
-      live: {
-        ...MODE_FLAGS.live,
-        enabled: Boolean(MODE_FLAGS.live.enabled || liveAlpha)
-      }
-    };
+    const flags = liveAlpha ? { ...MODE_FLAGS, live: { enabled: true, visible: true } } : MODE_FLAGS;
+    return Object.keys(state.adapters).filter((mode) => flags[mode]?.enabled && flags[mode].visible);
   }
 
   function applyMode(mode, announce = false) {
-    const flags = effectiveFlags();
-    const canUse = Boolean(flags[mode]?.enabled);
-    if (!canUse || !state.adapters[mode]) {
+    if (!offeredModes().includes(mode)) {
       state.activeMode = 'local';
       els.modeSelect.value = 'local';
       if (announce) setLibraryMessage('Selected mode is currently disabled. Switched to Local.', true);
@@ -637,15 +631,15 @@ function initModeSelector() {
   }
 
   function renderModeOptions() {
-    const flags = effectiveFlags();
+    const modes = offeredModes();
     els.modeSelect.innerHTML = '';
-    Object.entries(state.adapters).forEach(([mode, adapter]) => {
-      const modeFlags = flags[mode] || { enabled: false, visible: false };
-      if (!modeFlags.visible) return;
+    // Without a choice to make, a Mode menu only raises questions.
+    els.modeField.hidden = modes.length < 2;
+    els.hudMode.hidden = modes.length < 2;
+    modes.forEach((mode) => {
       const option = document.createElement('option');
       option.value = mode;
-      option.textContent = modeFlags.enabled ? adapter.name : `${adapter.name} (experimental)`;
-      option.disabled = !modeFlags.enabled;
+      option.textContent = state.adapters[mode].name;
       if (mode === state.activeMode) option.selected = true;
       els.modeSelect.append(option);
     });
