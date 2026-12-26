@@ -63,3 +63,6 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 ## 2026-12-26 - The Hill
 - Replaced the token, match queue and ratings docs with issue submissions and a 20-warrior hill (ADR 0002, superseding ADR 0001).
 - Documented the `ladder` branch, the `Postal` and `Pages` workflows, and the new limits.
+
+## 2026-12-26 - Launch
+- Rewrote the README for players: what Core War is, how playing by mail works, and a link to the game.

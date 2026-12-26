@@ -10,7 +10,7 @@ Status date: 2026-12-26.
 | Mode | Status | Best use | Authority model | Main limits |
 | --- | --- | --- | --- | --- |
 | Local | Supported for local play/dev | Fast warrior iteration, deterministic replay, UI smoke testing | Browser-local simulation only | Not ranked; replay cache is local to the session. |
-| Postal | Built, not yet run on GitHub | Ranked play for a place on the hill | A GitHub workflow referees and publishes every battle | Replies take minutes; needs a GitHub account to submit. |
+| Postal | Live at `derp-project/QUARREL` | Ranked play for a place on the hill | A GitHub workflow referees and publishes every battle | Replies take minutes; needs a GitHub account to submit. |
 | Live | Alpha-gated | Low-latency API/worker experiments | Live API + worker process | Disabled by default; file-backed datastore; no production auth yet. |
 
 ## Product Surfaces That Work Now
@@ -26,7 +26,6 @@ Status date: 2026-12-26.
 - Run Live alpha locally when the server, worker, and alpha flag are enabled.
 
 ## Postal Known Limits
-- It has been tested against a stand-in for GitHub, not the real service.
 - Results take up to five minutes to appear because GitHub caches them.
 - Battles recorded by an older `simulatorVersion` play only if the current simulator gives the same result.
 - Several accounts can cooperate; see the [trust model](../../admin/security/postal-auth-trust-model.md#known-weak-spots).
