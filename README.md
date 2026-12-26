@@ -1,5 +1,9 @@
 # QUARREL
 
+*A [DERP](https://github.com/derp-project) exhumation: Core War, played by mail, refereed by GitHub Actions. Created by [ScottVR](https://github.com/scottvr).*
+
+**[Play it here](https://derp-project.github.io/QUARREL/)**
+
 QUARREL is a browser-based Redcode arena where tiny hostile programs fight in a shared circular core.
 
 Under the hood, QUARREL runs on **QUELL**: a deterministic Redcode engine built for replayability, testing, and competitive adjudication.

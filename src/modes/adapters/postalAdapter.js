@@ -2,7 +2,7 @@ import { countResults, findPairing, openRound, parseBattleId, recordPath } from 
 import { checkWarrior, warriorName } from '../../ranked/submission.js';
 
 /** Where Postal lives unless this browser is set to use a fork. */
-export const POSTAL_HOME = Object.freeze({ owner: 'scottvr', repo: 'QUARREL', branch: 'ladder' });
+export const POSTAL_HOME = Object.freeze({ owner: 'derp-project', repo: 'QUARREL', branch: 'ladder' });
 
 const STORAGE_KEYS = Object.freeze({ owner: 'quarrel.postal.repoOwner', repo: 'quarrel.postal.repoName' });
 const MAX_SOURCE_BYTES = 20000; // Matches maxWarriorSourceBytes in ladder/policy.json; the referee has the last word.

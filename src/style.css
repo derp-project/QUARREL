@@ -640,6 +640,16 @@ button:hover,
   align-self: end;
 }
 
+.site-footer {
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.site-footer a {
+  color: var(--accent-2);
+}
+
 .hill-scroll {
   overflow-x: auto;
 }

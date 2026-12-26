@@ -284,6 +284,9 @@ app.innerHTML = `
       </section>
     </section>
 
+    <footer class="site-footer">
+      Created by <a href="https://github.com/scottvr">ScottVR</a>. A <a href="https://github.com/derp-project">DERP</a> exhumation. <a href="https://github.com/${POSTAL_HOME.owner}/${POSTAL_HOME.repo}">Source and rules</a>
+    </footer>
   </main>
 `;
 

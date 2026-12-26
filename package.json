@@ -13,7 +13,7 @@
     "live:server": "node src/live/server.js",
     "live:worker": "node scripts/live/worker.mjs"
   },
-  "homepage": "https://paperclipmaximizer.ai/QUARREL/",
+  "homepage": "https://derp-project.github.io/QUARREL/",
   "devDependencies": {
     "vite": "^8.0.12"
   }
