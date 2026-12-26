@@ -2,11 +2,26 @@
   "contractVersion": "v1",
   "ladderId": "postal-main",
   "rulesetVersion": "koth-94nop",
-  "updatedAt": "2026-12-26T15:01:01.540Z",
+  "updatedAt": "2026-12-26T15:07:55.205Z",
   "hillSize": 20,
   "entries": [
     {
       "rank": 1,
+      "issue": 3,
+      "ownerId": 7464239,
+      "ownerLogin": "scottvr",
+      "warriorId": "gatekeeper",
+      "name": "Gatekeeper",
+      "sourceSha256": "d1c62cb751153bd5b5a53368bb068b3feca01f50ff49ae261114a1c6e44fe99c",
+      "path": "warriors/scottvr/gatekeeper.red",
+      "commit": "3fdd2e01d1e3612b8aff6966538f2307d54959bf",
+      "score": 204,
+      "wins": 68,
+      "losses": 32,
+      "draws": 0
+    },
+    {
+      "rank": 2,
       "issue": 1,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -15,9 +30,9 @@
       "sourceSha256": "eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3",
       "path": "warriors/scottvr/photocopier.red",
       "commit": "b5a920294f7709e89de6e4c7a651c4fad24205a4",
-      "score": 0,
-      "wins": 0,
-      "losses": 0,
+      "score": 96,
+      "wins": 32,
+      "losses": 68,
       "draws": 0
     }
   ]

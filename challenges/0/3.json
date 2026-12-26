@@ -1,0 +1,27 @@
+{
+  "contractVersion": "v1",
+  "rulesetVersion": "koth-94nop",
+  "simulatorVersion": "quarrel-sim-v3",
+  "warrior": {
+    "issue": 3,
+    "ownerId": 7464239,
+    "ownerLogin": "scottvr",
+    "warriorId": "gatekeeper",
+    "name": "Gatekeeper",
+    "sourceSha256": "d1c62cb751153bd5b5a53368bb068b3feca01f50ff49ae261114a1c6e44fe99c",
+    "path": "warriors/scottvr/gatekeeper.red",
+    "commit": "3fdd2e01d1e3612b8aff6966538f2307d54959bf"
+  },
+  "seed": 946250987,
+  "rounds": 100,
+  "playedAt": "2026-12-26T15:07:55.205Z",
+  "verdict": {
+    "rank": 1,
+    "score": 204,
+    "hillCount": 2,
+    "dropped": []
+  },
+  "pairings": [
+    {"opponent":{"issue":1,"ownerId":7464239,"ownerLogin":"scottvr","warriorId":"photocopier","name":"Photocopier","sourceSha256":"eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3","path":"warriors/scottvr/photocopier.red","commit":"b5a920294f7709e89de6e4c7a651c4fad24205a4"},"results":"WLLWWWWLWWLWWWLWWWWWWLWWWWWWWWWLLWWWWWLWWWWLWWLLLWWLWLWWWLWLWLWWLLLLLWWWWWWWWWLLLWWLWWLWWWWWWLWLLLWW","turns":[12972,4440,7603,12971,12972,12971,12972,8036,12972,12971,5415,12971,12972,12971,615,12971,12972,12971,12972,12971,12972,12568,12972,12971,12972,12971,12972,12971,12972,12971,12972,3068,6505,12971,12972,12971,12972,12971,8995,12971,12972,12971,12972,5112,12972,12971,4363,11552,8775,12971,12972,10948,12972,11556,12972,12971,12972,5160,12972,856,12972,9080,12972,12971,6487,2992,1407,9380,7447,12971,12972,12971,12972,12971,12972,12971,12972,12971,7991,8836,6147,12971,12972,6864,12972,12971,1243,12971,12972,12971,12972,12971,12972,7200,12972,512,11639,9536,12972,12971]}
+  ]
+}
