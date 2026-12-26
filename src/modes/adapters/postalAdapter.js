@@ -28,6 +28,24 @@ async function fetchJson(file) {
   return text === null ? null : JSON.parse(text);
 }
 
+/**
+ * Reads the hill through GitHub's API, which lags by a minute where raw files lag by five. It allows
+ * 60 requests an hour without a login, so fall back to the raw file when it refuses.
+ */
+async function fetchHill() {
+  const { owner, repo, branch } = readHome();
+  const path = [owner, repo].map(encodeURIComponent).join('/');
+  try {
+    const response = await fetch(`https://api.github.com/repos/${path}/contents/hill.json?ref=${branch}`, {
+      headers: { Accept: 'application/vnd.github.raw+json' }
+    });
+    if (response.ok) return await response.json();
+  } catch {
+    // Offline or blocked: the raw file gives the answer, or the error to show.
+  }
+  return fetchJson('hill.json');
+}
+
 async function fetchContender({ name, commit, path, sourceSha256 }) {
   const source = await fetchRaw(commit, path);
   if (source === null) throw new Error(`The source of ${name} is missing at commit ${commit}.`);
@@ -120,7 +138,7 @@ export function createPostalAdapter() {
     }),
 
     getLeaderboard: reporting(async () => {
-      const hill = await fetchJson('hill.json');
+      const hill = await fetchHill();
       return { ok: true, leaderboard: hill ?? { entries: [] } };
     })
   };

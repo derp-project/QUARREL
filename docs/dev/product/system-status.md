@@ -26,7 +26,7 @@ Status date: 2026-12-26.
 - Run Live alpha locally when the server, worker, and alpha flag are enabled.
 
 ## Postal Known Limits
-- Results take up to five minutes to appear because GitHub caches them.
+- Results take a minute to appear, or up to five when GitHub's API limit is used up, because GitHub caches them.
 - Battles recorded by an older `simulatorVersion` play only if the current simulator gives the same result.
 - Several accounts can cooperate; see the [trust model](../../admin/security/postal-auth-trust-model.md#known-weak-spots).
 

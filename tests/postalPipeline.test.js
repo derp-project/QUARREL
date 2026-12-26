@@ -89,6 +89,8 @@ function browseRemote(t, postal) {
     globalThis.fetch = realFetch;
   });
   globalThis.fetch = async (url) => {
+    // Leave the API out, so this also covers falling back to raw files.
+    if (new URL(url).hostname !== 'raw.githubusercontent.com') return new Response('', { status: 403 });
     const [, , , ref, ...file] = new URL(url).pathname.split('/').map(decodeURIComponent);
     try {
       return new Response(postal.git('show', `${ref}:${file.join('/')}`));

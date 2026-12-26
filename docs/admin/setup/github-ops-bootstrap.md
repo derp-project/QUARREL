@@ -17,7 +17,7 @@ The first submission creates the `ladder` branch.
 Submit a warrior yourself, then confirm that:
 - the issue form opened with the source filled in
 - the `Postal` workflow ran, replied and closed the issue
-- the warrior appears on the `Postal` tab after about five minutes
+- the warrior appears on the `Postal` tab after a minute or so
 
 ## Everyday Operation
 There is nothing to do. The workflow runs when a submission is opened, and hourly to catch anything left behind. GitHub turns off scheduled runs after 60 days without repository activity; submissions still trigger runs, and you can turn the schedule back on from the Actions tab.

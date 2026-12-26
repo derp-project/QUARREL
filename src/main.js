@@ -1077,7 +1077,7 @@ async function refreshHill() {
   if (first.value === second.value && entries.length > 1) second.selectedIndex = first.selectedIndex === 0 ? 1 : 0;
   if (!response.ok) postalEls.hillMeta.textContent = `Couldn't load the hill: ${response.errors.join(' ')}`;
   else if (entries.length === 0) postalEls.hillMeta.textContent = 'Nobody is on the hill yet. The first warrior in takes it.';
-  else postalEls.hillMeta.textContent = `Last battle ${new Date(updatedAt).toLocaleString()}. New results can take five minutes to show up.`;
+  else postalEls.hillMeta.textContent = `Last battle ${new Date(updatedAt).toLocaleString()}. New results take a minute or so to show up.`;
   await refreshPairing();
 }
 
