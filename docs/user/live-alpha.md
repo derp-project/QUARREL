@@ -1,57 +1,41 @@
-# Live Alpha Guide
+# Live Alpha
 
-Audience: invited alpha testers and developers.
-Purpose: explain how to use Live mode when an operator has explicitly enabled it.
+Audience: developers.
+Purpose: run the experimental Live mode on your own machine.
 
-## What Live Alpha Means
-Live mode sends submissions and match requests to a running QUARREL API and worker. It is intended for low-latency experiments, not broad public ranked play yet.
+**There is no Live server to play on.** Nobody runs one, so there is nothing to join or be invited to. For ranked play, [fight for the hill](./postal-playtest.md); for instant battles, use [Local mode](./local-play.md).
 
-Use Live only when:
-- An operator has given you a Live API base URL.
-- You understand this is alpha infrastructure.
-- You can fall back to Local or Postal if the API is unavailable.
+## What It Is
+Live sends both warriors to a small HTTP server, which plays the match and returns a replay for your browser to verify.
 
-## Prerequisites
-- QUARREL web client.
-- Live API running at a known `Live Base URL`.
-- Live worker running or a local alpha server with process endpoint enabled.
-- Operator approval to enable Live alpha.
+It has no authentication and accepts requests from any website, so never expose it to the internet. The server only accepts connections from your own machine.
 
-## Enable Live In The Browser
-1. Open QUARREL.
-2. On the `Postal` tab, open `Advanced` and set `Live Base URL` to the operator-provided value, for example `http://127.0.0.1:8787` for local alpha.
-3. Set `Live Alpha Enabled` to `Enabled`.
-4. Click `Save Live Config`.
-5. Refresh the page if `Mode` still shows `Live (coming soon)`.
-6. Select `Live` in `Mode`.
+## Run It
+From the repository root, in one terminal:
 
-## Run A Live Match
-1. Load or write warriors in `Warrior A` and `Warrior B`.
-2. Confirm `Mode` is `Live`.
-3. Click `Compile + Play`.
-4. Wait for the API/worker to submit, queue, process, and return the replay.
+```sh
+export QUARREL_LIVE_DATA_DIR="$HOME/quarrel-live-data"   # otherwise it changes the tracked live-data/db.json
+npm run live:init
+LIVE_ENABLE_PROCESS_ENDPOINT=1 npm run live:server
+```
 
-Expected result:
-- A replay loads into the same playback UI used by Local mode.
-- Live leaderboard/replay/status actions use the Live API, not GitHub.
+In another, run `npm run dev` and open the URL it prints. Then:
 
-## Local Operator Quick Start
-For local development only:
-1. Run `npm run live:init`.
-2. Start the API with `LIVE_ENABLE_PROCESS_ENDPOINT=1 npm run live:server` if you want the browser to trigger one local job directly.
-3. Alternatively, start the API normally and run `npm run live:worker` repeatedly or on a scheduler.
-4. Use `http://127.0.0.1:8787` as `Live Base URL`.
+1. Open `Configuration`, then its `Postal` tab, then `Advanced`.
+2. Leave `Live Base URL` at `http://127.0.0.1:8787`, set `Live Alpha Enabled` to `Enabled`, and click `Save`.
+3. Set `Mode` to `Live` and click `Use Ranked Rules`. Live refuses any others.
+4. Open `Arena` and click `Compile + Play`.
 
-## Common Errors
-- `Live mode is alpha-gated`: set `Live Alpha Enabled` to `Enabled`, click `Save Live Config`, and refresh.
-- `Live mode base URL missing`: save a valid `Live Base URL`.
-- `rate limit exceeded`: wait for the operator-defined rate-limit window to reset.
-- `match not found`: the match was not queued in the current Live datastore or the wrong base URL is configured.
-- `replay not found`: the worker has not completed the match or the datastore was reset.
-- `process endpoint disabled`: local convenience processing requires `LIVE_ENABLE_PROCESS_ENDPOINT=1`; otherwise run the worker separately.
+`LIVE_ENABLE_PROCESS_ENDPOINT=1` lets the browser start its own match. Without it, `npm run live:worker` plays whatever is queued and exits, but the browser waits only a few seconds, so it usually gives up first.
 
-## Fallback
-If Live alpha is unstable:
-1. Switch `Mode` to `Local` for immediate warrior testing.
-2. Use Postal mode for authoritative asynchronous playtests.
-3. Include the Live base URL, timestamp/timezone, and `matchId` in any bug report.
+The server's other settings are in the [configuration reference](../dev/product/config-reference.md).
+
+## If It Doesn't Work
+Errors appear in `System Feed` on the `Arena` tab.
+
+| What you see | What to do |
+| --- | --- |
+| Nothing happens | The browser probably can't reach the server. Check that it is running and that `Live Base URL` is right; the browser console has the error. |
+| `Live match did not complete within local alpha polling window` | Restart the server with `LIVE_ENABLE_PROCESS_ENDPOINT=1`. |
+| `Ranked matches must use the koth-94nop rules` | Click `Use Ranked Rules`. |
+| `rate limit exceeded` | Wait a minute; the default is 120 requests a minute. |

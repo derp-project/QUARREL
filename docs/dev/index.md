@@ -18,16 +18,15 @@ Documentation for contributors, maintainers, and architecture work.
 ## Docs Program Quality
 - [Audience Map](./docs-program/quality/audience-map.md)
 - [Style Guide](./docs-program/quality/style-guide.md)
-- [Newcomer Walkthrough](./docs-program/quality/newcomer-walkthrough.md)
 - [Drift Check](./docs-program/quality/drift-check.md)
+
+Dated records of past reviews, May 2026:
+- [Newcomer Walkthrough](./docs-program/quality/newcomer-walkthrough.md)
 - [Gap Register](./docs-program/quality/gap-register.md)
 - [Sprint 3 QA Pass](./docs-program/quality/sprint3-qa-pass.md)
 
 ## Architecture
 - [Architecture Index](./architecture/index.md)
-- [Spec Compliance Matrix](./architecture/spec-compliance-matrix.md)
-- [Spec Compliance Deferred Items](./architecture/spec-compliance-deferred-items.md)
-- [Spec Compliance Handoff Checklist](./architecture/spec-compliance-handoff-checklist.md)
 
 ## Archive
 - Epics: [docs/dev/archive/epics](./archive/epics/)

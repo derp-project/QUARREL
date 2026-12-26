@@ -1,74 +1,41 @@
 # Docs Drift Check
 
 Audience: documentation maintainers.
-Purpose: record Sprint 2 checks between current UI/code behavior and documentation.
+Purpose: find places where the docs no longer match the app.
 
-## Checked Sources
-- `src/main.js` for visible UI labels and panel flow.
-- `src/modes/adapters/index.js` for mode visibility and enablement.
-- `src/modes/adapters/postalAdapter.js` for Postal localStorage keys, GitHub behavior, status/replay/leaderboard paths, and user-facing errors.
-- `src/modes/adapters/liveAdapter.js` for Live localStorage keys, alpha gate, endpoints, and user-facing errors.
-- `src/live/server.js` for Live API endpoints and environment variables.
-- `scripts/postal/*.mjs` and `ladder/policy.json` for Postal operations and policy fields.
-- `.github/workflows/*.yml` for workflow names, triggers, and permissions.
+Last run: 2026-12-26.
 
-## UI Label Match
-Current docs now use these exact visible labels where task instructions depend on the UI:
-- `Mode`
-- `Local`
-- `Postal`
-- `Live`
-- `Warrior A`
-- `Warrior B`
-- `Warrior Library`
-- `Load -> A`
-- `Load -> B`
-- `Save A`
-- `Save B`
-- `New`
-- `Rename`
-- `Duplicate`
-- `Delete`
-- `Export .red`
-- `Import .red`
-- `The Hill`
-- `GitHub Token`
-- `Repo Owner`
-- `Repo Name`
-- `Branch`
-- `Live Base URL`
-- `Live Alpha Enabled`
-- `Submit Author Login`
-- `Warrior A Owner`
-- `Warrior B Owner`
-- `Match ID`
-- `Submit Warrior A`
-- `Save Live Config`
-- `Submit A`
-- `Submit B`
-- `Queue A vs B`
-- `Check Status`
-- `Load Leaderboard`
-- `Load Replay`
-- `Compile`
-- `Compile + Play`
-- `Step`
-- `Play`
-- `Pause`
-- `Reset`
-- `Copy Share Link`
-- `Speed`
-- `Frame`
+## What To Compare
 
-## Behavior Match
-- Postal docs match ADR 0002: submissions are issues, results are on the `ladder` branch, and the page never writes.
-- Postal troubleshooting uses current user-facing errors from `postalAdapter.js` and policy constraints from `ladder/policy.json`.
-- Live docs match the alpha gate: `quarrel.live.alpha` must be `1`, and `Live` remains disabled by default in `MODE_FLAGS`.
-- Live docs match current endpoints: `/api/live/health`, `/api/live/warriors`, `/api/live/matches`, `/api/live/matches/<matchId>`, `/api/live/replays/<matchId>`, `/api/live/leaderboard`, and optional `/api/live/jobs/process-one`.
-- Admin docs match current workflow names: `Postal`, `Pages` and `CI`.
+| Source | Check in the docs |
+| --- | --- |
+| `src/main.js` | UI labels and panel flow |
+| `src/modes/adapters/index.js` | Which modes are visible and enabled |
+| `src/modes/adapters/postalAdapter.js`, `src/ranked/*` | Page errors, warrior checks and replay errors |
+| `src/modes/adapters/liveAdapter.js`, `src/live/server.js` | Live endpoints, errors and environment variables |
+| `scripts/postal/lib/submission.mjs`, `scripts/postal/lib/replies.mjs` | What the referee tells players |
+| `ladder/policy.json` | Hill limits |
+| `.github/ISSUE_TEMPLATE/warrior.yml` | Submission steps and field names |
+| `.github/workflows/*.yml` | Workflow names (`Postal`, `Pages`, `CI`), triggers and permissions |
+| `package.json` | Commands |
 
-## Remaining Drift Risks
-- UI copy lives inline in `src/main.js`; docs can drift if labels change without a docs update.
-- GitHub token scope wording may need adjustment when OAuth or GitHub App auth replaces the temporary alpha token path.
-- Live alpha guidance should be revisited before any public exposure because security and storage are intentionally alpha-grade.
-- Sprint 3 should repeat this check after wiki/bootstrap pages are created.
+List the current UI labels with:
+
+```sh
+grep -nE '<(button|h2|h3|label|summary)' src/main.js
+```
+
+## Labels The Docs Rely On
+- Tabs: `Arena`, `Configuration`, and under that `Warrior`, `Postal`.
+- Playback: `Compile`, `Compile + Play`, `Step`, `Play`, `Pause`, `Reset`, `Copy Share Link`, `Speed`, `Frame`.
+- Arena panels: `Core Memory`, `Close-up`, `Results`.
+- Settings: `Seed`, `Start Policy`, `Instruction Set`, `Mode` (`Local`, `Postal`, `Live`), `Use Ranked Rules`.
+- `Warrior Library`: `Load -> A`, `Load -> B`, `Save A`, `Save B`, `New`, `Rename`, `Duplicate`, `Delete`, `Export .red`, `Import .red`.
+- `The Hill`: `Submit Warrior A`, `Submit Warrior B`, `Refresh Hill`.
+- `Watch A Battle`: `Warrior`, `Opponent`, `Round`, `Watch`.
+- `Advanced`: `Repo Owner`, `Repo Name`, `Live Base URL`, `Live Alpha Enabled`, `Save`.
+
+## Recurring Risks
+- UI copy lives inline in `src/main.js`, so labels can change without anyone thinking of the docs.
+- Limits in `ladder/policy.json` are repeated in the player docs.
+- Live has no server. Docs shouldn't suggest a player can join one.

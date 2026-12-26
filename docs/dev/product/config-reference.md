@@ -44,26 +44,34 @@ GitHub Actions sets `GITHUB_TOKEN` (from the workflow), `GITHUB_REPOSITORY`, `GI
 | `pages.yml` | Pushes to `main`, by hand | Pages | Test, build and publish the app. |
 | `ci.yml` | Pull requests, pushes to `main` | Nothing | Run `npm test` and `npm run build`. |
 
+## Saved Page State
+
+| Key | Contents |
+| --- | --- |
+| `quarrel.uiState.v1` | Open tab, mode, match settings, seed and speed. |
+| `quarrel.warriorLibrary.v1` | The warrior library, including custom warriors. |
+
 ## Live Browser Config
 
-The Live adapter reads these browser localStorage keys:
+Live is experimental code for running on your own machine; there is no public server. These fields are under `Advanced` on the `Postal` tab:
 
-| Key | UI field | Required | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `quarrel.live.baseUrl` | `Live Base URL` | Yes for Live | `http://127.0.0.1:8787` | Base URL for `/api/live/*` requests. |
-| `quarrel.live.alpha` | `Live Alpha Enabled` | Yes for Live | `0` | Set to `1` to enable Live in the mode selector. |
+| Key | UI field | Default | Notes |
+| --- | --- | --- | --- |
+| `quarrel.live.baseUrl` | `Live Base URL` | `http://127.0.0.1:8787` | Base URL for `/api/live/*` requests. |
+| `quarrel.live.alpha` | `Live Alpha Enabled` | `0` | Set to `1` to enable Live in the mode selector. |
 
-Live is intentionally alpha-gated. Keep `MODE_FLAGS.live.enabled` false by default unless the product decision changes.
+Keep `MODE_FLAGS.live.enabled` false in `src/modes/adapters/index.js`.
 
 ## Live Environment Variables
 
 | Variable | Default | Used by | Meaning |
 | --- | --- | --- | --- |
-| `LIVE_PORT` | `8787` | `src/live/server.js` | API bind port on `127.0.0.1`. |
+| `LIVE_PORT` | `8787` | `src/live/server.js` | API port. The server listens on `127.0.0.1` only. |
 | `LIVE_BODY_LIMIT_BYTES` | `65536` | `src/live/server.js` | Max JSON request body size. |
 | `LIVE_RATE_WINDOW_MS` | `60000` | `src/live/server.js` | In-memory rate-limit window. |
 | `LIVE_RATE_LIMIT_MAX_REQ` | `120` | `src/live/server.js` | Max requests per IP per window. |
-| `LIVE_ENABLE_PROCESS_ENDPOINT` | disabled | `src/live/server.js` | Enables `/api/live/jobs/process-one`; useful only for local alpha convenience. |
+| `LIVE_ENABLE_PROCESS_ENDPOINT` | disabled | `src/live/server.js` | Set to `1` to enable `/api/live/jobs/process-one`, which the page calls to play its match at once. |
+| `QUARREL_LIVE_DATA_DIR` | `live-data/` | `src/live/datastore.js` | Where Live keeps its data. `npm test` uses a temporary folder. |
 | `LIVE_WORKER_MAX_JOBS` | `20` | `scripts/live/worker.mjs` | Max jobs processed per worker invocation. |
 | `GITHUB_SHA` | forty zeroes fallback | Live result generation | Commit provenance in generated results. |
 
@@ -73,7 +81,11 @@ Source of truth: `live-data/`.
 
 | Path | Purpose |
 | --- | --- |
-| `live-data/schema.json` | File-backed alpha datastore shape. |
-| `live-data/db.json` | Alpha data for warriors, matches, jobs, replays, and ratings. |
+| `live-data/schema.json` | Description of the datastore. |
+| `live-data/db.json` | Warriors, matches, jobs, replays, and ratings. |
 
-`live-data/db.json` is convenient for alpha testing but not a production database.
+`live-data/db.json` is tracked by git, so set `QUARREL_LIVE_DATA_DIR` when you run Live.
+
+## Test Environment Variables
+
+`UPDATE_GOLDEN=1` makes `tests/goldenTraces.test.js` rewrite its fixtures instead of checking them.

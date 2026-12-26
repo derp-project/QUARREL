@@ -8,9 +8,10 @@ Purpose: keep docs clear, maintainable, and playful without making lore a prereq
 - Prefer direct, concrete instructions over broad conceptual prose.
 - Keep the QUARREL voice sharp and playful, but do not hide required meaning inside acronyms.
 - Assume readers are smart and busy, not already familiar with the repo.
+- Name coding agents and LLMs generically, not by brand, except for real file and product names.
 
 ## Structure
-Each task-oriented doc should include:
+Task-oriented docs should cover what applies:
 - Audience: who should read it.
 - Purpose: what the doc helps them accomplish.
 - Prerequisites: accounts, commands, files, services, or permissions needed.
@@ -18,7 +19,7 @@ Each task-oriented doc should include:
 - Troubleshooting: common failures and what to try next.
 - Maintenance notes: what changes should trigger a doc update.
 
-Each reference-oriented doc should include:
+Reference-oriented docs should cover what applies:
 - Status: draft, active, accepted, frozen, deprecated, or archived.
 - Scope: what is covered and what is intentionally out of scope.
 - Source of truth: code, config, contract, workflow, or policy file.
@@ -29,11 +30,11 @@ Each reference-oriented doc should include:
 - UI labels should match visible text in `src/main.js` or explicitly call out that they are conceptual.
 - Config docs must name the exact file, localStorage key, environment variable, or workflow setting.
 - Safety-sensitive guidance must explain the trust boundary in normal language.
-- Docs should prefer small pages over giant all-purpose pages.
+- Docs should prefer small pages over giant all-purpose pages, and links over repeating another page.
 
 ## Update Cadence
 - Update docs in the same pass as behavior, workflow, or config changes.
-- Re-run a docs link check before completing a documentation sprint.
+- Check links before finishing a documentation change.
 - Revisit user/admin walkthroughs after UI control labels change.
 - Revisit architecture docs when contracts, adapters, storage, or trust boundaries change.
 

@@ -1,6 +1,6 @@
 # Wiki Publishing Map
 
-This project keeps repository docs as the canonical source.
+The project has no wiki: it is turned off on GitHub, and the docs in this repository are the only copy. This page applies only if someone turns the wiki on.
 
 ## Policy
 - Write and review canonical docs in `docs/`.

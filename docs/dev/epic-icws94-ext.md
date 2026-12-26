@@ -4,7 +4,7 @@ Goal: implement a separate, opt-in extension mode for pMARS-style ICWS'94 extens
 
 ## Why This Epic Exists
 - We intentionally deferred full p-space execution from `SPEC_COMPLIANCE`.
-- `PIN` and related workflows are now parsed/diagnosed, but runtime semantics remain incomplete.
+- `PIN` is parsed, then rejected at assembly; `LDP` and `STP` are not recognized at all.
 - Extension behavior should be versioned and test-gated as a distinct mode, not blended into baseline rulesets.
 
 ## Scope
@@ -40,7 +40,7 @@ ICWS94_EXT 3: Pseudo-ops/Opcodes For Practical Compatibility
 
 ICWS94_EXT 4: Conformance + Parity Hardening
 - Add golden traces for extension warriors.
-- Extend Local/Postal/Live parity checks for extension profile cases.
+- Extend contract and replay checks for extension profile cases.
 - Finalize documentation: non-goals, known deltas, migration/handoff checklist.
 
 ## Quality Gates
@@ -52,7 +52,7 @@ ICWS94_EXT 4: Conformance + Parity Hardening
 - `docs/dev/architecture/spec-compliance-matrix.md`
 - `docs/dev/architecture/spec-compliance-deferred-items.md`
 - the ICWS '94 draft, linked from `docs/reference/index.md`
-- `docs/reference/pmars/src/*`, `docs/reference/pmars/doc/*`, `docs/reference/pmars/config/*`
+- `docs/reference/pmars/src/*`, `docs/reference/pmars/doc/*`, `docs/reference/pmars/config/*`. Git ignores this folder, so unpack the pMARS source there first; `docs/reference/index.md` links to it.
 
 ## Exit Definition
 - Team can clearly answer: "is this behavior baseline ICWS'94 or extension-mode only?"

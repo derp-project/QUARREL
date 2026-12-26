@@ -1,65 +1,39 @@
 # Warrior Library And Sharing
 
-Audience: players and playtesters.
-Purpose: manage local warriors, import/export `.red` files, and share reproducible local duels.
+Audience: players.
+Purpose: save warriors, import and export `.red` files, and share battles.
 
-## Warrior Library Basics
-The `Warrior Library` stores browser-local warrior records.
+## Warrior Library
+The `Warrior Library` is under `Configuration`, on the `Warrior` tab below the editors. It is stored in this browser only, so clearing your browser's data for the site erases it. Export anything you'd miss.
 
-Built-in warriors:
-- Appear as `built-in`.
-- Are read-only.
-- Can be loaded into either editor.
-- Should be duplicated before editing.
+Warriors marked `built-in` can't be renamed or deleted. Yours are marked `custom`.
 
-Custom warriors:
-- Are saved in browser localStorage.
-- Can be renamed, duplicated, deleted, imported, and exported.
-- Are local to the browser/profile unless exported or shared.
+- `Load -> A`, `Load -> B`: copy the selected warrior into an editor.
+- `Save A`, `Save B`: save an editor's contents as a new custom warrior.
+- `New`: create a warrior and load it into `Warrior A`, replacing what was there.
+- `Rename`, `Delete`: change or remove the selected custom warrior.
+- `Duplicate`: copy the selected warrior as a custom one.
+- `Export .red`: download the selected warrior's source.
+- `Import .red`: add a `.red` or `.txt` file to the library, named after the file. Then load it into an editor to use it.
 
-## Common Actions
-- `Load -> A`: load selected library warrior into `Warrior A`.
-- `Load -> B`: load selected library warrior into `Warrior B`.
-- `Save A`: save the current `Warrior A` editor as a custom library warrior.
-- `Save B`: save the current `Warrior B` editor as a custom library warrior.
-- `New`: create a new custom warrior with starter source.
-- `Rename`: rename the selected custom warrior.
-- `Duplicate`: copy the selected warrior into an editable custom record.
-- `Delete`: remove the selected custom warrior. Built-ins cannot be deleted.
-- `Export .red`: download selected warrior source as a `.red` file.
-- `Import .red`: load a `.red` or text file as a custom warrior.
+## Edit A Warrior
+1. Select it and click `Load -> A`. Editing it there doesn't change the library's copy.
+2. Edit the source, and give it a new name in the box above.
+3. Click `Save A`.
 
-## Editing A Built-In Safely
-1. Select a built-in warrior.
-2. Click `Duplicate`.
-3. Select the copied warrior.
-4. Click `Load -> A` or `Load -> B`.
-5. Edit the source.
-6. Click `Save A` or `Save B`.
+Saving always adds a new entry, even under the same name. Delete old versions you no longer want.
 
-## Import And Export
-Export is useful when:
-- You want to preserve a warrior outside browser localStorage.
-- You want to submit source through another path later.
-- You want to send a `.red` file to another tester.
-
-Import expects:
-- A `.red`, `.txt`, or text/plain file.
-- Non-empty source.
-- A filename that can become the warrior name.
+The library name is only a label. On the hill, a warrior goes by its `;name` line if it has one.
 
 ## Share Links
-`Copy Share Link` encodes the current local duel into the URL, including:
-- `Warrior A` name and source.
-- `Warrior B` name and source.
-- `Core Size`, `Max Cycles`, `Process Limit`, and `Seed`.
+`Copy Share Link`, on the `Arena` tab, puts the two warriors in the editors, all the match settings and the seed into a link. Anyone who opens it gets the same battle, loaded and ready to play.
 
-Privacy note:
-- Share links include warrior source. Do not share secret or tournament-private warriors with this feature.
+- The link contains both warriors' source. Don't share one if you want to keep a warrior secret.
+- If `Seed` is `-1`, each visitor gets a different battle. To share the one you just watched, set `Seed` to the number in `Results` first.
+- It shares what is in the editors, not a hill battle you are watching. For those, name the two warriors and the round, so others can pick them on the `Postal` tab.
 
 ## Troubleshooting
-- `Built-in warriors are read-only`: duplicate the warrior before editing it.
-- `Built-in warriors cannot be deleted`: delete only custom warriors.
-- `Source is required`: imported or saved warrior source is empty.
-- `Source is too large`: current library limit is `50000` characters.
-- Shared URL does not load: try copying the full URL again; long links can be truncated by some chat clients.
+- `Built-in warriors are read-only`: duplicate it, then rename the copy.
+- `Source is required`: the editor or imported file is empty.
+- `Source is too large`: the library accepts up to 50,000 characters. The hill's limit is lower: 20,000 bytes.
+- A shared link doesn't load: copy the whole link again. Some chat apps cut long ones short.

@@ -1,5 +1,7 @@
 # Docs Newcomer Walkthrough
 
+> Dated record of a review from 2026-05-23, kept as history. It describes QUARREL as it was then; see [System Status](../../product/system-status.md) for today.
+
 Audience: maintainers and future contributors.
 Purpose: record the first-pass repo/docs experience from the perspective of someone arriving after the MVP.
 

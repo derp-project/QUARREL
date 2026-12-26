@@ -32,6 +32,6 @@ On the `Postal` tab, pick two warriors and a round, then click `Watch`. Your bro
 | `This warrior can't fight yet` | Fix the errors in the reply and open a new submission. |
 | `The same program is already on the hill` | Someone got there first. Comments and labels don't make a program different. |
 | No reply after an hour | Leave the issue open; the referee retries hourly. If it stays silent, open an ordinary issue. |
-| The hill hasn't changed | Results can take five minutes to appear. Click `Refresh Hill`. |
+| The hill hasn't changed | Results take a minute to appear, or five if you refresh a lot. Click `Refresh Hill`. |
 | `Verification failed` | A published record and its battle disagree. Please report the battle ID. |
 | `plays it differently` | The battle was refereed by another version of the simulator. |

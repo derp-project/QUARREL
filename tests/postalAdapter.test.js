@@ -39,3 +39,14 @@ test('problems are reported before anything is sent, and never thrown', async (t
   };
   assert.deepEqual(await adapter.getLeaderboard(), { ok: false, errors: ['offline'] });
 });
+
+test('the hill is read from the fresher API when it answers', async (t) => {
+  const realFetch = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = realFetch;
+  });
+  globalThis.fetch = async (url) =>
+    new Response(JSON.stringify({ entries: [{ name: new URL(url).hostname }] }));
+  const { leaderboard } = await createPostalAdapter().getLeaderboard();
+  assert.equal(leaderboard.entries[0].name, 'api.github.com');
+});

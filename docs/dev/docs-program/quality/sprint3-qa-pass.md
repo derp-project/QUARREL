@@ -1,5 +1,7 @@
 # Docs QA Pass - Sprint 3
 
+> Dated record of a review from 2026-05-24, kept as history. It describes QUARREL as it was then; see [System Status](../../product/system-status.md) for today.
+
 Audience: documentation maintainers.
 Purpose: record a newcomer-style QA pass after Sprint 2 expansion and Sprint 3 publishing work.
 

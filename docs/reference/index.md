@@ -1,12 +1,12 @@
-# QUARREL Historical Reference Guide
+# Core War References
 
 Audience: developers and curious players.
-Purpose: explain why each historical Core War artifact in this folder matters to QUARREL.
+Purpose: list the Core War material QUARREL draws on, and why it matters.
 
 ## How To Use These References
 - Treat these as context and strategy inspiration, not as binding product requirements.
-- For implementation contracts and current behavior, use `docs/dev/architecture/*`, `docs/dev/product/config-reference.md`, and `docs/dev/product/system-status.md`.
-- When a reference conflicts with current QUARREL behavior, QUARREL docs and tests win.
+- For implementation contracts and current behavior, start from the [developer docs](../dev/index.md).
+- When a reference conflicts with current QUARREL behavior, QUARREL docs and tests win. The exception is `icws-94` behavior, where pMARS wins.
 
 ## Included Here
 
@@ -34,6 +34,5 @@ QUARREL draws on these, but we found no license that lets us include copies.
 Developers can unpack the pMARS source into `docs/reference/pmars/`, which git ignores.
 
 ## Reader Paths
-- New player: start with `docs/user/local-play.md`, then the Beginners' Guide.
+- New player: start with [Local Play](../user/local-play.md), then read the Beginners' Guide [in your browser](https://derp-project.github.io/QUARREL/redcode-guide.html).
 - Developer implementing VM behavior: read the 1984 guidelines and the 1994 draft, then run `npm test`. When they disagree with pMARS on `icws-94`, follow pMARS.
-- Admin/operator: this folder is optional; operational source of truth remains `docs/admin/*`.

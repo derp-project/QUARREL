@@ -11,7 +11,7 @@ Postal first asked players for a token that could write to the repository, so an
 - **The ladder is a hill**, as on KOTH.org. It holds 20 warriors. A newcomer plays 100 rounds against each of them, everyone is rescored, and the lowest score falls off. Work per submission is therefore constant.
 - **Results live on their own branch, `ladder`,** which only the workflow writes. `main` can be fully protected.
 - **Every battle is pinned.** A record names each warrior's commit and source hash, plus the seed, so anyone can re-run any round.
-- **The referee picks the seed** after the warrior is committed, and pushes both before playing. Players can't shop for seeds, and a crashed run resumes with the same one.
+- **The referee picks the seed** after the warrior is submitted, and pushes both before playing. Players can't shop for seeds, and a crashed run resumes with the same one.
 
 ## Data On The `ladder` Branch
 | File | Contents |

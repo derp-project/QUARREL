@@ -1,59 +1,46 @@
 # Current System Status And Known Limits
 
 Audience: players, admins, and developers.
-Purpose: describe what QUARREL supports right now after the MVP and what should still be treated as alpha or future work.
+Purpose: describe what works right now and what doesn't.
 
 Status date: 2026-12-26.
 
-## Supported Modes
+## Modes
 
-| Mode | Status | Best use | Authority model | Main limits |
+| Mode | Status | Best use | Who decides the result | Main limits |
 | --- | --- | --- | --- | --- |
-| Local | Supported for local play/dev | Fast warrior iteration, deterministic replay, UI smoke testing | Browser-local simulation only | Not ranked; replay cache is local to the session. |
-| Postal | Live at `derp-project/QUARREL` | Ranked play for a place on the hill | A GitHub workflow referees and publishes every battle | Replies take minutes; needs a GitHub account to submit. |
-| Live | Alpha-gated | Low-latency API/worker experiments | Live API + worker process | Disabled by default; file-backed datastore; no production auth yet. |
+| Local | Supported | Writing and testing warriors | Your browser | Not ranked; matches aren't saved. |
+| Postal | Running at [derp-project/QUARREL](https://derp-project.github.io/QUARREL/) | Ranked play for a place on the hill | A GitHub workflow, which publishes every battle | Replies take minutes; needs a GitHub account to submit. |
+| Live | Experimental code; no server is running | Development on your own machine | A server and worker you run | Off by default; no authentication. |
 
-## Product Surfaces That Work Now
-- Edit or paste two warriors into `Warrior A` and `Warrior B`.
-- Load built-in warriors from `Warrior Library`.
-- Save, duplicate, rename, delete, import, and export custom warriors.
-- Configure core size, max cycles, process limit, warrior length, starting distance, and seed.
-- Compile/play deterministic local matches.
-- Scrub replay frames and inspect memory ownership/writes.
-- Copy a share link for local warrior source and settings.
+## What Works Now
+- Edit, paste, save, import and export warriors, or load built-in ones from `Warrior Library`.
+- Configure core size, max cycles, process limit, warrior length, starting distance, start policy, instruction set and seed.
+- Play a match, scrub through it, and see who owns each cell.
+- Copy a share link containing both warriors and the settings.
 - Submit warriors to the hill through a GitHub issue, with no token.
-- See the hill, and re-run and verify any round played on it.
-- Run Live alpha locally when the server, worker, and alpha flag are enabled.
+- See the hill, and re-run and verify any round between two warriors on it.
 
 ## Postal Known Limits
-- Results take up to five minutes to appear because GitHub caches them.
+- Results take a minute to appear, or up to five when GitHub's API limit is used up, because GitHub caches them.
 - Battles recorded by an older `simulatorVersion` play only if the current simulator gives the same result.
 - Several accounts can cooperate; see the [trust model](../../admin/security/postal-auth-trust-model.md#known-weak-spots).
 
-## Live Alpha Known Limits
-- Live is visible in the mode selector but disabled until `quarrel.live.alpha` is set to `1`.
-- The Live datastore is `live-data/db.json`; it is not suitable for public scale or concurrent production workloads.
-- API authN/authZ is deferred; do not expose public Live endpoints broadly.
-- CORS is permissive for alpha.
-- The optional `/api/live/jobs/process-one` endpoint only works when `LIVE_ENABLE_PROCESS_ENDPOINT=1`.
-- For normal alpha operation, run the worker separately with `npm run live:worker`.
+## Live Known Limits
+- There is no authentication, and any website can call the API (CORS is open). The server listens on `127.0.0.1` only; don't expose it.
+- All data is in one JSON file, with nothing to stop the server and worker overwriting each other's changes.
+- `npm run live:worker` plays what is queued and exits. The page waits only a few seconds, so for browser play start the server with `LIVE_ENABLE_PROCESS_ENDPOINT=1`.
+- Only matches using the ranked rules are accepted.
 
-## Deployment And Build Status
-- Development server: `npm run dev`.
-- Production build: `npm run build`.
-- Static output: `dist/`.
-- Intended static hosting targets include Apache/nginx or GitHub Pages after build.
-- The `Pages` workflow publishes `main` to GitHub Pages.
-
-## Tests And Confidence
-- Main test command: `npm test`.
-- Coverage includes contracts, mode adapters, the Postal referee from issue to reply, replay integrity, warrior library, share links, parser/assembler, and deterministic traces.
-- `npm test` uses a temporary Live datastore, so `live-data/` is left alone.
+## Deployment And Tests
+- The `Pages` workflow tests, builds and publishes `main` to GitHub Pages. `npm run build` writes the same static app to `dist/`, for any web server.
+- The `CI` workflow runs `npm test` and `npm run build` on every pull request, and `main` requires both to pass.
+- Tests cover the simulator, parser and assembler, contracts, mode adapters, the Postal referee from issue to reply, replays, the warrior library and share links.
 - `icws-94` behavior is checked against battles recorded from pMARS 0.9.5.
 
 ## Related Docs
-- Player entry point: `docs/user/index.md`
-- Postal walkthrough: `docs/user/postal-playtest.md`
-- Admin playtest checklist: `docs/admin/operations/playtest-checklist.md`
-- Config reference: `docs/dev/product/config-reference.md`
-- Architecture: `docs/dev/architecture/dual-mode-architecture.md`
+- [Player docs](../../user/index.md)
+- [Admin docs](../../admin/index.md)
+- [Config reference](./config-reference.md)
+- [Mode architecture](../architecture/dual-mode-architecture.md)
+- [Planned work](../docs-program/roadmap/known-limitations-future-work.md)
