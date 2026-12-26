@@ -150,7 +150,7 @@ app.innerHTML = `
               <h2>Arena HUD</h2>
               <p id="hud-mode" class="hint">Mode: Local</p>
               <p id="hud-runtime" class="hint"></p>
-              <p class="hint">Compile generates a fresh trace. Play animates the loaded trace.</p>
+              <p class="hint"><strong id="battle-kind">Practice battle, not ranked.</strong> Battles you start here run only in your browser. To compete, <a href="#hill">send a warrior to the hill</a>.</p>
               <div class="playback-row">
                 <button id="compile-btn" title="Compile and load a fresh trace without auto-play.">Compile</button>
                 <button id="compile-run" class="primary" title="Compile a fresh trace and start playback immediately.">Compile + Play</button>
@@ -325,6 +325,7 @@ const els = {
   coreMapReadout: document.querySelector('#core-map-readout'),
   corePageLabel: document.querySelector('#core-page-label'),
   grid: document.querySelector('#memory-grid'),
+  battleKind: document.querySelector('#battle-kind'),
   results: document.querySelector('#results'),
   warriorAMeta: document.querySelector('#warrior-a-meta'),
   warriorBMeta: document.querySelector('#warrior-b-meta'),
@@ -1109,7 +1110,7 @@ async function watchRound() {
     setPostalDiagnostics(response.errors.join('\n'), true);
     return;
   }
-  loadMatch(response);
+  loadMatch(response, `Ranked battle ${battleId}`);
   setPostalDiagnostics(`Battle ${battleId} is loaded and matches the published result.`);
   pushSystemLog(`Battle ${battleId} verified: re-running it gave the published result.`);
   window.location.hash = 'arena';
@@ -1328,7 +1329,7 @@ function opcodeGlyph(opcode) {
   return normalized.slice(0, 1) || '?';
 }
 
-function renderResults({ result, settings, names, seed }) {
+function renderResults({ result, settings, names, seed }, kind) {
   const winner = result.winnerId == null ? 'Draw' : names[result.winnerId];
   const reasonMap = {
     elimination: 'by elimination',
@@ -1336,6 +1337,7 @@ function renderResults({ result, settings, names, seed }) {
     cycle_limit: 'cycle limit reached'
   };
   const rows = [
+    ['Battle', kind],
     ['Winner', winner],
     ['Reason', reasonMap[result.reason] ?? result.reason],
     ['Cycles', `${result.cycles} / max ${settings.maxCycles}`],
@@ -1415,7 +1417,8 @@ function renderFrame(index) {
   els.status.textContent = `Frame ${index}/${player.lastFrame} | cycle ${event.cycle} | ${warriorName} @ ${event.pc} (${event.opcode})`;
 }
 
-function loadMatch(match) {
+/** `kind` says what sort of battle this is, because a practice battle looks just like a ranked one. */
+function loadMatch(match, kind) {
   pausePlayback();
   state.match = match;
   state.traceDirty = false;
@@ -1428,7 +1431,8 @@ function loadMatch(match) {
   syncPagination(player.settings.coreSize, { resetPage: true });
   layoutMap();
   els.slider.max = String(player.lastFrame);
-  renderResults(player);
+  els.battleKind.textContent = `${kind}.`;
+  renderResults(player, kind);
   pushSystemLog(`Match loaded: ${player.lastFrame} turns.`);
   renderFrame(0);
   showInCloseUp(player.seek(0).processes[0].queue[0]);
@@ -1470,7 +1474,7 @@ async function compileMatch({ autoPlay = false } = {}) {
     return;
   }
 
-  loadMatch(execution);
+  loadMatch(execution, mode === 'live' ? 'Live battle' : 'Practice battle, not ranked');
   if (autoPlay) {
     runPlayback();
   }
