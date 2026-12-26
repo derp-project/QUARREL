@@ -214,20 +214,23 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
     origin = resolveValue(originExpr, symbols, 0, originLine, errors);
   }
 
+  const maxLength = options.maxLength ?? Math.floor(coreSize / 2);
+  const tooLong = instructionStmts.length > maxLength;
+  if (tooLong) {
+    errors.push(`Program has ${instructionStmts.length} instructions; the limit is ${maxLength}.`);
+  }
+
   const instructions = [];
-  instructionStmts.forEach((stmt, index) => {
+  // Resolving operands is the slow part, so don't start on a program that is already rejected.
+  (tooLong ? [] : instructionStmts).forEach((stmt, index) => {
     const instruction = makeInstruction(stmt, index, symbols, errors, instructionSet, coreSize);
     if (instruction) {
       instructions.push(instruction);
     }
   });
 
-  if (instructions.length === 0) {
+  if (instructions.length === 0 && !tooLong) {
     errors.push('Program contains no instructions.');
-  }
-  const maxLength = options.maxLength ?? Math.floor(coreSize / 2);
-  if (instructions.length > maxLength) {
-    errors.push(`Program has ${instructions.length} instructions; the limit is ${maxLength}.`);
   }
   if (pinDirective) {
     pinDirective = {

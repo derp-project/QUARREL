@@ -3,6 +3,10 @@ import { evaluateExpression } from './expression.js';
 const MAX_FOR_REPEAT = 1024;
 const MAX_FOR_NESTING = 16;
 const MAX_EXPANDED_LINES = 20_000;
+// Small sources can nest blocks so that expanding them takes minutes, even with little output.
+// This bounds the characters read or copied; evaluating a repeat count costs a flat amount.
+const MAX_EXPANSION_WORK = 5_000_000;
+const REPEAT_COUNT_WORK = 2_000;
 
 const MACRO_RE = /^(?:([A-Za-z_]\w*):?\s+)?(FOR|ROF|EQU|END)(?:\s+(.*))?$/i;
 const LABEL_ONLY_RE = /^([A-Za-z_]\w*):?$/;
@@ -24,9 +28,10 @@ function substituteCounter(text, counter, value) {
   return text.replace(new RegExp(`&${counter}\\b|\\b${counter}\\b`, 'g'), String(value).padStart(2, '0'));
 }
 
-function findMatchingRof(lines, forIndex) {
+function findMatchingRof(lines, forIndex, charge) {
   let depth = 0;
   for (let idx = forIndex; idx < lines.length; idx += 1) {
+    if (!charge(lines[idx])) return -1;
     const keyword = parseMacroLine(lines[idx].text)?.keyword;
     if (keyword === 'FOR') depth += 1;
     if (keyword === 'ROF') depth -= 1;
@@ -45,7 +50,18 @@ export function preprocessSource(source, instructionSet, predefined = {}) {
   const equates = {};
   const resolveSymbol = (name) => predefined[name] ?? null;
   let visitedLines = 0;
+  let work = 0;
   let stopped = false;
+
+  /** Adds to the work done so far, and stops with an error once there is too much. */
+  function charge({ lineNo, text }, amount = text.length + 1) {
+    work += amount;
+    if (work > MAX_EXPANSION_WORK && !stopped) {
+      errors.push(`Line ${lineNo}: FOR/ROF expansion is too complex; use fewer or smaller nested blocks.`);
+      stopped = true;
+    }
+    return !stopped;
+  }
 
   function repeatCount(expression, lineNo) {
     const count = evaluateExpression(expression, { equates, resolveSymbol });
@@ -64,7 +80,8 @@ export function preprocessSource(source, instructionSet, predefined = {}) {
 
   function expandFor(lines, forIndex, macro, precedingLabel, depth) {
     const { lineNo } = lines[forIndex];
-    const rofIndex = findMatchingRof(lines, forIndex);
+    const rofIndex = findMatchingRof(lines, forIndex, charge);
+    if (stopped) return lines.length;
     if (rofIndex < 0) {
       errors.push(`Line ${lineNo}: FOR without matching ROF.`);
       stopped = true;
@@ -82,12 +99,15 @@ export function preprocessSource(source, instructionSet, predefined = {}) {
 
     const counter = macro.label ?? precedingLabel;
     const body = lines.slice(forIndex + 1, rofIndex);
+    if (!charge(lines[forIndex], REPEAT_COUNT_WORK)) return rofIndex;
     const count = repeatCount(macro.rest, lineNo);
     for (let value = 1; value <= count && !stopped; value += 1) {
-      expand(
-        body.map((entry) => ({ ...entry, text: substituteCounter(entry.text, counter, value) })),
-        depth + 1
-      );
+      const copy = [];
+      for (const entry of body) {
+        if (!charge(entry)) return rofIndex;
+        copy.push({ ...entry, text: substituteCounter(entry.text, counter, value) });
+      }
+      expand(copy, depth + 1);
     }
     return rofIndex;
   }

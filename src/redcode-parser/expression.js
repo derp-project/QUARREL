@@ -1,5 +1,5 @@
 const TOKEN_RE = /\s*(?:(\d+)|([A-Za-z_]\w*)|([-+*/%()]))/y;
-const MAX_SUBSTITUTED_TOKENS = 1000;
+const MAX_SUBSTITUTED_CHARS = 10_000;
 const MAX_NESTING = 100;
 
 /** Splits an expression into tokens, or returns null if it contains anything unexpected. */
@@ -22,21 +22,30 @@ export function tokenizeExpression(raw) {
  * EQU is textual substitution, so `n EQU 1+2` makes `n*2` mean `1+2*2`.
  * Returns null for invalid, circular or runaway definitions.
  */
-function substituteEquates(tokens, equates, active = new Set()) {
+function substituteEquates(tokens, equates) {
   const output = [];
-  for (const token of tokens) {
-    if (token.type !== 'symbol' || !Object.hasOwn(equates, token.value)) {
-      output.push(token);
-    } else {
-      if (active.has(token.value)) return null;
-      const definition = tokenizeExpression(equates[token.value]);
-      const expanded = definition && substituteEquates(definition, equates, new Set(active).add(token.value));
-      if (!expanded) return null;
-      output.push(...expanded);
-    }
-    if (output.length > MAX_SUBSTITUTED_TOKENS) return null;
+  const active = new Set();
+  let charsRead = 0;
+
+  function substitute(entries) {
+    return entries.every((token) => {
+      if (token.type !== 'symbol' || !Object.hasOwn(equates, token.value)) {
+        output.push(token);
+        return true;
+      }
+      const text = String(equates[token.value] ?? '');
+      // Count at least one per use, because definitions can be empty.
+      charsRead += text.length + 1;
+      if (active.has(token.value) || charsRead > MAX_SUBSTITUTED_CHARS) return false;
+      active.add(token.value);
+      const definition = tokenizeExpression(text);
+      const ok = definition != null && substitute(definition);
+      active.delete(token.value);
+      return ok;
+    });
   }
-  return output;
+
+  return substitute(tokens) ? output : null;
 }
 
 const BINARY_OPERATIONS = Object.freeze({

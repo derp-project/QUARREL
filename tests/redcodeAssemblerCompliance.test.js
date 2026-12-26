@@ -180,3 +180,12 @@ test('warriors see the same constants as in pMARS, with cycles counted per pair 
   const fields = [0, 1, 2].map((offset) => match.core[(start + offset) % 8000].instruction);
   assert.deepEqual(fields.map(({ a, b }) => [a.value, b.value]), [[800, 0], [100, 100], [1, 2]]);
 });
+
+test('small sources that expand or substitute without end are rejected quickly', () => {
+  const nested = `FOR 1000\n${'FOR 1\n'.repeat(14)}FOR 0\n${'x\n'.repeat(9700)}${'ROF\n'.repeat(16)}MOV 0, 1`;
+  const doubling = Array.from({ length: 40 }, (_, i) => `e${i} EQU e${i + 1} e${i + 1}`).join('\n');
+  const started = performance.now();
+  assert.ok(assembleIcws(nested).errors.some((entry) => entry.includes('too complex')));
+  assert.ok(assembleIcws(`${doubling}\ne40 EQU\nFOR e0\nROF\nMOV 0, 1`).errors.length > 0);
+  assert.ok(performance.now() - started < 5000);
+});
