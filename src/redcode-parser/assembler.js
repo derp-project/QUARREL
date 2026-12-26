@@ -9,9 +9,8 @@ import { resolveInstructionModifier } from '../simulator/modifiers.js';
  */
 function resolveValue(raw, symbols, currentIndex, line, errors) {
   if (raw == null || raw === '') return 0;
-  const { equates, labels, predefined } = symbols;
+  const { labels, predefined } = symbols;
   const value = evaluateExpression(raw, {
-    equates,
     resolveSymbol: (name) => {
       if (Object.hasOwn(labels, name)) return labels[name] - currentIndex;
       if (name === 'CURLINE') return currentIndex;
@@ -135,7 +134,6 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
   const instructionProfile = getInstructionProfile(options.instructionProfile, instructionSet.id);
   const errors = [...parsed.errors];
   const symbols = {
-    equates: {},
     labels: {},
     predefined: { CORESIZE: coreSize, WARRIORS: 2, ...options.predefined }
   };
@@ -148,24 +146,8 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
   parsed.statements.forEach((stmt) => {
     if (ended) return;
 
-    if (stmt.label && stmt.type !== 'constant') {
-      symbols.labels[stmt.label] = instructionStmts.length;
-    }
-
     if (stmt.type === 'label') {
-      return;
-    }
-
-    if (stmt.type === 'constant') {
-      if (!stmt.label) {
-        errors.push(`Line ${stmt.line}: EQU requires a label name.`);
-        return;
-      }
-      if (stmt.operands.length !== 1) {
-        errors.push(`Line ${stmt.line}: EQU expects exactly 1 operand, got ${stmt.operands.length}.`);
-        return;
-      }
-      symbols.equates[stmt.label] = stmt.operands[0]?.value;
+      symbols.labels[stmt.label] = instructionStmts.length;
       return;
     }
 

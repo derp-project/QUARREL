@@ -1,209 +1,61 @@
-import { DIRECTIVES, normalizeOpcode } from '../simulator/types.js';
+import { normalizeOpcode } from '../simulator/types.js';
 import { getInstructionSet, normalizeInstructionSetOpcode } from '../simulator/instructionSets.js';
-import { preprocessSource, stripComment } from './preprocess.js';
+import { expandEquates } from './expression.js';
+import { preprocessSource } from './preprocess.js';
 
 const ADDRESS_MODES = new Set(['#', '$', '*', '@', '{', '}', '<', '>']);
 const MODIFIERS = new Set(['A', 'B', 'AB', 'BA', 'F', 'X', 'I']);
-const PSEUDO_OPS = new Set(['FOR', 'ROF', 'PIN']);
-
-function parseOpcodeToken(token, instructionSet) {
-  const raw = String(token || '').trim();
-  if (!raw) return { opcode: '', modifier: null };
-
-  const [opcodePart, ...modifierParts] = raw.split('.');
-  const opcode = normalizeInstructionSetOpcode(opcodePart, instructionSet.id);
-  const modifier = modifierParts.length > 0 ? normalizeOpcode(modifierParts.join('.')) : null;
-
-  if (modifier && !MODIFIERS.has(modifier)) {
-    return { opcode, modifier: null, error: `Unknown opcode modifier "${modifier}"` };
-  }
-
-  return { opcode, modifier };
-}
-
-function isKnownOpcodeToken(token, instructionSet) {
-  const parsed = parseOpcodeToken(token, instructionSet);
-  return instructionSet.opcodeSet.has(parsed.opcode);
-}
-
-function looksLikeLabel(token, nextToken, instructionSet) {
-  if (!token) return false;
-  if (token.endsWith(':')) return true;
-  const up = normalizeOpcode(token);
-  const nextUp = normalizeOpcode(nextToken);
-  if (isKnownOpcodeToken(up, instructionSet) || DIRECTIVES.has(up)) return false;
-  return isKnownOpcodeToken(nextUp, instructionSet) || DIRECTIVES.has(nextUp);
-}
+const STATEMENT_TYPES = { ORG: 'directive', END: 'directive', PIN: 'pseudo' };
+// Definitions can make a short source very long, so this bounds the text of all operands together.
+const MAX_OPERAND_CHARS = 1_000_000;
 
 function splitOperand(raw) {
   const text = raw.trim();
   if (!text) return null;
-  const mode = ADDRESS_MODES.has(text[0]) ? text[0] : '$';
-  const value = mode === '$' && text[0] !== '$' ? text : text.slice(1);
-  return { mode, value: value.trim() };
+  return ADDRESS_MODES.has(text[0]) ? { mode: text[0], value: text.slice(1).trim() } : { mode: '$', value: text };
 }
 
-function parseStatement(line, lineNo, instructionSet) {
-  const clean = stripComment(line).trim();
-  if (!clean) return null;
+/** Parses one line from the preprocessor: a label, or an opcode or directive with its operands. */
+function parseStatement({ text, lineNo: line }, instructionSet, equates) {
+  const [, word, operandText] = /^(\S+)\s*(.*)$/s.exec(text);
+  const [name, modifierText] = word.split('.');
+  const opcode = normalizeInstructionSetOpcode(name, instructionSet.id);
+  const type = STATEMENT_TYPES[opcode] ?? (instructionSet.opcodeSet.has(opcode) ? 'instruction' : 'label');
+  if (type === 'label') return { type, label: word, line };
 
-  const parts = clean.split(/\s+/);
-  let cursor = 0;
-  let label = null;
-
-  if (looksLikeLabel(parts[0], parts[1], instructionSet)) {
-    label = parts[0].replace(/:$/, '');
-    cursor += 1;
+  const modifier = modifierText == null ? null : normalizeOpcode(modifierText);
+  if (modifier != null && !instructionSet.supportsModifiers) {
+    return { error: `Opcode modifiers are not supported by ${instructionSet.id}` };
   }
-
-  if (
-    cursor === 0 &&
-    parts.length === 1 &&
-    !parts[0].includes('.') &&
-    !isKnownOpcodeToken(parts[0], instructionSet) &&
-    !DIRECTIVES.has(normalizeOpcode(parts[0]))
-  ) {
-    label = parts[0];
-    cursor = 1;
+  if (modifier != null && !MODIFIERS.has(modifier)) return { error: `Unknown opcode modifier "${modifier}"` };
+  if (opcode === 'PIN' && instructionSet.id !== 'icws-94') {
+    return { error: 'Pseudo-op "PIN" is not supported in this assembler pass' };
   }
 
-  if (cursor >= parts.length) {
-    return {
-      type: 'label',
-      label,
-      opcode: null,
-      modifier: null,
-      operands: [],
-      line: lineNo + 1,
-      raw: clean
-    };
-  }
+  const expanded = expandEquates(operandText, equates);
+  if (expanded == null) return { error: `Invalid/unknown expression "${operandText}"` };
+  const operands = expanded.trim() ? expanded.split(',').map(splitOperand) : [];
+  const unsupported = operands.find((operand) => operand && !instructionSet.addressModeSet.has(operand.mode));
+  if (unsupported) return { error: `Address mode "${unsupported.mode}" is not supported by ${instructionSet.id}` };
 
-  const parsedOpcode = parseOpcodeToken(parts[cursor], instructionSet);
-  if (parsedOpcode.error) {
-    return {
-      type: 'invalid',
-      label,
-      opcode: parsedOpcode.opcode,
-      modifier: null,
-      operands: [],
-      line: lineNo + 1,
-      raw: clean,
-      error: parsedOpcode.error
-    };
-  }
-  const opcode = parsedOpcode.opcode;
-  if (!opcode) {
-    return null;
-  }
-  if (parsedOpcode.modifier && !instructionSet.supportsModifiers) {
-    return {
-      type: 'invalid',
-      label,
-      opcode,
-      modifier: parsedOpcode.modifier,
-      operands: [],
-      line: lineNo + 1,
-      raw: clean,
-      error: `Opcode modifiers are not supported by ${instructionSet.id}`
-    };
-  }
-
-  const operandText = clean
-    .split(/\s+/)
-    .slice(cursor + 1)
-    .join(' ')
-    .trim();
-  const operands = operandText ? operandText.split(',').map((part) => splitOperand(part)) : [];
-  if (opcode === 'EQU' && /^[#$*@{}<>]/.test(operandText)) {
-    return {
-      type: 'invalid',
-      label,
-      opcode,
-      modifier: null,
-      operands: [],
-      line: lineNo + 1,
-      raw: clean,
-      error: 'EQU values cannot include an addressing mode'
-    };
-  }
-  const unsupportedMode = operands.find((operand) => operand && !instructionSet.addressModeSet.has(operand.mode));
-  if (unsupportedMode) {
-    return {
-      type: 'invalid',
-      label,
-      opcode,
-      modifier: parsedOpcode.modifier,
-      operands,
-      line: lineNo + 1,
-      raw: clean,
-      error: `Address mode "${unsupportedMode.mode}" is not supported by ${instructionSet.id}`
-    };
-  }
-
-  return {
-    type:
-      opcode === 'EQU'
-        ? 'constant'
-        : opcode === 'ORG' || opcode === 'END'
-          ? 'directive'
-          : opcode === 'PIN'
-            ? 'pseudo'
-            : 'instruction',
-    label,
-    opcode,
-    modifier: parsedOpcode.modifier,
-    operands,
-    line: lineNo + 1,
-    raw: clean
-  };
+  return { type, opcode, modifier, operands, line, size: expanded.length };
 }
 
 export function parseRedcode(source, options = {}) {
   const instructionSet = getInstructionSet(options.instructionSet);
-  const preprocessed = preprocessSource(source, instructionSet, options.predefined);
+  const { lines, equates, errors } = preprocessSource(source, instructionSet, options.predefined);
   const statements = [];
-  const errors = [...preprocessed.errors];
+  let operandChars = 0;
 
-  for (const { text, lineNo } of preprocessed.lines) {
-    const stmt = parseStatement(text, lineNo - 1, instructionSet);
-    if (!stmt) continue;
-
-    if (stmt.type === 'invalid') {
-      errors.push(`Line ${stmt.line}: ${stmt.error}.`);
+  for (const line of lines) {
+    const { error, size = 0, ...statement } = parseStatement(line, instructionSet, equates);
+    operandChars += size;
+    if (error || operandChars > MAX_OPERAND_CHARS) {
+      errors.push(`Line ${line.lineNo}: ${error ?? 'EQU definitions expand to too much text'}.`);
+      if (!error) break;
       continue;
     }
-
-    const isKnown =
-      stmt.type === 'label' ||
-      stmt.type === 'constant' ||
-      stmt.type === 'directive' ||
-      stmt.type === 'pseudo' ||
-      instructionSet.opcodeSet.has(stmt.opcode) ||
-      DIRECTIVES.has(stmt.opcode);
-
-    if (!isKnown) {
-      if (PSEUDO_OPS.has(stmt.opcode)) {
-        errors.push(`Line ${stmt.line}: Pseudo-op "${stmt.opcode}" is not supported in this assembler pass.`);
-        continue;
-      }
-      errors.push(`Line ${stmt.line}: Unknown opcode/directive "${stmt.opcode}".`);
-      continue;
-    }
-
-    if (stmt.type === 'pseudo') {
-      if (stmt.opcode === 'PIN' && instructionSet.id === 'icws-94') {
-        statements.push(stmt);
-      } else {
-        errors.push(`Line ${stmt.line}: Pseudo-op "${stmt.opcode}" is not supported in this assembler pass.`);
-      }
-      continue;
-    }
-
-    statements.push(stmt);
-    if (stmt.type === 'directive' && stmt.opcode === 'END') {
-      break;
-    }
+    statements.push(statement);
   }
 
   return { statements, errors };

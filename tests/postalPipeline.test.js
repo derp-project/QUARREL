@@ -77,6 +77,10 @@ async function makePostal(t, policy = {}) {
         };
         execFile(process.execPath, [SCRIPT], { env }, (error, stdout, stderr) => resolve({ code: error?.code ?? 0, stdout, stderr }));
       }),
+    async succeed() {
+      const { code, stderr } = await postal.run();
+      assert.equal(code, 0, stderr);
+    },
     standings: () => postal.read('hill.json').entries.map((entry) => `${entry.ownerLogin}/${entry.warriorId}`)
   };
   return postal;
@@ -134,13 +138,13 @@ test('a newcomer pushes off the lowest warrior, and loses ties', async (t) => {
   postal.open(ALICE, asForm(DWARF));
   postal.open(BOB, asForm(TARGET));
   const idle = postal.open(CAROL, asForm(';name Idle\nJMP 1\nJMP 1\nJMP 1\nJMP 1\nJMP -4'));
-  assert.equal((await postal.run()).code, 0);
+  await postal.succeed();
   // Idle and Target both lose every round to the Dwarf and draw with each other.
   assert.deepEqual(postal.standings(), ['alice/dwarf', 'bob/target']);
   assert.match(idle.replies[0], /wasn't enough/);
 
   const second = postal.open(CAROL, asForm(';name Dwarf Two\nJMP 2\nDAT #0, #0\nADD #4, -1\nMOV -2, @-2\nJMP -2'));
-  assert.equal((await postal.run()).code, 0);
+  await postal.succeed();
   assert.ok(postal.standings().includes('Carol-C/dwarf-two'));
   assert.match(second.replies[0], /pushed off `bob\/target`/);
 });
@@ -150,7 +154,7 @@ test('a new version replaces the old one but leaves its battles watchable', asyn
   postal.open(ALICE, asForm(DWARF));
   postal.open(BOB, asForm(TARGET));
   postal.open(ALICE, asForm(DWARF.replace('ADD', 'NOP\nADD')));
-  assert.equal((await postal.run()).code, 0);
+  await postal.succeed();
   assert.deepEqual(postal.read('hill.json').entries.map((entry) => entry.issue).sort(), [2, 3]);
   assert.deepEqual(postal.read('challenges/0/3.json').pairings.map((pairing) => pairing.opponent.issue), [2]);
   const opened = await browseRemote(t, postal).getReplay('2.1.1');
@@ -194,7 +198,7 @@ test('a reply that failed is sent by the next run without fighting again', async
   const tip = postal.git('rev-parse', 'ladder');
 
   postal.state.failComments = false;
-  assert.equal((await postal.run()).code, 0);
+  await postal.succeed();
   assert.equal(issue.replies.length, 1);
   assert.equal(issue.state, 'closed');
   assert.equal(postal.git('rev-parse', 'ladder'), tip);
@@ -203,12 +207,12 @@ test('a reply that failed is sent by the next run without fighting again', async
 test('a run that died after admitting a warrior resumes with the same seed and source', async (t) => {
   const postal = await makePostal(t);
   const issue = postal.open(ALICE, asForm(DWARF));
-  assert.equal((await postal.run()).code, 0);
+  await postal.succeed();
   // Rewind to just after the warrior was committed, and edit the issue as a player might.
   postal.git('update-ref', 'refs/heads/ladder', 'ladder~1');
   const { seed, sourceSha256 } = postal.read('submissions/0/1.json');
   Object.assign(issue, { state: 'open', body: asForm(IMP) });
-  assert.equal((await postal.run()).code, 0);
+  await postal.succeed();
   const challenge = postal.read('challenges/0/1.json');
   assert.equal(challenge.seed, seed);
   assert.equal(challenge.warrior.sourceSha256, sourceSha256);

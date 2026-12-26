@@ -40,7 +40,7 @@
  */
 
 /** Bump whenever a change can alter the outcome or trace of an existing match. */
-export const SIMULATOR_VERSION = 'quarrel-sim-v3';
+export const SIMULATOR_VERSION = 'quarrel-sim-v4';
 
 export const DIRECTIVES = new Set(['ORG', 'END', 'EQU']);
 
