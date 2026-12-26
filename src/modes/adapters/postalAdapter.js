@@ -14,6 +14,12 @@ function readHome() {
   return { ...POSTAL_HOME, owner: read('owner') || POSTAL_HOME.owner, repo: read('repo') || POSTAL_HOME.repo };
 }
 
+/** The issue that submitted a warrior, with its source and the referee's reply. */
+export function submissionUrl(issue) {
+  const { owner, repo } = readHome();
+  return `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues/${encodeURIComponent(issue)}`;
+}
+
 async function fetchRaw(ref, file) {
   const { owner, repo } = readHome();
   const url = `https://raw.githubusercontent.com/${[owner, repo, ref, ...file.split('/')].map(encodeURIComponent).join('/')}`;

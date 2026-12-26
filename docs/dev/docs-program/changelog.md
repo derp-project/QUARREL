@@ -100,3 +100,4 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 ## 2026-12-26 - Watch Links
 - The referee's reply links to a round against each opponent. `?battle=<id>` opens the page on that battle, checks it and plays it.
 - `Copy Share Link` copies the same kind of link while a ranked battle is loaded.
+- The `Submission` numbers in the standings link to the issues, which have each warrior's source.

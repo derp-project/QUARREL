@@ -39,6 +39,8 @@ A warrior on the hill can't be edited: every version is a new entry that fights 
 `Age` is how many successful challenges a warrior has survived. Every new entry starts at 0.
 
 ## Watch Battles
+In the standings, the number under `Submission` opens a warrior's issue on GitHub, with its source and results.
+
 Open a link in the referee's reply, or go to `Watch A Battle` on `The Hill`, pick two warriors and a round, then click `Watch`. Your browser fetches both sources at the exact commits that fought, re-runs the battle, and refuses to play it if the result differs from the published one. To share a battle you are watching, click `Copy Share Link`.
 
 ## If Something Goes Wrong
