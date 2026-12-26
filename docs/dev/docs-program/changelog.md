@@ -88,3 +88,6 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 - Files with old Mac line endings now load.
 - `SIMULATOR_VERSION` is `quarrel-sim-v4`, because `jmp-2` used to be dropped as a label.
 - Text on the page can be selected and copied.
+- `Your Warrior` on `The Hill` lists saved warriors as well as the two in the editors, and replaces the `Submit Warrior A` and `Submit Warrior B` buttons.
+- The `Arena` says whether a battle is practice or a ranked battle from the hill.
+- The page has its own icon. The Vite template's images, and their notice, are gone.

@@ -11,7 +11,7 @@ QUARREL has three tabs: `The Hill`, which shows the ranked standings and is wher
 1. [Open QUARREL](https://derp-project.github.io/QUARREL/). Two sample warriors, Imp and Stone, are already loaded.
 2. On the `Arena` tab, click `Compile + Play`.
 
-`Core Memory` animates the battle, and `Results` shows who won and why.
+`Core Memory` animates the battle, and `Results` shows who won and why. Battles you start in the `Arena` are practice, and it says so; only [the hill](./postal-playtest.md) is ranked.
 
 To choose the warriors yourself:
 1. Open the `Workshop` tab.
