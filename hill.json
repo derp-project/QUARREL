@@ -1,0 +1,24 @@
+{
+  "contractVersion": "v1",
+  "ladderId": "postal-main",
+  "rulesetVersion": "koth-94nop",
+  "updatedAt": "2026-12-26T15:01:01.540Z",
+  "hillSize": 20,
+  "entries": [
+    {
+      "rank": 1,
+      "issue": 1,
+      "ownerId": 7464239,
+      "ownerLogin": "scottvr",
+      "warriorId": "photocopier",
+      "name": "Photocopier",
+      "sourceSha256": "eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3",
+      "path": "warriors/scottvr/photocopier.red",
+      "commit": "b5a920294f7709e89de6e4c7a651c4fad24205a4",
+      "score": 0,
+      "wins": 0,
+      "losses": 0,
+      "draws": 0
+    }
+  ]
+}
