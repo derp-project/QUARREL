@@ -30,7 +30,7 @@ grep -nE '<(button|h2|h3|label|summary)' src/main.js
 - Playback: `Compile`, `Compile + Play`, `Step`, `Play`, `Pause`, `Reset`, `Copy Share Link`, `Speed`, `Frame`.
 - Arena panels: `Core Memory`, `Close-up`, `Results`.
 - Settings: `Seed`, `Start Policy`, `Instruction Set`, `Mode` (`Local`, `Live`; hidden until Live is enabled), `Use Ranked Rules`.
-- `Warrior Library`: `Load -> A`, `Load -> B`, `Save A`, `Save B`, `New`, `Rename`, `Duplicate`, `Delete`, `Export .red`, `Import .red`.
+- `Warrior Library`: `Load -> A`, `Load -> B`, `Save A`, `Save B`, `New`, `Rename`, `Delete`, `Export .red`, `Import .red`.
 - `The Hill`: `Submit Warrior A`, `Submit Warrior B`, `Refresh Hill`.
 - `Watch A Battle`: `Warrior`, `Opponent`, `Round`, `Watch`.
 - `Advanced`: `Repo Owner`, `Repo Name`, `Live Base URL`, `Live Alpha Enabled`, `Save`.

@@ -7,7 +7,6 @@ import { createModeAdapters, MODE_FLAGS } from './modes/adapters/index.js';
 import { POSTAL_HOME } from './modes/adapters/postalAdapter.js';
 import {
   deleteWarrior,
-  duplicateWarrior,
   exportWarrior,
   parseImportedRedFile,
   saveLibrary,
@@ -200,7 +199,7 @@ app.innerHTML = `
 
         <section class="panel library">
           <h2>Warrior Library</h2>
-          <p class="hint">Built-ins are read-only. Duplicate one to customize your own variant.</p>
+          <p class="hint">To make your own version of a warrior, load it, edit it, then save it under a new name.</p>
           <select id="library-list" size="7"></select>
           <div class="library-actions">
             <button id="load-a">Load -> A</button>
@@ -209,7 +208,6 @@ app.innerHTML = `
             <button id="save-b">Save B</button>
             <button id="new-warrior">New</button>
             <button id="rename-warrior">Rename</button>
-            <button id="duplicate-warrior">Duplicate</button>
             <button id="delete-warrior">Delete</button>
             <button id="export-warrior">Export .red</button>
             <button id="import-warrior">Import .red</button>
@@ -348,7 +346,6 @@ const libraryEls = {
   saveB: document.querySelector('#save-b'),
   newWarrior: document.querySelector('#new-warrior'),
   renameWarrior: document.querySelector('#rename-warrior'),
-  duplicateWarrior: document.querySelector('#duplicate-warrior'),
   deleteWarrior: document.querySelector('#delete-warrior'),
   exportWarrior: document.querySelector('#export-warrior'),
   importWarrior: document.querySelector('#import-warrior'),
@@ -928,24 +925,6 @@ function initLibraryHandlers() {
     persistLibrary();
     renderLibrary();
     setLibraryMessage(`Renamed warrior to "${result.warrior.name}".`);
-  });
-
-  libraryEls.duplicateWarrior.addEventListener('click', () => {
-    const selected = librarySelection();
-    if (!selected) {
-      setLibraryMessage('Select a warrior first.', true);
-      return;
-    }
-    const result = duplicateWarrior(state.library, selected.id);
-    if (!result.ok) {
-      setLibraryMessage(result.errors.join(' '), true);
-      return;
-    }
-    state.library = result.library;
-    state.selectedWarriorId = result.warrior.id;
-    persistLibrary();
-    renderLibrary();
-    setLibraryMessage(`Duplicated to "${result.warrior.name}".`);
   });
 
   libraryEls.deleteWarrior.addEventListener('click', () => {

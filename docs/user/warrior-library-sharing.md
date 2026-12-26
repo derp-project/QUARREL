@@ -12,7 +12,6 @@ Warriors marked `built-in` can't be renamed or deleted. Yours are marked `custom
 - `Save A`, `Save B`: save an editor's contents as a new custom warrior.
 - `New`: create a warrior and load it into `Warrior A`, replacing what was there.
 - `Rename`, `Delete`: change or remove the selected custom warrior.
-- `Duplicate`: copy the selected warrior as a custom one.
 - `Export .red`: download the selected warrior's source.
 - `Import .red`: add a `.red` or `.txt` file to the library, named after the file. Then load it into an editor to use it.
 
@@ -33,7 +32,7 @@ The library name is only a label. On the hill, a warrior goes by its `;name` lin
 - It shares what is in the editors, not a hill battle you are watching. For those, name the two warriors and the round, so others can pick them on the `Postal` tab.
 
 ## Troubleshooting
-- `Built-in warriors are read-only`: duplicate it, then rename the copy.
+- `Built-in warriors are read-only`: [make your own version](#edit-a-warrior) instead.
 - `Source is required`: the editor or imported file is empty.
 - `Source is too large`: the library accepts up to 50,000 characters. The hill's limit is lower: 20,000 bytes.
 - A shared link doesn't load: copy the whole link again. Some chat apps cut long ones short.
