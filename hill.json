@@ -2,11 +2,26 @@
   "contractVersion": "v1",
   "ladderId": "postal-main",
   "rulesetVersion": "koth-94nop",
-  "updatedAt": "2026-12-26T15:07:55.205Z",
+  "updatedAt": "2026-12-26T15:08:30.046Z",
   "hillSize": 20,
   "entries": [
     {
       "rank": 1,
+      "issue": 4,
+      "ownerId": 7464239,
+      "ownerLogin": "scottvr",
+      "warriorId": "stone",
+      "name": "Stone",
+      "sourceSha256": "db26e786f853d225677996a61ef036da4d87d66700fcd47b98e5ea409f8b93cf",
+      "path": "warriors/scottvr/stone.red",
+      "commit": "d795008497ec6864724b335b4e7abf352a56e96d",
+      "score": 185,
+      "wins": 109,
+      "losses": 48,
+      "draws": 43
+    },
+    {
+      "rank": 2,
       "issue": 3,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -15,13 +30,13 @@
       "sourceSha256": "d1c62cb751153bd5b5a53368bb068b3feca01f50ff49ae261114a1c6e44fe99c",
       "path": "warriors/scottvr/gatekeeper.red",
       "commit": "3fdd2e01d1e3612b8aff6966538f2307d54959bf",
-      "score": 204,
+      "score": 123.5,
       "wins": 68,
-      "losses": 32,
-      "draws": 0
+      "losses": 89,
+      "draws": 43
     },
     {
-      "rank": 2,
+      "rank": 3,
       "issue": 1,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -30,9 +45,9 @@
       "sourceSha256": "eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3",
       "path": "warriors/scottvr/photocopier.red",
       "commit": "b5a920294f7709e89de6e4c7a651c4fad24205a4",
-      "score": 96,
-      "wins": 32,
-      "losses": 68,
+      "score": 120,
+      "wins": 80,
+      "losses": 120,
       "draws": 0
     }
   ]
