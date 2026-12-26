@@ -1,0 +1,18 @@
+{
+  "issue": 19,
+  "ownerId": 7464239,
+  "ownerLogin": "scottvr",
+  "warriorId": "q-sable-bomber",
+  "name": "Q-Sable Bomber",
+  "sourceSha256": "b472d01d2074843306b8a9d9da0f05173a42e9e3532b4c5aa6adc3c8366a4b91",
+  "path": "warriors/scottvr/q-sable-bomber.red",
+  "kills": [
+    {
+      "issue": 3,
+      "ownerLogin": "scottvr",
+      "warriorId": "gatekeeper"
+    }
+  ],
+  "seed": 1279126370,
+  "submittedAt": "2026-12-26T20:52:22.982Z"
+}
