@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isSameWarrior, settleChallenge } from '../../src/ranked/hill.js';
+import { countDefences, settleChallenge } from '../../src/ranked/hill.js';
 import { sourceFromIssue } from '../../src/ranked/submission.js';
 import { RANKED_RULESET } from '../../src/simulator/rulesets.js';
 import { SIMULATOR_VERSION } from '../../src/simulator/types.js';
@@ -25,11 +25,12 @@ function requireEnv(name) {
   return process.env[name];
 }
 
-/** Commits the warrior and its seed before any battle, so the seed can't depend on the results. */
-function admit(repo, { warrior, source }) {
+/** Commits the warrior, its seed and what it retires before any battle, so none can depend on the results. */
+function admit(repo, { warrior, source, kills }) {
   const submission = {
     ...warrior,
     path: `warriors/${warrior.ownerLogin}/${warrior.warriorId}.red`,
+    kills,
     seed: crypto.randomInt(2 ** 31),
     submittedAt: new Date().toISOString()
   };
@@ -38,10 +39,15 @@ function admit(repo, { warrior, source }) {
   return submission;
 }
 
-async function referee(repo, { seed, submittedAt, ...submission }, policy) {
+async function referee(repo, { seed, submittedAt, kills = [], ...submission }, policy) {
   const warrior = { ...submission, commit: repo.commitOf(submission.issue) };
-  const members = repo.hill().entries.map(({ rank, score, wins, losses, draws, ...member }) => member);
-  const opponents = members.filter((member) => !isSameWarrior(member, warrior));
+  const standing = repo.hill().entries;
+  const challenges = new Map(standing.map(({ issue }) => [issue, repo.challenge(issue)]));
+  // Hills from before ages were kept have none, but their records tell.
+  const ages = new Map(standing.map(({ issue, age }) => [issue, age ?? countDefences(issue, challenges)]));
+  const opponents = standing
+    .filter(({ issue }) => !kills.some((killed) => killed.issue === issue))
+    .map(({ rank, score, wins, losses, draws, age, ...member }) => member);
   const contender = (entry) => ({ name: entry.name, source: repo.sourceAt(entry) });
 
   const outcomes = await playPairings(contender(warrior), opponents.map(contender), seed, policy.roundsPerPairing);
@@ -56,14 +62,14 @@ async function referee(repo, { seed, submittedAt, ...submission }, policy) {
     pairings: opponents.map((opponent, index) => ({ opponent, ...outcomes[index] }))
   };
 
-  const challenges = new Map(members.map(({ issue }) => [issue, repo.challenge(issue)]));
   challenges.set(warrior.issue, challenge);
-  const { entries, dropped } = settleChallenge(members, warrior, challenges, policy.hillSize);
+  const { entries, dropped } = settleChallenge(opponents, warrior, challenges, policy.hillSize);
   const placed = entries.find((entry) => entry.issue === warrior.issue);
   challenge.verdict = {
     rank: placed?.rank ?? null,
     score: (placed ?? dropped.find((entry) => entry.issue === warrior.issue)).score,
     hillCount: entries.length,
+    killed: kills,
     dropped: dropped.map(({ issue, ownerLogin, warriorId }) => ({ issue, ownerLogin, warriorId }))
   };
 
@@ -74,7 +80,10 @@ async function referee(repo, { seed, submittedAt, ...submission }, policy) {
     rulesetVersion: RANKED_RULESET.id,
     updatedAt: challenge.playedAt,
     hillSize: policy.hillSize,
-    entries
+    entries: entries.map((entry) => ({
+      ...entry,
+      age: entry === placed ? 0 : ages.get(entry.issue) + (placed ? 1 : 0)
+    }))
   });
   repo.publish(`battle: ${warrior.ownerLogin}/${warrior.warriorId} (#${warrior.issue}) ${placed ? `takes #${placed.rank}` : 'falls short'}`);
   return challenge;
@@ -95,7 +104,7 @@ async function handleIssue(issue, { github, openRepo, policy }) {
         now: new Date()
       });
       if (review.errors.length > 0) {
-        await github.comment(issue.number, rejectionReply(review.errors));
+        await github.comment(issue.number, rejectionReply(review));
         await github.close(issue.number, 'not_planned');
         return 'rejected';
       }

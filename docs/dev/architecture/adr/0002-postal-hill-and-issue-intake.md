@@ -17,14 +17,19 @@ Postal first asked players for a token that could write to the repository, so an
 | File | Contents |
 | --- | --- |
 | `warriors/<login>/<warrior>.red` | Latest source of a warrior; older versions are in the git history. |
-| `submissions/<thousands>/<issue>.json` | Who submitted what, its source hash, and the seed. |
+| `submissions/<thousands>/<issue>.json` | Who submitted what, its source hash, the seed, and the warriors it retires. |
 | `challenges/<thousands>/<issue>.json` | Every round against each warrior then on the hill, and the verdict. Never rewritten. |
 | `hill.json` | Current standings, derived from the challenges of its members. |
 
 A submission's issue number identifies that version of the warrior everywhere. A battle is `<challenger issue>.<opponent issue>.<round>`.
 
 ## Scoring
-A pairing is worth 3 points a win and 1 a draw, divided by its rounds and times 100, so 0 to 300. A warrior's score is the average over its opponents on the hill. The older submission wins ties, so a newcomer has to beat the lowest score to get on. Resubmitting under the same name replaces the old version, even if the new one does worse.
+A pairing is worth 3 points a win and 1 a draw, divided by its rounds and times 100, so 0 to 300. A warrior's score is the average over its opponents on the hill. The older submission wins ties, so a newcomer has to beat the lowest score to get on.
+
+A warrior's age is the number of challengers it has outlasted that made the hill. Its count is kept in `hill.json`.
+
+## Retiring Warriors
+A warrior on the hill never changes. A player retires their own with a `;kill <name>` line in the header of a new submission, as on KOTH.org and SAL, and the old warrior leaves before the new one fights. The entries to retire are looked up and committed with the submission, so a resumed run retires the same ones. Reusing a name without `;kill` is refused; until December 2026 it silently replaced the old version.
 
 ## Consequences
 - GitHub's terms limit hosted runners to work related to the repository's software, and forbid burdens out of proportion to the benefit. Refereeing a game is a grey area, so only one run happens at a time, and per-player limits keep the volume modest.

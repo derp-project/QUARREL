@@ -126,15 +126,15 @@ export function rankWarriors(warriors, challenges) {
     .map((entry, index) => ({ rank: index + 1, ...entry }));
 }
 
-/** A new version replaces the old one, so it neither fights it nor shares the hill with it. */
-export function isSameWarrior(a, b) {
-  return a.ownerId === b.ownerId && a.warriorId === b.warriorId;
+/** Counts the challenges a warrior on the hill has survived. Challengers that fell short don't count. */
+export function countDefences(issue, challenges) {
+  const placed = [...challenges.values()].filter(({ verdict }) => verdict.rank !== null);
+  return placed.filter(({ pairings }) => pairings.some(({ opponent }) => opponent.issue === issue)).length;
 }
 
 /** Ranks a challenger with the hill, then drops whoever no longer fits. */
 export function settleChallenge(members, challenger, challenges, hillSize) {
-  const contenders = [...members.filter((member) => !isSameWarrior(member, challenger)), challenger];
-  const standings = rankWarriors(contenders, challenges);
+  const standings = rankWarriors([...members, challenger], challenges);
   const staying = standings.slice(0, hillSize);
   return { entries: rankWarriors(staying, challenges), dropped: standings.slice(hillSize) };
 }

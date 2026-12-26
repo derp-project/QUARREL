@@ -5,10 +5,26 @@ const MAX_NAME_LENGTH = 40;
 /** The field label in .github/ISSUE_TEMPLATE/warrior.yml, which becomes a heading in the issue. */
 export const SOURCE_HEADING = '### Warrior source';
 
+const cleanName = (text) => text.replace(/[^\x20-\x7e]/g, '').trim().slice(0, MAX_NAME_LENGTH);
+
 /** Finds the warrior's name on its `;name` line, as pMARS and KOTH.org do. */
 export function warriorName(source) {
   const [, name = ''] = /^[ \t]*;[ \t]*name[ \t]+(.+)$/im.exec(source) ?? [];
-  return name.replace(/[^\x20-\x7e]/g, '').trim().slice(0, MAX_NAME_LENGTH);
+  return cleanName(name);
+}
+
+/**
+ * Finds the player's own warriors to retire first, named on `;kill` lines as on KOTH.org and SAL. Only
+ * the comments above the code count, so remarks further down can't retire anything.
+ * @returns {{ all: boolean, names: string[] }} `all` for a `;kill` without a name
+ */
+export function warriorKills(source) {
+  const lines = source.split(/\r\n|\r|\n/);
+  const codeStart = lines.findIndex((line) => line.trim() && !line.trim().startsWith(';'));
+  const header = codeStart < 0 ? lines : lines.slice(0, codeStart);
+  const kills = header.map((line) => /^\s*;kill(?:\s+(.*))?$/i.exec(line)).filter(Boolean);
+  const names = kills.map(([, name = '']) => name.trim());
+  return { all: names.includes(''), names: [...new Set(names.filter(Boolean).map(cleanName))] };
 }
 
 /** Turns a name into the part of a warrior's identity that is safe in paths and Markdown. */

@@ -91,3 +91,8 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 - `Your Warrior` on `The Hill` lists saved warriors as well as the two in the editors, and replaces the `Submit Warrior A` and `Submit Warrior B` buttons.
 - The `Arena` says whether a battle is practice or a ranked battle from the hill.
 - The page has its own icon. The Vite template's images, and their notice, are gone.
+
+## 2026-12-26 - Retiring Warriors
+- `;kill <name>` retires one of the player's own warriors before the new one fights, as on KOTH.org and SAL. Reusing a name no longer replaces a warrior silently.
+- The standings show `Age`, the number of successful challenges a warrior has survived.
+- Players can have 5 warriors on the hill instead of 3.

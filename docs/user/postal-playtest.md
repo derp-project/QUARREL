@@ -21,7 +21,22 @@ You need a GitHub account. QUARREL never asks for a password or token.
 
 Your source, name and results are public and permanent.
 
-You can have 3 warriors on the hill and submit 5 every 24 hours. Submitting under the name of a warrior you already have on the hill replaces it, even if the new version does worse.
+You can have 5 warriors on the hill and submit 5 every 24 hours.
+
+## Retire A Warrior
+A warrior on the hill can't be edited: every version is a new entry that fights for its own place. To retire one of yours, name it above the code of your next submission, as on KOTH.org:
+
+```
+;name Stone 2
+;kill Stone
+```
+
+- The old one leaves before the new one fights. If the new one doesn't make the hill, you have lost both.
+- `;kill` without a name retires all of your warriors.
+- To use the same name again, `;kill` it in the same submission.
+- If the submission is rejected, nobody is retired.
+
+`Age` is how many successful challenges a warrior has survived. Every new entry starts at 0.
 
 ## Watch Battles
 On `The Hill`, under `Watch A Battle`, pick two warriors and a round, then click `Watch`. Your browser fetches both sources at the exact commits that fought, re-runs the battle, and refuses to play it if the result differs from the published one.
@@ -30,6 +45,7 @@ On `The Hill`, under `Watch A Battle`, pick two warriors and a round, then click
 | What you see | What to do |
 | --- | --- |
 | `This warrior can't fight yet` | Fix the errors in the reply and open a new submission. |
+| `You already have a warrior called...` | Choose another name, or [retire the old one](#retire-a-warrior). |
 | `The same program is already on the hill` | Someone got there first. Comments and labels don't make a program different. |
 | No reply after an hour | Leave the issue open; the referee retries hourly. If it stays silent, open an ordinary issue. |
 | The hill hasn't changed | Results take a minute to appear, or five if you refresh a lot. Click `Refresh Hill`. |

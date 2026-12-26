@@ -13,6 +13,11 @@ test('submitting prepares an issue for the player to post, without any token', a
   assert.equal(url.searchParams.get('source'), ';name My Imp\nMOV 0, 1');
 });
 
+test('the player is told what a ;kill line will retire', async () => {
+  const { kills } = await createPostalAdapter().submitWarrior({ name: 'New', source: ';kill Old\nMOV 0, 1' });
+  assert.deepEqual(kills, { all: false, names: ['Old'] });
+});
+
 test('long warriors are left for the player to paste', async () => {
   const source = `;name Long\nMOV 0, 1\n${'; note\n'.repeat(1500)}`;
   const response = await createPostalAdapter().submitWarrior({ name: 'x', source });

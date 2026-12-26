@@ -21,7 +21,7 @@ Source of truth: `ladder/policy.json` on `main`, read by `scripts/postal/lib/pol
 | `hillSize` | `20` | Warriors on the hill. |
 | `roundsPerPairing` | `100` | Rounds against each opponent. Applies to new challenges only. |
 | `maxWarriorSourceBytes` | `20000` | Largest source accepted. The page has its own copy of this limit in `postalAdapter.js`. |
-| `maxWarriorsPerOwner` | `3` | Warriors one account can have on the hill. |
+| `maxWarriorsPerOwner` | `5` | Warriors one account can have on the hill. |
 | `maxSubmissionsPerOwnerDay` | `5` | Accepted submissions per account in 24 hours. Rejected ones don't count. |
 
 Match rules are not a policy setting. Postal and Live both use `RANKED_RULESET` in `src/simulator/rulesets.js`. `MATCH_LIMITS` in `src/simulator/limits.js` caps what Local play and replays can use.

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SIMULATOR_VERSION } from '../src/simulator/types.js';
 import fs from 'node:fs';
-import { openRound, playPairing, rankWarriors, settleChallenge } from '../src/ranked/hill.js';
-import { checkWarrior, SOURCE_HEADING, sourceFromIssue, warriorName } from '../src/ranked/submission.js';
+import { countDefences, openRound, playPairing, rankWarriors, settleChallenge } from '../src/ranked/hill.js';
+import { checkWarrior, SOURCE_HEADING, sourceFromIssue, warriorKills, warriorName } from '../src/ranked/submission.js';
 
 const warrior = (issue, ownerId = issue) => ({ issue, ownerId, warriorId: `w${issue}` });
 const record = (issue, results) => [
@@ -24,6 +24,12 @@ test('the lowest score falls off and the rest are rescored without it', () => {
   const { entries, dropped } = settleChallenge([warrior(1), warrior(2)], warrior(3), challenges, 2);
   assert.deepEqual(entries.map(({ issue, score }) => [issue, score]), [[1, 150], [3, 150]]);
   assert.deepEqual(dropped.map(({ issue }) => issue), [2]);
+});
+
+test('defences count only challengers that placed', () => {
+  const placed = (issue, opponents, rank) => [issue, { verdict: { rank }, pairings: opponents.map((entry) => ({ opponent: { issue: entry } })) }];
+  const challenges = new Map([placed(1, [], 1), placed(2, [1], 2), placed(3, [1, 2], null), placed(4, [1, 2], 1)]);
+  assert.deepEqual([1, 2, 4].map((issue) => countDefences(issue, challenges)), [2, 1, 0]);
 });
 
 test('tampered results are caught when a round is re-run', () => {
@@ -52,6 +58,13 @@ test('names come from the source, and comments do not make a program new', () =>
   assert.equal(check(';name @alice/../x\nMOV 0, 1').warriorId, 'alice-x');
   assert.equal(check(';name A\nMOV 0, 1').program, check(';name B\nlabel MOV label, label+1 ; same').program);
   assert.notEqual(check(';name A\nMOV 0, 1').program, check(';name A\nMOV 0, 2').program);
+});
+
+test('only ;kill lines above the code retire warriors', () => {
+  assert.deepEqual(warriorKills(';name X\nMOV 0, 1\n;kill Late'), { all: false, names: [] });
+  assert.deepEqual(warriorKills(';redcode\r\n;KILL  Old One \r\n\r\n;kill two\r\n;kill two\r\nMOV 0, 1'), { all: false, names: ['Old One', 'two'] });
+  assert.deepEqual(warriorKills('; kill all but one process\n;killer app\n;kill-switch\nMOV 0, 1'), { all: false, names: [] });
+  assert.deepEqual(warriorKills(';kill\nMOV 0, 1'), { all: true, names: [] });
 });
 
 test('only the warrior form produces the heading the referee looks for', () => {
