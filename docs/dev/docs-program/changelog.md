@@ -82,3 +82,8 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 ## 2026-12-26 - Hill First
 - The page opens on the standings. `The Hill`, `Arena` and `Workshop` are now the only tabs; the hill used to be the `Postal` tab inside `Configuration`, and `Workshop` is the rest of `Configuration`.
 - Each tab has its own address (`#hill`, `#arena`, `#workshop`). Share links open the `Arena`.
+
+## 2026-12-26 - Published Warriors
+- Compared the assembler with pMARS on 567 published warriors and fixed the 21 that differed: several labels on a line, `label:opcode` and `jmp-2` without spaces, `CURLINE` and comparisons in `FOR`, multi-line `EQU`, and `EQU` values with an addressing mode.
+- Files with old Mac line endings now load.
+- `SIMULATOR_VERSION` is `quarrel-sim-v4`, because `jmp-2` used to be dropped as a label.

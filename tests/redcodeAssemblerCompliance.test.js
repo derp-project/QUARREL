@@ -15,6 +15,15 @@ test('complete warriors assemble, including labels, EQU chains, FOR blocks and E
   });
 });
 
+test('line endings from any system give the same program and line numbers', () => {
+  const source = ';name Endings\nMOV 0, 1\nDAT #0, missing\n';
+  const assembled = ['\n', '\r\n', '\r'].map((ending) => assembleIcws(source.replaceAll('\n', ending)));
+  assert.equal(assembled[0].instructions.length, 2);
+  assert.match(assembled[0].errors[0], /^Line 3:/);
+  assert.deepEqual(assembled[1], assembled[0]);
+  assert.deepEqual(assembled[2], assembled[0]);
+});
+
 test('cwg-84 rejects FOR/ROF with clear macro diagnostic', () => {
   const parsed = parseRedcode('loop FOR 3\nDAT 0,0\nROF', { instructionSet: 'cwg-84' });
   assert.equal(parsed.errors.length, 1);
@@ -106,7 +115,7 @@ test('PIN remains rejected for cwg-84', () => {
 });
 
 function assembleIcws(source, coreSize = 8000) {
-  const parsed = parseRedcode(source, { instructionSet: 'icws-94' });
+  const parsed = parseRedcode(source, { instructionSet: 'icws-94', predefined: { CORESIZE: coreSize } });
   return assembleProgram('test', parsed, coreSize, { instructionSet: 'icws-94' });
 }
 
@@ -168,11 +177,67 @@ test('warriors see the same constants as in pMARS, with cycles counted per pair 
   assert.deepEqual(fields.map(({ a, b }) => [a.value, b.value]), [[800, 0], [100, 100], [1, 2]]);
 });
 
+/** Each instruction as `OPCODE mode+value mode+value`, with values shown from -coreSize/2. */
+function listing(source) {
+  const { errors, instructions } = assembleIcws(source);
+  assert.deepEqual(errors, [], source);
+  const field = ({ mode, value }) => mode + (value > 4000 ? value - 8000 : value);
+  return instructions.map(({ opcode, a, b }) => `${opcode} ${field(a)} ${field(b)}`);
+}
+
+// The expected listings were checked against pMARS 0.9.5.
+test('opcodes and labels need no space after them', () => {
+  assert.deepEqual(listing('start:mov.i 0,1\njmp-1\nspl@start'), ['MOV $0 $1', 'JMP $-1 $0', 'SPL @-2 $0']);
+});
+
+test('a line may have several labels, and the last one before FOR is its counter', () => {
+  assert.deepEqual(listing('one two: DAT one, two\nDAT one, two'), ['DAT $0 $0', 'DAT $-1 $-1']);
+  assert.deepEqual(listing('here i FOR 2\nDAT i, here\nROF'), ['DAT $1 $0', 'DAT $2 $-1']);
+  assert.deepEqual(listing('here i FOR 0\nROF\nDAT 0, here'), ['DAT $0 $0']);
+});
+
+test('EQU may hold an addressing mode, both operands, or whole lines', () => {
+  assert.deepEqual(listing('gate EQU <5\npair EQU 1, @2\nMOV gate, gate\nMOV pair'), ['MOV <5 <5', 'MOV $1 @2']);
+  assert.deepEqual(listing('bomb EQU DAT #1, #1\n EQU DAT $2, $2\nhere bomb\nJMP here'), [
+    'DAT #1 #1',
+    'DAT $2 $2',
+    'JMP $-2 $0'
+  ]);
+  assert.deepEqual(listing('copy EQU MOV 1\ncopy, 2'), ['MOV $1 $2']);
+  assert.deepEqual(listing('a b EQU 5\nDAT a, b'), ['DAT $5 $5']);
+});
+
+test('FOR counts may use CURLINE, earlier labels and comparisons', () => {
+  assert.equal(listing('MOV 0, 1\nFOR 10-CURLINE\nDAT 0, 0\nROF').length, 10);
+  assert.equal(listing('a DAT 0, 0\nb DAT 0, 0\nFOR b-a\nDAT 1, 1\nROF').length, 3);
+  assert.deepEqual(listing('FOR CORESIZE==8192\nx EQU 1\nROF\nFOR CORESIZE==8000\nx EQU 2\nROF\nDAT 0, x'), ['DAT $0 $2']);
+  assert.deepEqual(listing('i FOR 3\nDAT 0, i\nFOR i < 3\nDAT 1, i\nROF\nROF').length, 5);
+});
+
+test('comparisons and logic give 1 or 0, with the precedence pMARS uses', () => {
+  assert.deepEqual(listing('DAT 1<2, 3>=4\nDAT !0, 2&&0\nDAT 0||3, 1+1==2\nDAT 1==1+1, (2!=2)'), [
+    'DAT $1 $0',
+    'DAT $1 $0',
+    'DAT $1 $1',
+    'DAT $0 $0'
+  ]);
+});
+
+test('mistakes that look like labels are reported', () => {
+  for (const source of ['MVO 0, 1', 'start MVO', '-5', 'x&i DAT 0, 0', 'm EQU m\nm', 'a DAT 0, 0\na EQU 1', 'EQU 5\nDAT 0, 0']) {
+    assert.notDeepEqual(assembleIcws(`${source}\nMOV 0, 1`).errors, [], source);
+  }
+});
+
 test('small sources that expand or substitute without end are rejected quickly', () => {
   const nested = `FOR 1000\n${'FOR 1\n'.repeat(14)}FOR 0\n${'x\n'.repeat(9700)}${'ROF\n'.repeat(16)}MOV 0, 1`;
   const doubling = Array.from({ length: 40 }, (_, i) => `e${i} EQU e${i + 1} e${i + 1}`).join('\n');
   const started = performance.now();
   assert.ok(assembleIcws(nested).errors.some((entry) => entry.includes('too complex')));
   assert.ok(assembleIcws(`${doubling}\ne40 EQU\nFOR e0\nROF\nMOV 0, 1`).errors.length > 0);
+  const lines = Array.from({ length: 40 }, (_, i) => `e${i} EQU e${i + 1}\n EQU e${i + 1}`).join('\n');
+  assert.ok(assembleIcws(`${lines}\ne0`).errors.length > 0);
+  const operands = `big EQU ${'1+'.repeat(4000)}1\nFOR 1000\nDAT big, big\nROF`;
+  assert.ok(assembleIcws(operands).errors.length > 0);
   assert.ok(performance.now() - started < 5000);
 });

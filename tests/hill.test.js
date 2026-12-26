@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { SIMULATOR_VERSION } from '../src/simulator/types.js';
 import fs from 'node:fs';
 import { openRound, playPairing, rankWarriors, settleChallenge } from '../src/ranked/hill.js';
 import { checkWarrior, SOURCE_HEADING, sourceFromIssue, warriorName } from '../src/ranked/submission.js';
@@ -29,7 +30,7 @@ test('tampered results are caught when a round is re-run', () => {
   const imp = { name: 'Imp', source: 'MOV 0, 1' };
   const dwarf = { name: 'Dwarf', source: 'ADD #4, 3\nMOV 2, @2\nJMP -2\nDAT #0, #0' };
   const pairing = { opponent: { issue: 1 }, ...playPairing(imp, dwarf, 77, 3) };
-  const challenge = { warrior: { issue: 2 }, seed: 77, rulesetVersion: 'koth-94nop', simulatorVersion: 'quarrel-sim-v3', pairings: [pairing] };
+  const challenge = { warrior: { issue: 2 }, seed: 77, rulesetVersion: 'koth-94nop', simulatorVersion: SIMULATOR_VERSION, pairings: [pairing] };
   for (const round of [1, 2, 3]) assert.deepEqual(openRound(challenge, 1, round, imp, dwarf).errors, []);
   const forged = { ...challenge, pairings: [{ ...pairing, turns: [1, 2, 3] }] };
   assert.match(openRound(forged, 1, 1, imp, dwarf).errors[0], /Verification failed/);

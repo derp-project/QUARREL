@@ -1,4 +1,4 @@
-const TOKEN_RE = /\s*(?:(\d+)|([A-Za-z_]\w*)|([-+*/%()]))/y;
+const TOKEN_RE = /\s*(?:(\d+)|([A-Za-z_]\w*)|(&&|\|\||[<>=!]=|[-+*/%()<>!]))/y;
 const MAX_SUBSTITUTED_CHARS = 10_000;
 const MAX_NESTING = 100;
 
@@ -19,33 +19,36 @@ export function tokenizeExpression(raw) {
 }
 
 /**
- * EQU is textual substitution, so `n EQU 1+2` makes `n*2` mean `1+2*2`.
- * Returns null for invalid, circular or runaway definitions.
+ * EQU is textual substitution, so `n EQU 1+2` makes `n*2` mean `1+2*2`, and a value may hold an
+ * addressing mode or both operands. Returns null for circular, runaway or multi-line definitions.
+ * @param {string} raw
+ * @param {Record<string, string[]>} equates the lines each name stands for
  */
-function substituteEquates(tokens, equates) {
-  const output = [];
+export function expandEquates(raw, equates) {
   const active = new Set();
   let charsRead = 0;
 
-  function substitute(entries) {
-    return entries.every((token) => {
-      if (token.type !== 'symbol' || !Object.hasOwn(equates, token.value)) {
-        output.push(token);
-        return true;
-      }
-      const text = String(equates[token.value] ?? '');
+  function expand(text) {
+    let ok = true;
+    const expanded = text.replace(/[A-Za-z_]\w*/g, (name) => {
+      if (!ok || !Object.hasOwn(equates, name)) return name;
+      const [value, ...moreLines] = equates[name];
       // Count at least one per use, because definitions can be empty.
-      charsRead += text.length + 1;
-      if (active.has(token.value) || charsRead > MAX_SUBSTITUTED_CHARS) return false;
-      active.add(token.value);
-      const definition = tokenizeExpression(text);
-      const ok = definition != null && substitute(definition);
-      active.delete(token.value);
-      return ok;
+      charsRead += value.length + 1;
+      if (moreLines.length > 0 || active.has(name) || charsRead > MAX_SUBSTITUTED_CHARS) {
+        ok = false;
+        return name;
+      }
+      active.add(name);
+      const inner = expand(value);
+      active.delete(name);
+      if (inner == null) ok = false;
+      return ` ${inner} `;
     });
+    return ok ? expanded : null;
   }
 
-  return substitute(tokens) ? output : null;
+  return expand(raw);
 }
 
 const BINARY_OPERATIONS = Object.freeze({
@@ -53,18 +56,28 @@ const BINARY_OPERATIONS = Object.freeze({
   '-': (left, right) => left - right,
   '*': (left, right) => left * right,
   '/': (left, right) => (right === 0 ? null : Math.trunc(left / right)),
-  '%': (left, right) => (right === 0 ? null : left % right)
+  '%': (left, right) => (right === 0 ? null : left % right),
+  '<': (left, right) => Number(left < right),
+  '>': (left, right) => Number(left > right),
+  '<=': (left, right) => Number(left <= right),
+  '>=': (left, right) => Number(left >= right),
+  '==': (left, right) => Number(left === right),
+  '!=': (left, right) => Number(left !== right),
+  '&&': (left, right) => Number(left !== 0 && right !== 0),
+  '||': (left, right) => Number(left !== 0 || right !== 0)
 });
 
+/** From loosest to tightest, as in pMARS. */
+const PRECEDENCE = [['||'], ['&&'], ['<', '>', '<=', '>=', '==', '!='], ['+', '-'], ['*', '/', '%']];
+
 /**
- * Evaluates an integer expression.
+ * Evaluates an integer expression. Comparisons and logic give 1 or 0.
  * @param {string} raw
- * @param {{ equates?: Record<string, string>, resolveSymbol?: (name: string) => number|null }} scope
+ * @param {{ resolveSymbol?: (name: string) => number|null }} scope
  * @returns {number|null} null when the expression is invalid or uses an unknown symbol
  */
-export function evaluateExpression(raw, { equates = {}, resolveSymbol = () => null } = {}) {
-  const rawTokens = tokenizeExpression(raw);
-  const tokens = rawTokens && substituteEquates(rawTokens, equates);
+export function evaluateExpression(raw, { resolveSymbol = () => null } = {}) {
+  const tokens = tokenizeExpression(raw);
   if (!tokens || tokens.length === 0) return null;
 
   let index = 0;
@@ -77,7 +90,7 @@ export function evaluateExpression(raw, { equates = {}, resolveSymbol = () => nu
     if (token.type === 'number') return Number.parseInt(token.value, 10);
     if (token.type === 'symbol') return resolveSymbol(token.value);
     if (token.value !== '(') return null;
-    const value = binary(['+', '-'], product);
+    const value = binary();
     if (tokens[index]?.value !== ')') return null;
     index += 1;
     return value;
@@ -88,10 +101,11 @@ export function evaluateExpression(raw, { equates = {}, resolveSymbol = () => nu
     if (depth >= MAX_NESTING) return null;
     depth += 1;
     let value;
-    if (sign === '+' || sign === '-') {
+    if (sign === '+' || sign === '-' || sign === '!') {
       index += 1;
       value = unary();
       if (sign === '-' && value != null) value = -value;
+      if (sign === '!' && value != null) value = Number(value === 0);
     } else {
       value = primary();
     }
@@ -99,21 +113,18 @@ export function evaluateExpression(raw, { equates = {}, resolveSymbol = () => nu
     return value;
   }
 
-  function binary(operators, operand) {
-    let left = operand();
-    while (left != null && operators.includes(tokens[index]?.value)) {
+  function binary(level = 0) {
+    if (level === PRECEDENCE.length) return unary();
+    let left = binary(level + 1);
+    while (left != null && PRECEDENCE[level].includes(tokens[index]?.value)) {
       const operation = BINARY_OPERATIONS[tokens[index].value];
       index += 1;
-      const right = operand();
+      const right = binary(level + 1);
       left = right == null ? null : operation(left, right);
     }
     return left;
   }
 
-  function product() {
-    return binary(['*', '/', '%'], unary);
-  }
-
-  const value = binary(['+', '-'], product);
+  const value = binary();
   return index === tokens.length && Number.isSafeInteger(value) ? value : null;
 }
