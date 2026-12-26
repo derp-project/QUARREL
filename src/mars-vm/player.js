@@ -15,9 +15,16 @@ export function createMatchPlayer(warriorA, warriorB, settings, seed = 0) {
   let match = first.match;
   let recent = [[], []];
   let lastTurn = null;
+  // The cycle in which each cell was last written or executed, or -1.
+  const activity = {
+    written: new Int32Array(match.core.length).fill(-1),
+    executed: new Int32Array(match.core.length).fill(-1)
+  };
 
   function advance() {
     lastTurn = match.step();
+    activity.executed[lastTurn.pc] = match.cycle;
+    for (const address of lastTurn.outcome.writes) activity.written[address] = match.cycle;
     const turns = recent[lastTurn.warriorId];
     turns.push(lastTurn);
     if (turns.length > RECENT_TURNS) turns.shift();
@@ -27,6 +34,8 @@ export function createMatchPlayer(warriorA, warriorB, settings, seed = 0) {
     match = startMatch(warriorA, warriorB, settings, seed).match;
     recent = [[], []];
     lastTurn = null;
+    activity.written.fill(-1);
+    activity.executed.fill(-1);
   }
 
   const toEvent = (turn) => makeEvent(turn, match.settings.coreSize);
@@ -39,6 +48,8 @@ export function createMatchPlayer(warriorA, warriorB, settings, seed = 0) {
     settings: match.settings,
     result: match.result,
     lastFrame: match.cycle,
+    /** Reused between frames; read it straight after `seek`. */
+    activity,
 
     /** Moves to a frame, clamped to the match, and returns it. */
     seek(index) {

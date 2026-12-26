@@ -27,7 +27,7 @@ export function makeDefaultUiState() {
     seed: 0,
     instructionSet,
     startPolicy,
-    speed: 8
+    speed: 64
   };
 }
 

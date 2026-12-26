@@ -159,6 +159,16 @@ h2 {
   gap: 0.26rem;
 }
 
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+}
+
+#use-ranked-rules {
+  align-self: end;
+}
+
 label {
   font-size: 0.66rem;
   text-transform: uppercase;
@@ -257,87 +267,44 @@ button:hover,
   margin: 0;
 }
 
-#core-overlay-open {
-  padding: 0.28rem 0.5rem;
-  font-size: 0.68rem;
-  border-radius: 4px;
-  letter-spacing: 0.06em;
-}
-
-.core-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  pointer-events: none;
-}
-
-.core-overlay[hidden] {
-  display: none !important;
-}
-
-.core-overlay-panel {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  z-index: 10000;
-  transform: translate(-50%, -50%);
-  width: min(72vw, calc(92vh * 0.75));
-  height: min(92vh, calc(92vw * 1.3334));
-  aspect-ratio: 3 / 4;
-  border: 1px solid #4b5858;
-  border-radius: 8px;
-  background: #050808;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.62);
-  padding: 0.6rem;
-  display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-  gap: 0.45rem;
-  overflow: hidden;
-  pointer-events: auto;
-}
-
-.core-overlay-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  cursor: move;
-  user-select: none;
-  touch-action: none;
-}
-
-.core-overlay-close {
-  width: 1.5rem;
-  min-width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  line-height: 1;
-  border-radius: 4px;
-  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
-  cursor: pointer;
-}
-
-.core-overlay-range {
-  display: grid;
-  gap: 0.22rem;
-}
-
-.core-overlay-canvas-wrap {
-  min-height: 0;
-  border: 1px solid #2f3a3a;
-  border-radius: 4px;
-  background: #020303;
-  overflow: hidden;
-}
-
-#core-overlay-canvas {
+#core-map {
   display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
+  max-width: 100%;
+  border-radius: 3px;
+  cursor: crosshair;
+}
+
+.core-pager h3 {
+  margin: 0;
+  font-size: 0.78rem;
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #e4d3a0;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.62rem;
+  height: 0.62rem;
+  margin: 0 0.25rem 0 0.45rem;
+  border-radius: 2px;
+}
+
+.core-legend .swatch:first-child {
+  margin-left: 0;
+}
+
+.swatch-a {
+  background: var(--owner-a);
+}
+
+.swatch-b {
+  background: var(--owner-b);
+}
+
+.swatch-active {
+  background: #ffffff;
 }
 
 .arena-hud {

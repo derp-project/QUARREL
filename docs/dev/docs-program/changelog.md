@@ -56,3 +56,6 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 ## 2026-12-26 - Licensing
 - Added the MIT License and `THIRD-PARTY-NOTICES.md`.
 - Replaced reference copies that had no license with links, and the borrowed test warriors with our own.
+
+## 2026-12-26 - Whole-Core Arena
+- Described the core map and close-up, which replace the paged grid and Overview window.

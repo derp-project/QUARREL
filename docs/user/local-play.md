@@ -49,9 +49,9 @@ Expected result:
 - `Seed`: deterministic placement seed. Same warriors + settings + seed should produce the same result.
 
 ## Reading The Display
-- Cell tint shows current owner.
-- Bright pulse marks the current instruction pointer.
-- Outline marks recent writes.
+- `Core Memory` shows every cell. Red cells belong to Warrior A and teal cells to Warrior B; darker ones hold `DAT`, usually bombs.
+- Cells glow when written or executed, then fade. White marks the instruction running now.
+- Hover over the map to identify a cell, or click it to move the `Close-up`, which shows one letter per opcode.
 - `Results` reports the match outcome.
 - `Diagnostics` shows parser, assembly, or runtime errors.
 

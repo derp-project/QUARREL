@@ -2,6 +2,7 @@ import './style.css';
 import { MATCH_LIMITS } from './simulator/limits.js';
 import { RANKED_RULESET } from './simulator/rulesets.js';
 import { clampInt } from './simulator/types.js';
+import { cellAtPoint, drawCoreMap, layoutCoreMap } from './quarrel-ui/coreMap.js';
 import { createModeAdapters, MODE_FLAGS } from './modes/adapters/index.js';
 import {
   deleteWarrior,
@@ -25,11 +26,10 @@ const app = document.querySelector('#app');
 // Core density knobs:
 // - Cell dimensions are CSS-first: tune --cell-w-px / --cell-h-px / --cell-font-px in style.css.
 // - These constants only control page balancing behavior.
-const CORE_LAYOUT_TUNING = Object.freeze({
-  targetCellsPerPage: 600,
-  gridAspectRatio: 6.0,
-  minCols: 8
-});
+const CLOSE_UP_ROWS = 3;
+const CORE_MAP_HEIGHT = Object.freeze({ min: 260, max: 460, viewportShare: 0.45 });
+// Activity on the map fades over this many turns, or this many ticks at high speeds.
+const MAP_FADE = Object.freeze({ turns: 400, ticks: 40 });
 
 const MIN_PLAYBACK_INTERVAL_MS = 20;
 
@@ -65,15 +65,18 @@ app.innerHTML = `
             <div class="arena-core-main">
               <div class="core-header">
                 <h2>Core Memory</h2>
-                <button id="core-overlay-open" title="Open full core overlay map">Overview</button>
+                <p id="core-map-readout" class="hint"></p>
               </div>
+              <canvas id="core-map" role="img" aria-label="Map of the whole core"></canvas>
+              <p class="hint core-legend"><span class="swatch swatch-a"></span>Warrior A <span class="swatch swatch-b"></span>Warrior B <span class="swatch swatch-active"></span>Executing now. Darker cells are DATs, and recent activity glows. Click the map to move the close-up.</p>
               <div class="core-pager">
+                <h3>Close-up</h3>
                 <button id="core-page-prev">Prev Page</button>
                 <p id="core-page-label" class="hint">Page 1/1</p>
                 <button id="core-page-next">Next Page</button>
               </div>
               <div id="memory-grid" class="memory-grid"></div>
-              <p class="hint">Glyphs are condensed opcodes (hover for full mnemonic). Tint = owner. Border = pointer. Glow = write. Pulse = currently executing cell.</p>
+              <p class="hint">Each letter is an opcode; hover for its name. Tint = owner. Colored border = waiting process.</p>
               <p id="status-line">No match loaded yet.</p>
             </div>
 
@@ -293,23 +296,6 @@ app.innerHTML = `
       </section>
     </section>
 
-    <section id="core-overlay" class="core-overlay" hidden>
-      <div class="core-overlay-panel" role="dialog" aria-modal="false" aria-label="Full core memory overlay">
-        <div id="core-overlay-header" class="core-overlay-header">
-          <h2>Core Overview</h2>
-          <button id="core-overlay-close" class="core-overlay-close" aria-label="Close core overlay">X</button>
-        </div>
-        <p id="core-overlay-meta" class="hint">Core map unavailable until a match is loaded.</p>
-        <label class="core-overlay-range">
-          <span>Frame</span>
-          <input id="core-overlay-slider" class="range-colorizer" type="range" min="0" max="0" value="0" />
-        </label>
-        <div class="core-overlay-canvas-wrap">
-          <canvas id="core-overlay-canvas" aria-label="Core memory overview"></canvas>
-        </div>
-        <p class="hint">Color-only full-core map. White = executing, amber = write, red/teal = owned cells.</p>
-      </div>
-    </section>
   </main>
 `;
 
@@ -351,14 +337,8 @@ const els = {
   hudRuntime: document.querySelector('#hud-runtime'),
   corePagePrev: document.querySelector('#core-page-prev'),
   corePageNext: document.querySelector('#core-page-next'),
-  coreOverlayOpen: document.querySelector('#core-overlay-open'),
-  coreOverlay: document.querySelector('#core-overlay'),
-  coreOverlayPanel: document.querySelector('.core-overlay-panel'),
-  coreOverlayHeader: document.querySelector('#core-overlay-header'),
-  coreOverlayClose: document.querySelector('#core-overlay-close'),
-  coreOverlayMeta: document.querySelector('#core-overlay-meta'),
-  coreOverlaySlider: document.querySelector('#core-overlay-slider'),
-  coreOverlayCanvas: document.querySelector('#core-overlay-canvas'),
+  coreMap: document.querySelector('#core-map'),
+  coreMapReadout: document.querySelector('#core-map-readout'),
   corePageLabel: document.querySelector('#core-page-label'),
   grid: document.querySelector('#memory-grid'),
   results: document.querySelector('#results'),
@@ -433,20 +413,12 @@ const state = {
   },
   match: null,
   traceDirty: true,
-  coreOverlayOpen: false,
+  coreMapLayout: null,
+  shownFrame: null,
   executionLogs: {
     a: [],
     b: [],
     system: ['Ready. Compile to generate trace.']
-  },
-  coreOverlayPosition: { x: 0, y: 0 },
-  coreOverlayDrag: {
-    active: false,
-    pointerId: null,
-    startX: 0,
-    startY: 0,
-    startOffsetX: 0,
-    startOffsetY: 0
   },
   frame: 0,
   timer: null,
@@ -552,6 +524,7 @@ function setActiveTab(tabId) {
   els.tabConfiguration.classList.toggle('is-active', nextTab === 'configuration');
   els.tabArenaBtn.classList.toggle('is-active', nextTab === 'arena');
   els.tabConfigBtn.classList.toggle('is-active', nextTab === 'configuration');
+  if (nextTab === 'arena') layoutArena();
 }
 
 function setActiveConfigPane(paneId) {
@@ -620,9 +593,6 @@ function syncRuntimeInputs({ persist = true } = {}) {
     markTraceDirty('Runtime settings changed');
   }
   renderRuntimeHud();
-  if (state.coreOverlayOpen && !state.match) {
-    drawCoreOverlay(null);
-  }
 }
 
 function getSeedInput() {
@@ -1311,30 +1281,11 @@ function cssPxVar(name, fallback) {
 }
 
 function computePaginationLayout(totalCells) {
-  const targetCellsPerPage = CORE_LAYOUT_TUNING.targetCellsPerPage;
   const gapPx = 1;
-  const aspect = CORE_LAYOUT_TUNING.gridAspectRatio;
   const availableWidth = Math.max(220, els.grid.clientWidth || els.grid.parentElement?.clientWidth || 1024);
-  const cellWidthPx = cssPxVar('--cell-w-px', 8);
-
-  let pageCount = Math.max(1, Math.ceil(totalCells / targetCellsPerPage));
-  let cellsPerPage = Math.ceil(totalCells / pageCount);
-  let cols = 1;
-  let rows = 1;
-
-  while (true) {
-    rows = Math.max(1, Math.round(Math.sqrt(cellsPerPage / aspect)));
-    cols = Math.max(1, Math.ceil(cellsPerPage / rows));
-    const requiredWidth = cols * cellWidthPx + gapPx * (cols - 1);
-    if (requiredWidth <= availableWidth || pageCount >= totalCells) {
-      break;
-    }
-    pageCount += 1;
-    cellsPerPage = Math.ceil(totalCells / pageCount);
-  }
-
-  cols = Math.max(CORE_LAYOUT_TUNING.minCols, cols);
-  return { pageCount, cellsPerPage, cols };
+  const cols = Math.max(1, Math.floor((availableWidth + gapPx) / (cssPxVar('--cell-w-px', 8) + gapPx)));
+  const cellsPerPage = cols * CLOSE_UP_ROWS;
+  return { pageCount: Math.ceil(totalCells / cellsPerPage), cellsPerPage, cols };
 }
 
 function updatePageControls() {
@@ -1368,7 +1319,8 @@ function ensureGrid(visibleCount) {
 
 function syncPagination(totalCells, { resetPage = false } = {}) {
   const { pageCount, cellsPerPage, cols } = computePaginationLayout(totalCells);
-  const pageIndex = resetPage ? 0 : Math.min(state.pagination.pageIndex, pageCount - 1);
+  // Page sizes change with the window, so stay on the same cells rather than the same page number.
+  const pageIndex = resetPage ? 0 : Math.min(Math.floor(state.pagination.pageStart / cellsPerPage), pageCount - 1);
   const pageStart = pageIndex * cellsPerPage;
   const pageEnd = Math.min(totalCells, pageStart + cellsPerPage);
   const visibleCount = Math.max(0, pageEnd - pageStart);
@@ -1402,38 +1354,6 @@ function setPage(pageIndex) {
   renderFrame(state.frame);
 }
 
-function applyCoreOverlayPosition() {
-  const { x, y } = state.coreOverlayPosition;
-  els.coreOverlayPanel.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
-}
-
-function startCoreOverlayDrag(event) {
-  if (event.target.closest('#core-overlay-close')) return;
-  state.coreOverlayDrag.active = true;
-  state.coreOverlayDrag.pointerId = event.pointerId;
-  state.coreOverlayDrag.startX = event.clientX;
-  state.coreOverlayDrag.startY = event.clientY;
-  state.coreOverlayDrag.startOffsetX = state.coreOverlayPosition.x;
-  state.coreOverlayDrag.startOffsetY = state.coreOverlayPosition.y;
-  els.coreOverlayHeader.setPointerCapture(event.pointerId);
-}
-
-function moveCoreOverlayDrag(event) {
-  if (!state.coreOverlayDrag.active || event.pointerId !== state.coreOverlayDrag.pointerId) return;
-  const dx = event.clientX - state.coreOverlayDrag.startX;
-  const dy = event.clientY - state.coreOverlayDrag.startY;
-  state.coreOverlayPosition.x = state.coreOverlayDrag.startOffsetX + dx;
-  state.coreOverlayPosition.y = state.coreOverlayDrag.startOffsetY + dy;
-  applyCoreOverlayPosition();
-}
-
-function stopCoreOverlayDrag(event) {
-  if (!state.coreOverlayDrag.active || event.pointerId !== state.coreOverlayDrag.pointerId) return;
-  state.coreOverlayDrag.active = false;
-  els.coreOverlayHeader.releasePointerCapture(event.pointerId);
-  state.coreOverlayDrag.pointerId = null;
-}
-
 function shouldIgnoreGlobalHotkey(event) {
   const target = event.target;
   if (!(target instanceof HTMLElement)) return false;
@@ -1457,95 +1377,57 @@ function togglePlaybackHotkey() {
   }
 }
 
-function overlayGrid(totalCells) {
-  const aspect = 3 / 4;
-  const cols = Math.max(1, Math.ceil(Math.sqrt(Math.max(1, totalCells) * aspect)));
-  const rows = Math.max(1, Math.ceil(totalCells / cols));
-  return { cols, rows };
+/** Sizes the core map to the space available. */
+function layoutMap() {
+  // A hidden tab has no width; the map is laid out when the tab is shown.
+  const width = els.coreMap.parentElement.clientWidth;
+  if (!state.match || width === 0) return;
+  const { min, max, viewportShare } = CORE_MAP_HEIGHT;
+  const height = Math.max(min, Math.min(max, window.innerHeight * viewportShare));
+  const layout = layoutCoreMap(state.match.player.settings.coreSize, width, height);
+  const scale = window.devicePixelRatio || 1;
+  els.coreMap.width = Math.round(layout.cols * layout.size * scale);
+  els.coreMap.height = Math.round(layout.rows * layout.size * scale);
+  els.coreMap.style.width = `${layout.cols * layout.size}px`;
+  els.coreMap.getContext('2d').setTransform(scale, 0, 0, scale, 0, 0);
+  state.coreMapLayout = layout;
 }
 
-function overlayCanvasSize() {
-  const dpr = window.devicePixelRatio || 1;
-  const rect = els.coreOverlayCanvas.getBoundingClientRect();
-  const width = Math.max(1, Math.floor(rect.width * dpr));
-  const height = Math.max(1, Math.floor(rect.height * dpr));
-  if (els.coreOverlayCanvas.width !== width || els.coreOverlayCanvas.height !== height) {
-    els.coreOverlayCanvas.width = width;
-    els.coreOverlayCanvas.height = height;
-  }
-  return { width, height };
+/** Refits the map and close-up after the window or the visible tab changes. */
+function layoutArena() {
+  if (!state.match) return;
+  syncPagination(state.match.player.settings.coreSize);
+  layoutMap();
+  renderFrame(state.frame);
 }
 
-function drawCoreOverlay(frame = null) {
-  if (!state.coreOverlayOpen) return;
-  const ctx = els.coreOverlayCanvas.getContext('2d', { alpha: false, desynchronized: true });
-  if (!ctx) return;
-
-  const totalCells = state.match?.player.settings.coreSize || getSettings().coreSize;
-  const { cols, rows } = overlayGrid(totalCells);
-  const { width, height } = overlayCanvasSize();
-  const cellW = Math.max(1, Math.floor(width / cols));
-  const cellH = Math.max(1, Math.floor(height / rows));
-  const drawW = cellW * cols;
-  const drawH = cellH * rows;
-  const offsetX = Math.floor((width - drawW) / 2);
-  const offsetY = Math.floor((height - drawH) / 2);
-  const hasFrame = Boolean(frame);
-
-  ctx.fillStyle = '#020303';
-  ctx.fillRect(0, 0, width, height);
-
-  let pointerOwners = null;
-  let written = null;
-  if (hasFrame) {
-    pointerOwners = new Map();
-    frame.processes.forEach((process) => {
-      process.queue.forEach((pc) => {
-        pointerOwners.set(pc, process.warriorId);
-      });
-    });
-    written = new Set(frame.writes);
-  }
-
-  for (let idx = 0; idx < totalCells; idx += 1) {
-    const col = idx % cols;
-    const row = Math.floor(idx / cols);
-    const x = offsetX + col * cellW;
-    const y = offsetY + row * cellH;
-
-    let fill = '#040606';
-    if (hasFrame) {
-      const owner = frame.owners[idx];
-      if (owner === 0) fill = '#4c2424';
-      if (owner === 1) fill = '#1b4e43';
-      if (pointerOwners.has(idx)) {
-        fill = pointerOwners.get(idx) === 0 ? '#d46461' : '#4bc6ad';
-      }
-      if (written.has(idx)) {
-        fill = '#c9aa3f';
-      }
-      if (frame.pc === idx) {
-        fill = '#f0f2f3';
-      }
-    }
-    ctx.fillStyle = fill;
-    ctx.fillRect(x, y, cellW, cellH);
-  }
-
-  const frameText = state.match ? `${state.frame}/${state.match.player.lastFrame}` : 'n/a';
-  els.coreOverlayMeta.textContent = `Core ${totalCells} cells | Grid ${cols} x ${rows} | Frame ${frameText}`;
+function renderCoreMap(frame) {
+  state.shownFrame = frame;
+  if (!state.coreMapLayout) return;
+  drawCoreMap(els.coreMap.getContext('2d'), state.coreMapLayout, {
+    frame,
+    activity: state.match.player.activity,
+    fadeTurns: Math.max(MAP_FADE.turns, getPlaybackStride() * MAP_FADE.ticks),
+    closeUp: { start: state.pagination.pageStart, end: state.pagination.pageEnd }
+  });
 }
 
-function setCoreOverlayOpen(open) {
-  const nextOpen = Boolean(open);
-  state.coreOverlayOpen = nextOpen;
-  els.coreOverlay.hidden = !nextOpen;
-  if (nextOpen) {
-    const frame = state.match ? state.match.player.seek(state.frame) : null;
-    applyCoreOverlayPosition();
-    drawCoreOverlay(frame);
-    els.coreOverlayClose.focus();
+function mapAddress(event) {
+  return state.match && state.coreMapLayout ? cellAtPoint(state.coreMapLayout, event.offsetX, event.offsetY) : null;
+}
+
+function describeCell(address) {
+  if (address == null) {
+    els.coreMapReadout.textContent = '';
+    return;
   }
+  const { owners, opcodes } = state.shownFrame;
+  const owner = owners[address] == null ? 'untouched' : state.match.player.names[owners[address]];
+  els.coreMapReadout.textContent = `Cell ${address} | ${opcodes[address]} | ${owner}`;
+}
+
+function showInCloseUp(address) {
+  setPage(Math.floor(address / state.pagination.cellsPerPage));
 }
 
 const OPCODE_GLYPH = Object.freeze({
@@ -1620,10 +1502,8 @@ function renderFrame(index) {
   state.frame = index;
   syncExecutionFeeds();
   els.slider.value = String(index);
-  els.coreOverlaySlider.value = String(index);
   const rangePercent = `${(index / Math.max(1, player.lastFrame)) * 100}%`;
   els.slider.style.setProperty('--range-percent', rangePercent);
-  els.coreOverlaySlider.style.setProperty('--range-percent', rangePercent);
 
   const pointers = new Map();
   frame.processes.forEach((process) => {
@@ -1653,9 +1533,7 @@ function renderFrame(index) {
     }
   }
 
-  if (state.coreOverlayOpen) {
-    drawCoreOverlay(frame);
-  }
+  renderCoreMap(frame);
 
   const event = player.currentEvent();
   if (!event) {
@@ -1677,13 +1555,12 @@ function loadMatch(match) {
 
   const { player } = match;
   syncPagination(player.settings.coreSize, { resetPage: true });
+  layoutMap();
   els.slider.max = String(player.lastFrame);
-  els.coreOverlaySlider.max = String(player.lastFrame);
-  els.coreOverlaySlider.value = '0';
-  els.coreOverlaySlider.style.setProperty('--range-percent', '0%');
   renderResults(player);
   pushSystemLog(`Match loaded: ${player.lastFrame} turns.`);
   renderFrame(0);
+  showInCloseUp(player.seek(0).processes[0].queue[0]);
 }
 
 async function compileMatch({ autoPlay = false } = {}) {
@@ -1716,13 +1593,9 @@ async function compileMatch({ autoPlay = false } = {}) {
     state.traceDirty = true;
     resetExecutionFeeds();
     renderExecutionFeeds();
-    els.coreOverlaySlider.max = '0';
-    els.coreOverlaySlider.value = '0';
-    els.coreOverlaySlider.style.setProperty('--range-percent', '0%');
     pushSystemLog(`Compile failed in ${adapter.name} mode: ${execution.errors.join(' | ')}`, { isError: true });
     els.status.textContent = `Execution unavailable in ${adapter.name} mode.`;
     els.results.textContent = `Compile request failed in ${adapter.name} mode. Review System Feed for details.`;
-    if (state.coreOverlayOpen) drawCoreOverlay(null);
     return;
   }
 
@@ -1788,18 +1661,13 @@ els.reset.addEventListener('click', () => {
 });
 els.corePagePrev.addEventListener('click', () => setPage(state.pagination.pageIndex - 1));
 els.corePageNext.addEventListener('click', () => setPage(state.pagination.pageIndex + 1));
-els.coreOverlayOpen.addEventListener('click', () => setCoreOverlayOpen(true));
-els.coreOverlayClose.addEventListener('click', () => setCoreOverlayOpen(false));
-els.coreOverlayHeader.addEventListener('pointerdown', startCoreOverlayDrag);
-els.coreOverlayHeader.addEventListener('pointermove', moveCoreOverlayDrag);
-els.coreOverlayHeader.addEventListener('pointerup', stopCoreOverlayDrag);
-els.coreOverlayHeader.addEventListener('pointercancel', stopCoreOverlayDrag);
+els.coreMap.addEventListener('click', (event) => {
+  const address = mapAddress(event);
+  if (address != null) showInCloseUp(address);
+});
+els.coreMap.addEventListener('pointermove', (event) => describeCell(mapAddress(event)));
+els.coreMap.addEventListener('pointerleave', () => describeCell(null));
 window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && state.coreOverlayOpen) {
-    event.preventDefault();
-    setCoreOverlayOpen(false);
-    return;
-  }
   if (event.code === 'Space' && !shouldIgnoreGlobalHotkey(event)) {
     event.preventDefault();
     togglePlaybackHotkey();
@@ -1820,7 +1688,6 @@ function scrubTo(event) {
   });
 }
 els.slider.addEventListener('input', scrubTo);
-els.coreOverlaySlider.addEventListener('input', scrubTo);
 
 initUiState();
 initLibraryHandlers();
@@ -1844,12 +1711,5 @@ updatePageControls();
     syncWarriorMeta();
   });
 });
-window.addEventListener('resize', () => {
-  if (state.match) {
-    syncPagination(state.match.player.settings.coreSize);
-    renderFrame(state.frame);
-    return;
-  }
-  if (state.coreOverlayOpen) drawCoreOverlay(null);
-});
+window.addEventListener('resize', layoutArena);
 void compileMatch({ autoPlay: false });
