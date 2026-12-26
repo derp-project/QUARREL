@@ -12,7 +12,7 @@ Audience: whoever runs the repository, or a fork with its own hill.
 2. If it isn't the repository in `POSTAL_HOME` (`src/modes/adapters/postalAdapter.js`), change that. Update the play links in `README.md` too.
 3. **Settings > Actions > General**: allow Actions. Under "Workflow permissions", read-only is enough, because each workflow asks for what it needs.
 4. **Settings > Pages**: set the source to "GitHub Actions", then run the `Pages` workflow from the Actions tab. Changing the setting doesn't publish anything by itself.
-5. Create a label called `warrior`. It is only for your filters; the referee recognizes submissions by their form.
+5. Create labels called `warrior`, `bug` and `idea`. They are only for [sorting issues](../operations/observability.md#sorting-issues); the referee recognizes submissions by their form. Point the link in `.github/ISSUE_TEMPLATE/config.yml` at your repository.
 6. Protect `main`: require pull requests, and the checks `check (test)` and `check (build)`. If GitHub doesn't offer those checks, let the `CI` workflow run once first. The referee never writes to `main`.
 7. Don't put rules on `ladder` that block `github-actions[bot]` from pushing. Blocking force pushes and deletion is fine.
 

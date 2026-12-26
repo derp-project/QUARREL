@@ -1,0 +1,23 @@
+name: Report a problem
+description: Something is broken, confusing or wrong, including a battle you think was refereed badly.
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How can we see it?
+      description: >-
+        A share link, a battle ID, a submission's issue number or some Redcode, whichever fits.
+        If pMARS plays a battle differently, include its result. Everything here is public.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: Only if it's a problem with the page.

@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { openRound, playPairing, rankWarriors, settleChallenge } from '../src/ranked/hill.js';
-import { checkWarrior, sourceFromIssue, warriorName } from '../src/ranked/submission.js';
+import { checkWarrior, SOURCE_HEADING, sourceFromIssue, warriorName } from '../src/ranked/submission.js';
 
 const warrior = (issue, ownerId = issue) => ({ issue, ownerId, warriorId: `w${issue}` });
 const record = (issue, results) => [
@@ -50,4 +51,11 @@ test('names come from the source, and comments do not make a program new', () =>
   assert.equal(check(';name @alice/../x\nMOV 0, 1').warriorId, 'alice-x');
   assert.equal(check(';name A\nMOV 0, 1').program, check(';name B\nlabel MOV label, label+1 ; same').program);
   assert.notEqual(check(';name A\nMOV 0, 1').program, check(';name A\nMOV 0, 2').program);
+});
+
+test('only the warrior form produces the heading the referee looks for', () => {
+  const folder = new URL('../.github/ISSUE_TEMPLATE/', import.meta.url);
+  const label = `label: ${SOURCE_HEADING.replace('### ', '')}`;
+  const forms = fs.readdirSync(folder).filter((file) => fs.readFileSync(new URL(file, folder), 'utf8').includes(label));
+  assert.deepEqual(forms, ['warrior.yml']);
 });

@@ -1,0 +1,10 @@
+name: Idea or question
+description: Suggest something, ask something, or pick a nit.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What's on your mind?
+    validations:
+      required: true
