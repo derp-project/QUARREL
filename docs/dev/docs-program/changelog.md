@@ -66,6 +66,7 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 
 ## 2026-12-26 - Launch
 - Rewrote the README for players: what Core War is, how playing by mail works, and a link to the game.
+- Added issue forms for problems and ideas, a `Report a problem` link on the page, and notes on sorting issues.
 - The page now reads the hill from GitHub's API, so new results show up within about a minute.
 
 ## 2026-12-26 - Accuracy Pass

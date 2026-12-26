@@ -1,0 +1,6 @@
+# Every issue goes through a form, so each one arrives with a label to filter by.
+blank_issues_enabled: false
+contact_links:
+  - name: How to play
+    url: https://github.com/derp-project/QUARREL/blob/main/docs/user/postal-playtest.md
+    about: Ranked rules, scoring, limits, and what to do when a submission goes wrong.
