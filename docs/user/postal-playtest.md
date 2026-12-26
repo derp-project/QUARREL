@@ -21,7 +21,7 @@ You need a GitHub account. QUARREL never asks for a password or token.
 
 Your source, name and results are public and permanent.
 
-You can have 5 warriors on the hill and submit 5 every 24 hours.
+You can have 5 warriors on the hill and submit 20 every 24 hours.
 
 ## Retire A Warrior
 A warrior on the hill can't be edited: every version is a new entry that fights for its own place. To retire one of yours, name it above the code of your next submission, as on KOTH.org:
