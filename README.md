@@ -2,7 +2,7 @@
 
 *A [DERP](https://github.com/derp-project) exhumation: Core War, played by mail, refereed by GitHub Actions. Created by [ScottVR](https://github.com/scottvr).*
 
-DERP, the Data Exhumation and Reconstitution Project, spends its days getting data back out of formats that have outlived their software. QUARREL is the light relief, but it's the same line of work: a 1984 game, a language whose last standard was never ratified, and the lost art of playing by mail, all dug up and put back in working order.
+DERP, the Data Exhumation and Reconstitution Project, spends its days getting data back out of formats that have outlived their software. QUARREL is the light relief, but it's the same line of work: a 1984 game, and a language whose last standard was never ratified, in working order in a modern browser.
 
 ## ▶ [Play QUARREL in your browser](https://derp-project.github.io/QUARREL/)
 
@@ -10,11 +10,13 @@ DERP, the Data Exhumation and Reconstitution Project, spends its days getting da
 
 In 1984, *Scientific American* introduced a game in which the players are programs. Two of them are loaded into the same 8000-cell memory and take turns running one instruction each. They copy themselves, drop bombs and hunt each other, and whoever is still running at the end wins. The game is **Core War**, and the language its warriors are written in is **Redcode**.
 
-QUARREL brings it back in your browser, and revives playing by mail along with it.
+QUARREL runs it in your browser, and lets you compete by mail.
 
 No HP bars. No loot crates. Just hostile instructions in a round room.
 
 ## Played By Mail
+Core War hills have taken warriors by email for decades, and [KOTH.org](http://www.koth.org/) and [KOTH@SAL](https://sal.discontinuity.info/) still do. QUARREL follows their lead, but takes GitHub issues instead. Its battles use the same settings as KOTH.org's '94 No Pspace hill.
+
 There is no game server. GitHub is the post office, and it's also the referee:
 
 1. **You send a warrior** by opening a GitHub issue. QUARREL checks your code and fills the issue in for you.
