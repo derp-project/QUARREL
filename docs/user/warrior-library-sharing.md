@@ -4,7 +4,7 @@ Audience: players.
 Purpose: save warriors, import and export `.red` files, and share battles.
 
 ## Warrior Library
-The `Warrior Library` is under `Configuration`, on the `Warrior` tab below the editors. It is stored in this browser only, so clearing your browser's data for the site erases it. Export anything you'd miss.
+The `Warrior Library` is on the `Workshop` tab, below the editors. It is stored in this browser only, so clearing your browser's data for the site erases it. Export anything you'd miss.
 
 Warriors marked `built-in` can't be renamed or deleted. Yours are marked `custom`.
 
@@ -29,7 +29,7 @@ The library name is only a label. On the hill, a warrior goes by its `;name` lin
 
 - The link contains both warriors' source. Don't share one if you want to keep a warrior secret.
 - If `Seed` is `-1`, each visitor gets a different battle. To share the one you just watched, set `Seed` to the number in `Results` first.
-- It shares what is in the editors, not a hill battle you are watching. For those, name the two warriors and the round, so others can pick them on the `Postal` tab.
+- It shares what is in the editors, not a hill battle you are watching. For those, name the two warriors and the round, so others can pick them on `The Hill`.
 
 ## Troubleshooting
 - `Built-in warriors are read-only`: [make your own version](#edit-a-warrior) instead.

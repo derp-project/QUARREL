@@ -46,19 +46,82 @@ app.innerHTML = `
         <p class="eyebrow">QUARREL: Core War, played by mail</p>
         <h1>Redcode Arena</h1>
       </div>
-      <div class="hero-nav">
-        <nav class="top-tabs" aria-label="Primary views">
-          <button id="tab-arena-btn" class="tab-btn is-active" data-tab-target="arena">Arena</button>
-          <button id="tab-config-btn" class="tab-btn" data-tab-target="configuration">Configuration</button>
-        </nav>
-        <nav id="config-subtabs" class="config-subtabs" aria-label="Configuration sections" hidden>
-          <button id="config-warrior-btn" class="tab-btn is-active" data-config-pane="warrior">Warrior</button>
-          <button id="config-postal-btn" class="tab-btn" data-config-pane="postal">Postal</button>
-        </nav>
-      </div>
+      <nav class="top-tabs" aria-label="Primary views">
+        <a class="tab-btn" href="#hill">The Hill</a>
+        <a class="tab-btn" href="#arena">Arena</a>
+        <a class="tab-btn" href="#workshop">Workshop</a>
+      </nav>
     </header>
 
-    <section id="tab-arena" class="tab-page is-active" data-tab-page="arena">
+    <section class="tab-page" data-tab-page="hill">
+      <section id="postal-panel" class="panel postal">
+        <h2>The Hill</h2>
+        <p class="hint">Core War is a game between programs: two share one memory, and the last one still running wins. These are the best warriors players have sent in. New here? <a href="#arena">Watch two sample warriors fight</a>, or <a href="./redcode-guide.html">learn to write one</a>.</p>
+        <p id="postal-hill-meta" class="hint">Loading the hill...</p>
+        <div class="hill-scroll">
+          <table class="hill-table">
+            <thead><tr><th>#</th><th>Warrior</th><th>Player</th><th>Score</th><th>Won</th><th>Lost</th><th>Drawn</th><th>Submission</th></tr></thead>
+            <tbody id="postal-hill"></tbody>
+          </table>
+        </div>
+        <div class="library-actions">
+          <button id="postal-refresh">Refresh Hill</button>
+        </div>
+        <h2>Watch A Battle</h2>
+        <div class="postal-grid">
+          <div class="field">
+            <label for="postal-first">Warrior</label>
+            <select id="postal-first"></select>
+          </div>
+          <div class="field">
+            <label for="postal-second">Opponent</label>
+            <select id="postal-second"></select>
+          </div>
+          <div class="field">
+            <label for="postal-round">Round</label>
+            <input id="postal-round" type="number" min="1" value="1" />
+          </div>
+          <button id="postal-watch">Watch</button>
+        </div>
+        <p id="postal-pairing" class="hint"></p>
+        <h2>Send A Warrior</h2>
+        <p class="hint">Submitting opens a GitHub issue for you to post; the referee then plays your warrior against everyone on the hill and replies there. You need a GitHub account, but QUARREL never asks for access to it.</p>
+        <p class="hint"><span id="postal-loaded"></span> Change them in the <a href="#workshop">Workshop</a>.</p>
+        <div class="library-actions">
+          <button id="postal-submit-a" class="primary">Submit Warrior A</button>
+          <button id="postal-submit-b" class="primary">Submit Warrior B</button>
+        </div>
+        <pre id="postal-diagnostics" class="diagnostics"></pre>
+        <details class="postal-advanced">
+          <summary>Advanced</summary>
+          <p class="hint">Leave the repository empty to use the main hill, or name a fork that runs its own.</p>
+          <div class="postal-grid">
+            <div class="field">
+              <label for="postal-owner">Repo Owner</label>
+              <input id="postal-owner" placeholder="${POSTAL_HOME.owner}" />
+            </div>
+            <div class="field">
+              <label for="postal-repo">Repo Name</label>
+              <input id="postal-repo" placeholder="${POSTAL_HOME.repo}" />
+            </div>
+            <div class="field">
+              <label for="live-base-url">Live Base URL</label>
+              <input id="live-base-url" value="http://127.0.0.1:8787" />
+            </div>
+            <div class="field">
+              <label for="live-alpha-enabled">Live Alpha Enabled</label>
+              <select id="live-alpha-enabled">
+                <option value="0">Disabled</option>
+                <option value="1">Enabled</option>
+              </select>
+            </div>
+          </div>
+          <button id="postal-save-config">Save</button>
+        </details>
+      </section>
+    </section>
+
+    <section class="tab-page" data-tab-page="arena">
       <div class="arena-layout">
         <section class="panel arena-core">
           <div class="arena-core-layout">
@@ -136,7 +199,7 @@ app.innerHTML = `
       </div>
     </section>
 
-    <section id="tab-configuration" class="tab-page" data-tab-page="configuration">
+    <section class="tab-page" data-tab-page="workshop">
       <section class="panel controls">
         <div class="field">
           <label for="core-size">Core Size</label>
@@ -181,104 +244,39 @@ app.innerHTML = `
           <select id="mode-select"></select>
         </div>
         <button id="use-ranked-rules" title="Set everything above except Seed to the rules ranked matches use.">Use Ranked Rules</button>
-        <p class="hint span-all">Flow: set options, tune warriors, then switch to Arena for compile/playback. Ranked play is on the Postal tab.</p>
+        <p class="hint span-all">Choose the rules and warriors here, then <a href="#arena">play them in the Arena</a>. When one is ready, <a href="#hill">send it to the hill</a>.</p>
       </section>
 
-      <section id="config-pane-warrior" class="config-pane is-active" data-config-pane="warrior">
-        <section class="editors">
-          <article class="panel editor-card editor-a">
-            <h2>Warrior A</h2>
-            <input id="name-a" value="Alpha" />
-            <textarea id="src-a" spellcheck="false"></textarea>
-          </article>
-          <article class="panel editor-card editor-b">
-            <h2>Warrior B</h2>
-            <input id="name-b" value="Bravo" />
-            <textarea id="src-b" spellcheck="false"></textarea>
-          </article>
-        </section>
-
-        <section class="panel library">
-          <h2>Warrior Library</h2>
-          <p class="hint">To make your own version of a warrior, load it, edit it, then save it under a new name. Saving under the same name updates yours.</p>
-          <select id="library-list" size="7"></select>
-          <div class="library-actions">
-            <button id="load-a">Load -> A</button>
-            <button id="load-b">Load -> B</button>
-            <button id="save-a">Save A</button>
-            <button id="save-b">Save B</button>
-            <button id="new-warrior">New</button>
-            <button id="rename-warrior">Rename</button>
-            <button id="delete-warrior">Delete</button>
-            <button id="export-warrior">Export .red</button>
-            <button id="import-warrior">Import .red</button>
-          </div>
-          <input id="import-input" type="file" accept=".red,.txt,text/plain" hidden />
-          <p id="library-message" class="hint"></p>
-        </section>
+      <section class="editors">
+        <article class="panel editor-card editor-a">
+          <h2>Warrior A</h2>
+          <input id="name-a" value="Alpha" />
+          <textarea id="src-a" spellcheck="false"></textarea>
+        </article>
+        <article class="panel editor-card editor-b">
+          <h2>Warrior B</h2>
+          <input id="name-b" value="Bravo" />
+          <textarea id="src-b" spellcheck="false"></textarea>
+        </article>
       </section>
 
-      <section id="config-pane-postal" class="config-pane" data-config-pane="postal">
-        <section id="postal-panel" class="panel postal">
-          <h2>The Hill</h2>
-          <p class="hint">Ranked play. Submitting opens a GitHub issue for you to post; the referee then plays your warrior against everyone on the hill and replies there. You need a GitHub account, but QUARREL never asks for access to it.</p>
-          <div class="library-actions">
-            <button id="postal-submit-a" class="primary">Submit Warrior A</button>
-            <button id="postal-submit-b" class="primary">Submit Warrior B</button>
-            <button id="postal-refresh">Refresh Hill</button>
-          </div>
-          <p id="postal-hill-meta" class="hint">Loading the hill...</p>
-          <div class="hill-scroll">
-            <table class="hill-table">
-              <thead><tr><th>#</th><th>Warrior</th><th>Player</th><th>Score</th><th>Won</th><th>Lost</th><th>Drawn</th><th>Submission</th></tr></thead>
-              <tbody id="postal-hill"></tbody>
-            </table>
-          </div>
-          <h2>Watch A Battle</h2>
-          <div class="postal-grid">
-            <div class="field">
-              <label for="postal-first">Warrior</label>
-              <select id="postal-first"></select>
-            </div>
-            <div class="field">
-              <label for="postal-second">Opponent</label>
-              <select id="postal-second"></select>
-            </div>
-            <div class="field">
-              <label for="postal-round">Round</label>
-              <input id="postal-round" type="number" min="1" value="1" />
-            </div>
-            <button id="postal-watch">Watch</button>
-          </div>
-          <p id="postal-pairing" class="hint"></p>
-          <pre id="postal-diagnostics" class="diagnostics"></pre>
-          <details class="postal-advanced">
-            <summary>Advanced</summary>
-            <p class="hint">Leave the repository empty to use the main hill, or name a fork that runs its own.</p>
-            <div class="postal-grid">
-              <div class="field">
-                <label for="postal-owner">Repo Owner</label>
-                <input id="postal-owner" placeholder="${POSTAL_HOME.owner}" />
-              </div>
-              <div class="field">
-                <label for="postal-repo">Repo Name</label>
-                <input id="postal-repo" placeholder="${POSTAL_HOME.repo}" />
-              </div>
-              <div class="field">
-                <label for="live-base-url">Live Base URL</label>
-                <input id="live-base-url" value="http://127.0.0.1:8787" />
-              </div>
-              <div class="field">
-                <label for="live-alpha-enabled">Live Alpha Enabled</label>
-                <select id="live-alpha-enabled">
-                  <option value="0">Disabled</option>
-                  <option value="1">Enabled</option>
-                </select>
-              </div>
-            </div>
-            <button id="postal-save-config">Save</button>
-          </details>
-        </section>
+      <section class="panel library">
+        <h2>Warrior Library</h2>
+        <p class="hint">To make your own version of a warrior, load it, edit it, then save it under a new name. Saving under the same name updates yours.</p>
+        <select id="library-list" size="7"></select>
+        <div class="library-actions">
+          <button id="load-a">Load -> A</button>
+          <button id="load-b">Load -> B</button>
+          <button id="save-a">Save A</button>
+          <button id="save-b">Save B</button>
+          <button id="new-warrior">New</button>
+          <button id="rename-warrior">Rename</button>
+          <button id="delete-warrior">Delete</button>
+          <button id="export-warrior">Export .red</button>
+          <button id="import-warrior">Import .red</button>
+        </div>
+        <input id="import-input" type="file" accept=".red,.txt,text/plain" hidden />
+        <p id="library-message" class="hint"></p>
       </section>
     </section>
 
@@ -289,15 +287,8 @@ app.innerHTML = `
 `;
 
 const els = {
-  tabArenaBtn: document.querySelector('#tab-arena-btn'),
-  tabConfigBtn: document.querySelector('#tab-config-btn'),
-  configSubtabs: document.querySelector('#config-subtabs'),
-  configWarriorBtn: document.querySelector('#config-warrior-btn'),
-  configPostalBtn: document.querySelector('#config-postal-btn'),
-  tabArena: document.querySelector('#tab-arena'),
-  tabConfiguration: document.querySelector('#tab-configuration'),
-  configPaneWarrior: document.querySelector('#config-pane-warrior'),
-  configPanePostal: document.querySelector('#config-pane-postal'),
+  tabLinks: document.querySelectorAll('.top-tabs .tab-btn'),
+  tabPages: document.querySelectorAll('.tab-page'),
   srcA: document.querySelector('#src-a'),
   srcB: document.querySelector('#src-b'),
   nameA: document.querySelector('#name-a'),
@@ -357,6 +348,7 @@ const libraryEls = {
 const postalEls = {
   submitA: document.querySelector('#postal-submit-a'),
   submitB: document.querySelector('#postal-submit-b'),
+  loaded: document.querySelector('#postal-loaded'),
   refresh: document.querySelector('#postal-refresh'),
   hillMeta: document.querySelector('#postal-hill-meta'),
   hill: document.querySelector('#postal-hill'),
@@ -376,8 +368,6 @@ const postalEls = {
 const state = {
   adapters: createModeAdapters(),
   activeMode: 'local',
-  activeTab: 'arena',
-  activeConfigPane: 'warrior',
   library: seedLibraryIfMissing(window.localStorage),
   selectedWarriorId: null,
   /** The library entry last loaded into or saved from each editor. */
@@ -499,27 +489,30 @@ function syncExecutionFeeds() {
   renderExecutionFeeds();
 }
 
-function setActiveTab(tabId) {
-  const nextTab = tabId === 'configuration' ? 'configuration' : 'arena';
-  state.activeTab = nextTab;
-  const showConfigSubtabs = nextTab === 'configuration';
-  els.configSubtabs.hidden = !showConfigSubtabs;
-  els.configSubtabs.classList.toggle('is-visible', showConfigSubtabs);
-  els.tabArena.classList.toggle('is-active', nextTab === 'arena');
-  els.tabConfiguration.classList.toggle('is-active', nextTab === 'configuration');
-  els.tabArenaBtn.classList.toggle('is-active', nextTab === 'arena');
-  els.tabConfigBtn.classList.toggle('is-active', nextTab === 'configuration');
-  if (nextTab === 'arena') layoutArena();
+const TABS = ['hill', 'arena', 'workshop'];
+
+/** The address picks the tab, so tabs can be linked to and the Back button works. */
+function tabFromUrl() {
+  const { hash, searchParams } = new URL(window.location.href);
+  const tab = hash.slice(1);
+  if (TABS.includes(tab)) return tab;
+  // Share links carry a battle to watch.
+  return searchParams.has('q') ? 'arena' : 'hill';
 }
 
-function setActiveConfigPane(paneId) {
-  const nextPane = paneId === 'postal' ? 'postal' : 'warrior';
-  state.activeConfigPane = nextPane;
-  els.configPaneWarrior.classList.toggle('is-active', nextPane === 'warrior');
-  els.configPanePostal.classList.toggle('is-active', nextPane === 'postal');
-  els.configWarriorBtn.classList.toggle('is-active', nextPane === 'warrior');
-  els.configPostalBtn.classList.toggle('is-active', nextPane === 'postal');
-  if (nextPane === 'postal' && !state.hillLoaded) void refreshHill();
+function showTab(tab) {
+  els.tabLinks.forEach((link) => {
+    const active = link.hash === `#${tab}`;
+    link.classList.toggle('is-active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  els.tabPages.forEach((page) => page.classList.toggle('is-active', page.dataset.tabPage === tab));
+  if (tab === 'arena') layoutArena();
+  if (tab === 'hill') {
+    showLoadedWarriors();
+    if (!state.hillLoaded) void refreshHill();
+  }
 }
 
 const MATCH_INPUTS = [
@@ -548,8 +541,6 @@ function writeRuntimeInputs(values) {
 function persistUiState() {
   state.uiState = saveUiState(window.localStorage, {
     ...state.uiState,
-    activeTab: state.activeTab,
-    activeConfigPane: state.activeConfigPane,
     activeMode: state.activeMode,
     ...readRuntimeInputs()
   });
@@ -566,8 +557,6 @@ function syncRuntimeInputs({ persist = true } = {}) {
   const previous = state.uiState;
   state.uiState = normalizeUiState({
     ...state.uiState,
-    activeTab: state.activeTab,
-    activeConfigPane: state.activeConfigPane,
     activeMode: state.activeMode,
     ...readRuntimeInputs()
   });
@@ -675,6 +664,7 @@ function currentShareUrl() {
   });
   const encoded = encodeSharePayload(payload);
   const url = new URL(window.location.href);
+  url.hash = '';
   url.searchParams.set('q', encoded);
   return url.toString();
 }
@@ -719,32 +709,17 @@ function hydrateFromUrl() {
 }
 
 function initTabs() {
-  els.tabArenaBtn.addEventListener('click', () => {
-    setActiveTab('arena');
-    persistUiState();
+  window.addEventListener('hashchange', () => {
+    showTab(tabFromUrl());
+    window.scrollTo(0, 0);
   });
-  els.tabConfigBtn.addEventListener('click', () => {
-    setActiveTab('configuration');
-    persistUiState();
-  });
-  els.configWarriorBtn.addEventListener('click', () => {
-    setActiveConfigPane('warrior');
-    persistUiState();
-  });
-  els.configPostalBtn.addEventListener('click', () => {
-    setActiveConfigPane('postal');
-    persistUiState();
-  });
-  setActiveTab(state.activeTab);
-  setActiveConfigPane(state.activeConfigPane);
+  showTab(tabFromUrl());
 }
 
 function initUiState() {
   const loaded = loadUiState(window.localStorage);
   state.uiState = loaded.state;
   state.activeMode = loaded.state.activeMode;
-  state.activeTab = loaded.state.activeTab;
-  state.activeConfigPane = loaded.state.activeConfigPane;
   writeRuntimeInputs(loaded.state);
   if (loaded.repaired) {
     saveUiState(window.localStorage, loaded.state);
@@ -1033,6 +1008,11 @@ async function submitFromSlot(slot) {
   setPostalDiagnostics(`${response.name} passed the ranked checks. ${steps.join(' ')}`);
 }
 
+function showLoadedWarriors() {
+  const [nameA, nameB] = [els.nameA, els.nameB].map((input) => input.value.trim() || 'unnamed');
+  postalEls.loaded.textContent = `Warrior A is ${nameA}, and Warrior B is ${nameB}.`;
+}
+
 function hillRow(entry) {
   const row = document.createElement('tr');
   const cells = [entry.rank, entry.name, entry.ownerLogin, entry.score, entry.wins, entry.losses, entry.draws, `#${entry.issue}`];
@@ -1105,7 +1085,7 @@ async function watchRound() {
   loadMatch(response);
   setPostalDiagnostics(`Battle ${battleId} is loaded and matches the published result.`);
   pushSystemLog(`Battle ${battleId} verified: re-running it gave the published result.`);
-  setActiveTab('arena');
+  window.location.hash = 'arena';
 }
 
 function initPostalControls() {
@@ -1557,10 +1537,10 @@ els.slider.addEventListener('input', scrubTo);
 initUiState();
 initLibraryHandlers();
 initModeSelector();
-initTabs();
 initRuntimeInputPersistence();
 initPostalControls();
 hydrateFromUrl();
+initTabs();
 syncRuntimeInputs({ persist: true });
 renderExecutionFeeds();
 updatePageControls();

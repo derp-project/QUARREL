@@ -25,7 +25,6 @@ function makeStorage(seed = undefined) {
 
 test('normalizeUiState clamps and sanitizes values', () => {
   const normalized = normalizeUiState({
-    activeTab: 'elsewhere',
     activeMode: 'mystery',
     coreSize: '99999',
     maxCycles: '-1',
@@ -36,7 +35,6 @@ test('normalizeUiState clamps and sanitizes values', () => {
     speed: 7
   });
 
-  assert.equal(normalized.activeTab, 'arena');
   assert.equal(normalized.activeMode, 'local');
   assert.equal(normalized.coreSize, 8192);
   assert.equal(normalized.maxCycles, 50);
@@ -75,7 +73,6 @@ test('loadUiState falls back and marks repaired for invalid payloads', () => {
 test('saveUiState persists normalized payload', () => {
   const storage = makeStorage();
   const saved = saveUiState(storage, {
-    activeTab: 'configuration',
     activeMode: 'postal',
     coreSize: 256,
     maxCycles: 900,
@@ -86,7 +83,6 @@ test('saveUiState persists normalized payload', () => {
     speed: 2
   });
 
-  assert.equal(saved.activeTab, 'configuration');
   assert.equal(saved.activeMode, 'postal');
 
   const loaded = loadUiState(storage);

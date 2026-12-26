@@ -26,7 +26,7 @@ grep -nE '<(button|h2|h3|label|summary)' src/main.js
 ```
 
 ## Labels The Docs Rely On
-- Tabs: `Arena`, `Configuration`, and under that `Warrior`, `Postal`.
+- Tabs: `The Hill`, `Arena`, `Workshop`.
 - Playback: `Compile`, `Compile + Play`, `Step`, `Play`, `Pause`, `Reset`, `Copy Share Link`, `Speed`, `Frame`.
 - Arena panels: `Core Memory`, `Close-up`, `Results`.
 - Settings: `Seed`, `Start Policy`, `Instruction Set`, `Mode` (`Local`, `Live`; hidden until Live is enabled), `Use Ranked Rules`.
