@@ -101,3 +101,6 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 - The referee's reply links to a round against each opponent. `?battle=<id>` opens the page on that battle, checks it and plays it.
 - `Copy Share Link` copies the same kind of link while a ranked battle is loaded.
 - The `Submission` numbers in the standings link to the issues, which have each warrior's source.
+
+## 2026-12-26 - Beta Submission Limit
+- Players can submit 20 warriors every 24 hours instead of 5, while the hill is in beta.

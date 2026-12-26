@@ -3,5 +3,5 @@
   "roundsPerPairing": 100,
   "maxWarriorSourceBytes": 20000,
   "maxWarriorsPerOwner": 5,
-  "maxSubmissionsPerOwnerDay": 5
+  "maxSubmissionsPerOwnerDay": 20
 }
