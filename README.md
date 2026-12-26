@@ -10,7 +10,7 @@ DERP, the Data Exhumation and Reconstitution Project, spends its days getting da
 
 In 1984, *Scientific American* introduced a game in which the players are programs. Two of them are loaded into the same 8000-cell memory and take turns running one instruction each. They copy themselves, drop bombs and hunt each other, and whoever is still running at the end wins. The game is **Core War**, and the language its warriors are written in is **Redcode**.
 
-QUARREL runs it in your browser, and lets you compete by mail.
+QUARREL runs it in your browser, and lets you compete by "mail". (Here the "mail" isn't postal, nor is it e-mail; your warriors are submitted as GitHub Issues.)
 
 No HP bars. No loot crates. Just hostile instructions in a round room.
 
