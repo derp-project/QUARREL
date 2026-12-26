@@ -1,0 +1,18 @@
+{
+  "issue": 23,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "phase-407",
+  "name": "Phase 407",
+  "sourceSha256": "f650e4bf9c73808cc80952398189f45e21156c04b5d4575e500e5a6212b64ed5",
+  "path": "warriors/jmasseo/phase-407.red",
+  "kills": [
+    {
+      "issue": 21,
+      "ownerLogin": "jmasseo",
+      "warriorId": "multitune"
+    }
+  ],
+  "seed": 351203750,
+  "submittedAt": "2026-12-26T21:19:27.224Z"
+}
