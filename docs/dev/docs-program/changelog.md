@@ -75,3 +75,4 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 - The `Mode` menu is hidden unless Live is enabled. Hill battles start from the `Postal` tab, so `Postal` is no longer listed in it.
 - Replaced AI product names with neutral wording, and marked the May 2026 reviews as dated records.
 - Removed `Duplicate` from the Warrior Library. Loading a warrior and saving it does the same.
+- `Save A` and `Save B` update your warrior of the same name instead of adding a copy.

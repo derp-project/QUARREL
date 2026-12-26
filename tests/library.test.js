@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   exportWarrior,
+  findSavedWarrior,
   loadLibrary,
   parseImportedRedFile,
   saveLibrary,
@@ -49,4 +50,20 @@ test('invalid import is rejected', () => {
   const imported = parseImportedRedFile('empty.red', '');
   assert.equal(imported.ok, false);
   assert.ok(imported.errors.length > 0);
+});
+
+test('saving finds your warrior of the same name, and never a built-in', () => {
+  const builtIns = seedLibraryIfMissing(makeStorage());
+  assert.equal(findSavedWarrior(builtIns, 'Imp'), null);
+
+  const first = upsertWarrior(builtIns, { name: 'Imp', source: 'MOV 0, 1' });
+  const second = upsertWarrior(first.library, { name: 'Imp', source: 'MOV 0, 2' });
+  assert.equal(findSavedWarrior(second.library, ' Imp ').id, second.warrior.id);
+  assert.equal(findSavedWarrior(second.library, 'Imp', first.warrior.id).id, first.warrior.id);
+  assert.equal(findSavedWarrior(second.library, 'Other', first.warrior.id), null);
+
+  const edited = { name: 'Imp', source: 'MOV 0, 3' };
+  const updated = upsertWarrior(second.library, edited, { id: second.warrior.id });
+  assert.equal(updated.library.warriors.length, second.library.warriors.length);
+  assert.equal(findSavedWarrior(updated.library, 'Imp').source, 'MOV 0, 3');
 });

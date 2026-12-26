@@ -9,7 +9,7 @@ The `Warrior Library` is under `Configuration`, on the `Warrior` tab below the e
 Warriors marked `built-in` can't be renamed or deleted. Yours are marked `custom`.
 
 - `Load -> A`, `Load -> B`: copy the selected warrior into an editor.
-- `Save A`, `Save B`: save an editor's contents as a new custom warrior.
+- `Save A`, `Save B`: save an editor's contents as a custom warrior, or update yours if it has the same name.
 - `New`: create a warrior and load it into `Warrior A`, replacing what was there.
 - `Rename`, `Delete`: change or remove the selected custom warrior.
 - `Export .red`: download the selected warrior's source.
@@ -17,10 +17,10 @@ Warriors marked `built-in` can't be renamed or deleted. Yours are marked `custom
 
 ## Edit A Warrior
 1. Select it and click `Load -> A`. Editing it there doesn't change the library's copy.
-2. Edit the source, and give it a new name in the box above.
+2. Edit the source. To keep the original, or if it is a built-in, give it a new name in the box above.
 3. Click `Save A`.
 
-Saving always adds a new entry, even under the same name. Delete old versions you no longer want.
+Saving under the same name updates your warrior, and a new name adds another. If the editor holds a different warrior that happens to share a name with one of yours, such as one from a share link, QUARREL asks before replacing it.
 
 The library name is only a label. On the hill, a warrior goes by its `;name` line if it has one.
 

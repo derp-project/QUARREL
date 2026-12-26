@@ -8,6 +8,7 @@ import { POSTAL_HOME } from './modes/adapters/postalAdapter.js';
 import {
   deleteWarrior,
   exportWarrior,
+  findSavedWarrior,
   parseImportedRedFile,
   saveLibrary,
   seedLibraryIfMissing,
@@ -199,7 +200,7 @@ app.innerHTML = `
 
         <section class="panel library">
           <h2>Warrior Library</h2>
-          <p class="hint">To make your own version of a warrior, load it, edit it, then save it under a new name.</p>
+          <p class="hint">To make your own version of a warrior, load it, edit it, then save it under a new name. Saving under the same name updates yours.</p>
           <select id="library-list" size="7"></select>
           <div class="library-actions">
             <button id="load-a">Load -> A</button>
@@ -379,6 +380,8 @@ const state = {
   activeConfigPane: 'warrior',
   library: seedLibraryIfMissing(window.localStorage),
   selectedWarriorId: null,
+  /** The library entry last loaded into or saved from each editor. */
+  slotWarriorIds: { A: null, B: null },
   instructionProfile: RANKED_RULESET.settings.instructionProfile,
   refreshModeSelector: () => {},
   uiState: normalizeUiState(),
@@ -686,6 +689,7 @@ function applySharePayload(payload) {
   els.srcA.value = payload.warriorA.source;
   els.nameB.value = payload.warriorB.name;
   els.srcB.value = payload.warriorB.source;
+  state.slotWarriorIds = { A: null, B: null };
   // Links made before these settings existed allowed warriors of up to half the core.
   const half = Math.floor(payload.settings.coreSize / 2);
   const { instructionProfile, ...settings } = payload.settings;
@@ -802,6 +806,7 @@ function renderLibrary() {
 
 function putWarriorInSlot(warrior, slot) {
   if (!warrior) return;
+  state.slotWarriorIds[slot] = warrior.id;
   if (slot === 'A') {
     els.nameA.value = warrior.name;
     els.srcA.value = warrior.source;
@@ -813,21 +818,31 @@ function putWarriorInSlot(warrior, slot) {
   markTraceDirty('Warrior source changed');
 }
 
-function addWarriorFromSlot(slot) {
+function saveWarriorFromSlot(slot) {
   const draft =
     slot === 'A'
       ? { name: els.nameA.value, source: els.srcA.value, description: 'Saved from Warrior A editor' }
       : { name: els.nameB.value, source: els.srcB.value, description: 'Saved from Warrior B editor' };
-  const result = upsertWarrior(state.library, draft);
+  const saved = findSavedWarrior(state.library, draft.name, state.slotWarriorIds[slot]);
+  // The editor may hold someone else's warrior of the same name, for example from a share link.
+  const isUnrelated = saved && saved.id !== state.slotWarriorIds[slot] && saved.source !== draft.source;
+  if (isUnrelated && !window.confirm(`Replace your saved "${saved.name}" with this warrior?`)) {
+    setLibraryMessage('Not saved. Change the name to save it separately.');
+    return;
+  }
+  const result = upsertWarrior(state.library, saved ? { ...draft, description: saved.description } : draft, {
+    id: saved?.id
+  });
   if (!result.ok) {
     setLibraryMessage(result.errors.join(' '), true);
     return;
   }
   state.library = result.library;
   state.selectedWarriorId = result.warrior.id;
+  state.slotWarriorIds[slot] = result.warrior.id;
   persistLibrary();
   renderLibrary();
-  setLibraryMessage(`Saved "${result.warrior.name}" to library.`);
+  setLibraryMessage(saved ? `Updated "${result.warrior.name}".` : `Saved "${result.warrior.name}" to library.`);
 }
 
 function downloadText(filename, content) {
@@ -880,8 +895,8 @@ function initLibraryHandlers() {
     setLibraryMessage(`Loaded "${selected.name}" into Warrior B.`);
   });
 
-  libraryEls.saveA.addEventListener('click', () => addWarriorFromSlot('A'));
-  libraryEls.saveB.addEventListener('click', () => addWarriorFromSlot('B'));
+  libraryEls.saveA.addEventListener('click', () => saveWarriorFromSlot('A'));
+  libraryEls.saveB.addEventListener('click', () => saveWarriorFromSlot('B'));
 
   libraryEls.newWarrior.addEventListener('click', () => {
     const name = window.prompt('Name for new warrior?', 'New Warrior');

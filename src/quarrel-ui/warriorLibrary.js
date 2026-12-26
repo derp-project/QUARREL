@@ -150,6 +150,15 @@ export function upsertWarrior(library, draft, options = {}) {
   };
 }
 
+/**
+ * Finds the custom warrior that saving under `name` would replace. If several share the name, the one
+ * with `preferredId` wins, then the newest.
+ */
+export function findSavedWarrior(library, name, preferredId) {
+  const matches = library.warriors.filter((warrior) => !warrior.builtIn && warrior.name === name.trim());
+  return matches.find((warrior) => warrior.id === preferredId) ?? matches.at(-1) ?? null;
+}
+
 export function deleteWarrior(library, warriorId) {
   const target = library.warriors.find((warrior) => warrior.id === warriorId);
   if (!target) return { ok: false, errors: ['Warrior not found.'], library };
