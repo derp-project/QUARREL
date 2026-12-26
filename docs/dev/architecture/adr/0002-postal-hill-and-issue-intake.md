@@ -17,8 +17,8 @@ Postal first asked players for a token that could write to the repository, so an
 | File | Contents |
 | --- | --- |
 | `warriors/<login>/<warrior>.red` | Latest source of a warrior; older versions are in the git history. |
-| `submissions/<issue>.json` | Who submitted what, its source hash, and the seed. |
-| `challenges/<issue>.json` | Every round against each warrior then on the hill, and the verdict. Never rewritten. |
+| `submissions/<thousands>/<issue>.json` | Who submitted what, its source hash, and the seed. |
+| `challenges/<thousands>/<issue>.json` | Every round against each warrior then on the hill, and the verdict. Never rewritten. |
 | `hill.json` | Current standings, derived from the challenges of its members. |
 
 A submission's issue number identifies that version of the warrior everywhere. A battle is `<challenger issue>.<opponent issue>.<round>`.
@@ -27,6 +27,7 @@ A submission's issue number identifies that version of the warrior everywhere. A
 A pairing is worth 3 points a win and 1 a draw, divided by its rounds and times 100, so 0 to 300. A warrior's score is the average over its opponents on the hill. The older submission wins ties, so a newcomer has to beat the lowest score to get on. Resubmitting under the same name replaces the old version, even if the new one does worse.
 
 ## Consequences
+- GitHub's terms limit hosted runners to work related to the repository's software, and forbid burdens out of proportion to the benefit. Refereeing a game is a grey area, so only one run happens at a time, and per-player limits keep the volume modest.
 - A bot reply can fail after results are pushed. The issue then stays open, and the next run replies from the record.
 - GitHub keeps only one run waiting, so every run handles all open submissions rather than the one that triggered it.
 - Friendly accounts can still throw games to each other. The per-owner limit makes that harder, not impossible.

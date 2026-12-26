@@ -1,6 +1,6 @@
 # Battle Records
 
-There are no replay files. `challenges/<issue>.json` on the `ladder` branch records the seed, both warriors' commits and hashes, and the result and length of every round. That is enough to re-run any round, and takes about 1 KB per pairing.
+There are no replay files. `challenges/<thousands>/<issue>.json` on the `ladder` branch records the seed, both warriors' commits and hashes, and the result and length of every round. That is enough to re-run any round, and takes about 1 KB per pairing.
 
 Records are never rewritten, and depend only on this repository. Don't rewrite the history of `ladder`: records refer to its commits.
 

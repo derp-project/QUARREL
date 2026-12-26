@@ -13,7 +13,7 @@ Purpose: turn common QUARREL failures into quick next actions.
    - A warrior on the hill no longer assembles after a simulator change. Remove it, or start a new hill.
 
 ## A Battle Won't Play
-1. `Verification failed`: compare `challenges/<issue>.json` with its Git history for edits.
+1. `Verification failed`: compare `challenges/<thousands>/<issue>.json` with its Git history for edits.
 2. `plays it differently`: the battle predates a simulator change. Compare `simulatorVersion` with the deployed app.
 3. `is missing at commit`: the history of `ladder` was rewritten.
 

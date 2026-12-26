@@ -1,4 +1,4 @@
-import { countResults, findPairing, openRound, parseBattleId } from '../../ranked/hill.js';
+import { countResults, findPairing, openRound, parseBattleId, recordPath } from '../../ranked/hill.js';
 import { checkWarrior, warriorName } from '../../ranked/submission.js';
 
 /** Where Postal lives unless this browser is set to use a fork. */
@@ -85,7 +85,7 @@ export function createPostalAdapter() {
     /** Looks up a submission by its issue number. */
     getMatchStatus: reporting(async (issue) => {
       if (!/^\d+$/.test(issue)) return failure('Enter the issue number of a submission.');
-      const challenge = await fetchJson(`challenges/${issue}.json`);
+      const challenge = await fetchJson(recordPath('challenges', issue));
       return { ok: true, matchId: issue, status: challenge ? 'completed' : 'unknown', result: challenge?.verdict };
     }),
 
@@ -94,7 +94,7 @@ export function createPostalAdapter() {
       const id = parseBattleId(battleId);
       if (!id) return failure('A battle ID looks like 42.17.1: challenger, opponent and round.');
       if (!globalThis.crypto?.subtle) return failure('Battles can only be verified over HTTPS or on localhost.');
-      const challenge = await fetchJson(`challenges/${id.challenger}.json`);
+      const challenge = await fetchJson(recordPath('challenges', id.challenger));
       const pairing = challenge?.pairings.find((entry) => entry.opponent.issue === id.opponent);
       if (!pairing) return failure(`No battle found between submissions ${id.challenger} and ${id.opponent}.`);
       const contenders = await Promise.all([challenge.warrior, pairing.opponent].map(fetchContender));
@@ -104,7 +104,7 @@ export function createPostalAdapter() {
 
     /** Finds how two warriors on the hill fared, from the first one's side. */
     getPairing: reporting(async (first, second) => {
-      const records = await Promise.all([first, second].map((issue) => fetchJson(`challenges/${issue}.json`)));
+      const records = await Promise.all([first, second].map((issue) => fetchJson(recordPath('challenges', issue))));
       const found = findPairing(new Map([[first, records[0]], [second, records[1]]]), first, second);
       if (!found) return failure('Those two have not fought each other.');
       const { W, L, D } = countResults(found.pairing.results);

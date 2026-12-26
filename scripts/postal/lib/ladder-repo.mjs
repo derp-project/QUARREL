@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { recordPath } from '../../../src/ranked/hill.js';
 import { readJson, writeJson, writeText } from './files.mjs';
 
 /** The account GitHub Actions acts as, so results are signed by the referee and not by a person. */
@@ -37,27 +38,29 @@ export function openLadderRepo({ dir, remote, branch, token }) {
     git('reset', '--quiet', '--hard', 'FETCH_HEAD');
   }
 
-  const listIssues = (folder) =>
-    fs.existsSync(file(folder)) ? fs.readdirSync(file(folder)).filter((name) => /^\d+\.json$/.test(name)) : [];
+  const listRecords = (folder) =>
+    fs.existsSync(file(folder))
+      ? fs.readdirSync(file(folder), { recursive: true }).filter((name) => name.endsWith('.json')).map((name) => `${folder}/${name}`)
+      : [];
 
   const repo = {
     hill: () => readJson(file('hill.json'), { entries: [] }),
     writeHill: (hill) => writeJson(file('hill.json'), hill),
-    submission: (issue) => readJson(file(`submissions/${issue}.json`), null),
-    submissions: () => listIssues('submissions').map((name) => readJson(file(`submissions/${name}`))),
-    challenge: (issue) => readJson(file(`challenges/${issue}.json`), null),
+    submission: (issue) => readJson(file(recordPath('submissions', issue)), null),
+    submissions: () => listRecords('submissions').map((name) => readJson(file(name))),
+    challenge: (issue) => readJson(file(recordPath('challenges', issue)), null),
     // One line per pairing keeps these readable without a line for each of thousands of rounds.
     writeChallenge({ pairings, ...rest }) {
       const lines = pairings.map((pairing) => `    ${JSON.stringify(pairing)}`).join(',\n');
       const head = JSON.stringify(rest, null, 2).replace(/\n}$/, '');
-      writeText(file(`challenges/${rest.warrior.issue}.json`), `${head},\n  "pairings": [${lines ? `\n${lines}\n  ` : ''}]\n}\n`);
+      writeText(file(recordPath('challenges', rest.warrior.issue)), `${head},\n  "pairings": [${lines ? `\n${lines}\n  ` : ''}]\n}\n`);
     },
     writeSubmission(submission, source) {
-      writeJson(file(`submissions/${submission.issue}.json`), submission);
+      writeJson(file(recordPath('submissions', submission.issue)), submission);
       writeText(file(submission.path), source);
     },
     /** The commit that introduced a submission, and so its source. */
-    commitOf: (issue) => git('log', '--diff-filter=A', '--format=%H', '-1', '--', `submissions/${issue}.json`).trim(),
+    commitOf: (issue) => git('log', '--diff-filter=A', '--format=%H', '-1', '--', recordPath('submissions', issue)).trim(),
     sourceAt: ({ commit, path: sourcePath }) => git('show', `${commit}:${sourcePath}`),
     /** Commits everything and pushes. Fails if someone else has changed the branch since it was opened. */
     publish(message) {

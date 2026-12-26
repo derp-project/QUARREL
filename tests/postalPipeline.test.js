@@ -150,7 +150,7 @@ test('a new version replaces the old one but leaves its battles watchable', asyn
   postal.open(ALICE, asForm(DWARF.replace('ADD', 'NOP\nADD')));
   assert.equal((await postal.run()).code, 0);
   assert.deepEqual(postal.read('hill.json').entries.map((entry) => entry.issue).sort(), [2, 3]);
-  assert.deepEqual(postal.read('challenges/3.json').pairings.map((pairing) => pairing.opponent.issue), [2]);
+  assert.deepEqual(postal.read('challenges/0/3.json').pairings.map((pairing) => pairing.opponent.issue), [2]);
   const opened = await browseRemote(t, postal).getReplay('2.1.1');
   assert.deepEqual(opened.errors, undefined);
 });
@@ -177,8 +177,8 @@ test('bad submissions are explained and never reach the ladder branch', async (t
     assert.match(issue.replies[0], expected);
   }
   assert.deepEqual(postal.git('ls-tree', '-r', '--name-only', 'ladder', 'submissions/').trim().split('\n'), [
-    'submissions/1.json',
-    'submissions/9.json'
+    'submissions/0/1.json',
+    'submissions/0/9.json'
   ]);
 });
 
@@ -204,10 +204,10 @@ test('a run that died after admitting a warrior resumes with the same seed and s
   assert.equal((await postal.run()).code, 0);
   // Rewind to just after the warrior was committed, and edit the issue as a player might.
   postal.git('update-ref', 'refs/heads/ladder', 'ladder~1');
-  const { seed, sourceSha256 } = postal.read('submissions/1.json');
+  const { seed, sourceSha256 } = postal.read('submissions/0/1.json');
   Object.assign(issue, { state: 'open', body: asForm(IMP) });
   assert.equal((await postal.run()).code, 0);
-  const challenge = postal.read('challenges/1.json');
+  const challenge = postal.read('challenges/0/1.json');
   assert.equal(challenge.seed, seed);
   assert.equal(challenge.warrior.sourceSha256, sourceSha256);
 });

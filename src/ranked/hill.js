@@ -11,6 +11,11 @@ import { SIMULATOR_VERSION } from '../simulator/types.js';
 const POINTS = Object.freeze({ W: 3, D: 1, L: 0 });
 const BATTLE_ID = /^(\d+)\.(\d+)\.(\d+)$/;
 
+/** Where a submission's record lives. Grouped by thousand, as GitHub advises at most 3,000 files in a folder. */
+export function recordPath(folder, issue) {
+  return `${folder}/${Math.floor(issue / 1000)}/${issue}.json`;
+}
+
 /** Who goes first, and where the warriors start, in a round numbered from 1. */
 function roundSetup(challenger, opponent, seed, round) {
   // Moving first can matter, so take turns.
