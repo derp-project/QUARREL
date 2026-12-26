@@ -25,7 +25,10 @@
   --crt-scanlines: 480;
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+/* Dragging or double-clicking these is never meant to select text. */
+button, .tab-btn, summary, canvas, .memory-grid { user-select: none; -webkit-user-select: none; }
 
 body {
   margin: 0;

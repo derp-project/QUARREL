@@ -87,3 +87,4 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 - Compared the assembler with pMARS on 567 published warriors and fixed the 21 that differed: several labels on a line, `label:opcode` and `jmp-2` without spaces, `CURLINE` and comparisons in `FOR`, multi-line `EQU`, and `EQU` values with an addressing mode.
 - Files with old Mac line endings now load.
 - `SIMULATOR_VERSION` is `quarrel-sim-v4`, because `jmp-2` used to be dropped as a label.
+- Text on the page can be selected and copied.
