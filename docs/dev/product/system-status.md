@@ -17,7 +17,7 @@ Status date: 2026-05-23.
 - Edit or paste two warriors into `Warrior A` and `Warrior B`.
 - Load built-in warriors from `Warrior Library`.
 - Save, duplicate, rename, delete, import, and export custom warriors.
-- Configure core size, max cycles, process limit, and seed.
+- Configure core size, max cycles, process limit, warrior length, starting distance, and seed.
 - Compile/play deterministic local matches.
 - Scrub replay frames and inspect memory ownership/writes.
 - Copy a share link for local warrior source and settings.
@@ -32,7 +32,7 @@ Status date: 2026-05-23.
 - The UI does not yet expose workflow logs or artifact pagination.
 - OAuth/GitHub App auth is documented as the preferred direction but not wired into the MVP UI.
 - Replays are re-run rather than stored turn by turn, so one recorded by an older `simulatorVersion` can only be played if the current simulator still produces the same battle.
-- Ranked matches allow standard 8000-cell settings, but the scheduler still queues matches at the app defaults (128 cells, 600 turns).
+- Ranked matches always use the `koth-94nop` rules (8000 cells, 80,000 cycles). Each pairing is a single battle at one starting distance, so results are noisier than on a hill that plays many rounds.
 
 ## Live Alpha Known Limits
 - Live is visible in the mode selector but disabled until `quarrel.live.alpha` is set to `1`.

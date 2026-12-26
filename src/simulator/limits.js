@@ -16,15 +16,11 @@ const LIMITED_SETTINGS = Object.freeze({
   processLimit: 'maxProcesses'
 });
 
-/**
- * Returns an error message when settings exceed the limits, otherwise null. A policy can lower
- * the app's limits but not raise them, so every ranked replay can be opened in the browser.
- */
-export function settingsLimitError(settings = {}, policy = {}) {
+/** Returns an error message when settings exceed the limits, otherwise null. */
+export function settingsLimitError(settings = {}) {
   const requested = { ...DEFAULT_SETTINGS, ...settings };
   const problems = Object.entries(LIMITED_SETTINGS).flatMap(([field, key]) => {
-    // Ignore malformed policy values; comparing against NaN would let everything through.
-    const limit = Number.isFinite(policy[key]) ? Math.min(MATCH_LIMITS[key], policy[key]) : MATCH_LIMITS[key];
+    const limit = MATCH_LIMITS[key];
     return requested[field] > limit ? [`${field} ${requested[field]} (limit ${limit})`] : [];
   });
   return problems.length > 0 ? `Match settings are too large: ${problems.join(', ')}.` : null;

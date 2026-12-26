@@ -17,31 +17,19 @@ test('instruction profiles normalize per instruction set', () => {
   assert.equal(getInstructionProfile('94nop', 'cwg-84').id, 'default');
 });
 
-test('94nop profile rejects NOP opcode at assembly time', () => {
+test('94nop means no p-space, so it still allows NOP', () => {
   const parsed = parseRedcode('NOP 0, 0', { instructionSet: 'icws-94' });
-  const program = assembleProgram('no-nop', parsed, 128, {
+  const program = assembleProgram('nop', parsed, 128, {
     instructionSet: 'icws-94',
     instructionProfile: '94nop'
   });
 
-  assert.ok(program.errors.some((entry) => entry.includes('not allowed by profile "94nop"')));
+  assert.deepEqual(program.errors, []);
 });
 
-test('runMatch enforces profile constraints and allows default profile behavior', () => {
-  const blocked = runMatch(
-    { name: 'A', source: 'NOP 0, 0' },
-    { name: 'B', source: 'DAT #0, #0' },
-    { coreSize: 32, maxCycles: 20, processLimit: 8, instructionSet: 'icws-94', instructionProfile: '94nop' },
-    0
-  );
-  assert.equal(blocked.ok, false);
-  assert.ok(blocked.errors[0].includes('94nop'));
-
-  const allowed = runMatch(
-    { name: 'A', source: 'NOP 0, 0' },
-    { name: 'B', source: 'DAT #0, #0' },
-    { coreSize: 32, maxCycles: 20, processLimit: 8, instructionSet: 'icws-94', instructionProfile: 'default' },
-    0
-  );
-  assert.equal(allowed.ok, true);
+test('p-space instructions are rejected', () => {
+  for (const source of ['LDP 0, 0', 'STP 0, 0']) {
+    const settings = { coreSize: 32, maxCycles: 20, processLimit: 8, instructionProfile: '94nop' };
+    assert.equal(runMatch({ name: 'A', source }, { name: 'B', source: 'DAT 0, 0' }, settings).ok, false);
+  }
 });

@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { MATCH_LIMITS } from '../../../src/simulator/limits.js';
 
 const ROOT = process.cwd();
 const POLICY_PATH = path.join(ROOT, 'ladder', 'policy.json');
@@ -10,8 +9,7 @@ const DEFAULT_POLICY = Object.freeze({
   maxWarriorsPerOwner: 12,
   maxQueueSize: 500,
   maxScheduledMatchesPerRun: 20,
-  maxPendingPerRequesterDay: 25,
-  ...MATCH_LIMITS
+  maxPendingPerRequesterDay: 25
 });
 
 export function readPostalPolicy() {

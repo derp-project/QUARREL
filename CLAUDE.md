@@ -46,6 +46,7 @@ Keep this path free of I/O, wall-clock time and unseeded randomness.
 - The two instruction sets differ in semantics as well as opcodes (for example, `CMP` skips on inequality in `cwg-84` and on equality in `icws-94`), so handlers branch on the instruction set.
 - pMARS is the reference for `icws-94` behavior. `tests/pmarsConformance.test.js` replays random battles recorded from pMARS 0.9.5; if it fails, the simulator is wrong, not the fixture. pMARS counts a cycle per pair of turns, while `maxCycles` here counts single turns.
 - Fields are stored as `0..coreSize-1`. Labels resolve to offsets from the instruction using them, except in `ORG`, `END` and `PIN`.
+- `RANKED_RULESET` in `src/simulator/rulesets.js` is the only source of ranked match rules. It copies pMARS's `config/94nop.opt`, where `94nop` means "no p-space", not "no `NOP`". The scheduler, Postal runner, Live service and UI defaults all read it, and `rankedRulesError` rejects anything else. `DEFAULT_SETTINGS` only fills in fields missing from old specs and share links, so changing it changes those matches.
 - Bump `SIMULATOR_VERSION` in `src/simulator/types.js` when a change can alter an existing match's outcome or trace.
 - Adding an instruction set, profile or start policy means updating `src/simulator/`, the hardcoded enums in `src/contracts/v1/validators.js`, and `getSettings()` in `src/main.js`.
 
@@ -59,7 +60,7 @@ The UI talks to one of three adapters in `src/modes/adapters/`. They share an in
 
 Ranked results come only from the Postal workflow or the Live service, never from the client. Payloads crossing these boundaries are checked by `src/contracts/v1/validators.js` and documented in `docs/dev/architecture/contracts-v1.md`. Postal and Live share `recordMatch`.
 
-A replay is a recipe, not a recording: the spec, both warrior sources and a transcript hash. `openReplay` in `src/replay/replay.js` re-runs the match and refuses it if the hash or published result differs, so changing `transcribeMatch` invalidates every published replay. `src/simulator/limits.js` caps match settings; `ladder/policy.json` can lower those caps but not raise them.
+A replay is a recipe, not a recording: the spec, both warrior sources and a transcript hash. `openReplay` in `src/replay/replay.js` re-runs the match and refuses it if the hash or published result differs, so changing `transcribeMatch` invalidates every published replay. `src/simulator/limits.js` caps match settings, including replays from older rulesets.
 
 ### UI
 

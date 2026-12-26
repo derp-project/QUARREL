@@ -26,7 +26,8 @@ export function createMatch(programA, programB, settings = {}) {
   const { coreSize, maxCycles, processLimit } = mergedSettings;
   const { core, warriors } = initializeBattlefieldWithPolicy(programA, programB, coreSize, {
     startPolicy: mergedSettings.startPolicy,
-    seed: mergedSettings.seed
+    seed: mergedSettings.seed,
+    minDistance: mergedSettings.minDistance
   });
   // Mirrors each warrior's process queue with stable process IDs for the execution log.
   const processIds = warriors.map((warrior) => ({

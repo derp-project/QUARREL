@@ -76,9 +76,9 @@ const INSTRUCTION_PROFILE_DEFS = Object.freeze({
     },
     '94nop': {
       id: '94nop',
-      label: "ICWS '94 no-NOP profile",
+      label: "ICWS '94 without p-space",
       instructionSet: 'icws-94',
-      disallowedOpcodes: ['NOP']
+      disallowedOpcodes: ['LDP', 'STP']
     }
   }
 });

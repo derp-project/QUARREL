@@ -225,9 +225,9 @@ export function assembleProgram(name, parsed, coreSize = 128, options = {}) {
   if (instructions.length === 0) {
     errors.push('Program contains no instructions.');
   }
-  const maxLength = Math.floor(coreSize / 2);
+  const maxLength = options.maxLength ?? Math.floor(coreSize / 2);
   if (instructions.length > maxLength) {
-    errors.push(`Program has ${instructions.length} instructions; the limit is ${maxLength} (half the core).`);
+    errors.push(`Program has ${instructions.length} instructions; the limit is ${maxLength}.`);
   }
   if (pinDirective) {
     pinDirective = {

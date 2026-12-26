@@ -1,5 +1,6 @@
 import './style.css';
 import { MATCH_LIMITS } from './simulator/limits.js';
+import { RANKED_RULESET } from './simulator/rulesets.js';
 import { clampInt } from './simulator/types.js';
 import { createModeAdapters, MODE_FLAGS } from './modes/adapters/index.js';
 import {
@@ -79,7 +80,7 @@ app.innerHTML = `
             <aside class="arena-hud">
               <h2>Arena HUD</h2>
               <p id="hud-mode" class="hint">Mode: Local</p>
-              <p id="hud-runtime" class="hint">Set: icws-94 | Core: 128 | Cycles: 600 | Seed: 0 | Start: deterministic-fixed</p>
+              <p id="hud-runtime" class="hint"></p>
               <p class="hint">Compile generates a fresh trace. Play animates the loaded trace.</p>
               <div class="playback-row">
                 <button id="compile-btn" title="Compile and load a fresh trace without auto-play.">Compile</button>
@@ -136,15 +137,23 @@ app.innerHTML = `
       <section class="panel controls">
         <div class="field">
           <label for="core-size">Core Size</label>
-          <input id="core-size" type="number" min="32" max="${MATCH_LIMITS.maxCoreSize}" value="128" />
+          <input id="core-size" type="number" min="32" max="${MATCH_LIMITS.maxCoreSize}" />
         </div>
         <div class="field">
           <label for="max-cycles">Max Cycles</label>
-          <input id="max-cycles" type="number" min="50" max="${MATCH_LIMITS.maxTurns}" value="600" />
+          <input id="max-cycles" type="number" min="50" max="${MATCH_LIMITS.maxTurns}" title="Counts each warrior's turn, so 80,000 Redcode cycles is 160000." />
         </div>
         <div class="field">
           <label for="process-limit">Process Limit</label>
-          <input id="process-limit" type="number" min="1" max="${MATCH_LIMITS.maxProcesses}" value="32" title="Maximum simultaneous processes per warrior." />
+          <input id="process-limit" type="number" min="1" max="${MATCH_LIMITS.maxProcesses}" title="Maximum simultaneous processes per warrior." />
+        </div>
+        <div class="field">
+          <label for="max-length">Max Length</label>
+          <input id="max-length" type="number" min="1" title="Most instructions per warrior. Cannot exceed Min Distance." />
+        </div>
+        <div class="field">
+          <label for="min-distance">Min Distance</label>
+          <input id="min-distance" type="number" min="1" title="Least cells between randomized starts. Cannot exceed half the core." />
         </div>
         <div class="field">
           <label for="seed">Seed</label>
@@ -168,6 +177,7 @@ app.innerHTML = `
           <label for="mode-select">Mode</label>
           <select id="mode-select"></select>
         </div>
+        <button id="use-ranked-rules" title="Set everything above except Seed and Mode to the rules ranked matches use.">Use Ranked Rules</button>
         <p class="hint span-all">Flow: set options, tune warriors, then switch to Arena for compile/playback.</p>
       </section>
 
@@ -320,10 +330,13 @@ const els = {
   coreSize: document.querySelector('#core-size'),
   maxCycles: document.querySelector('#max-cycles'),
   processLimit: document.querySelector('#process-limit'),
+  maxLength: document.querySelector('#max-length'),
+  minDistance: document.querySelector('#min-distance'),
   seed: document.querySelector('#seed'),
   startPolicy: document.querySelector('#start-policy'),
   instructionSet: document.querySelector('#instruction-set'),
   modeSelect: document.querySelector('#mode-select'),
+  useRankedRules: document.querySelector('#use-ranked-rules'),
   compile: document.querySelector('#compile-btn'),
   compileRun: document.querySelector('#compile-run'),
   copyShare: document.querySelector('#copy-share'),
@@ -405,10 +418,7 @@ const state = {
   activeConfigPane: 'warrior',
   library: seedLibraryIfMissing(window.localStorage),
   selectedWarriorId: null,
-  settingsOverrides: {
-    instructionProfile: 'default',
-    startPolicy: 'deterministic-fixed'
-  },
+  instructionProfile: RANKED_RULESET.settings.instructionProfile,
   refreshModeSelector: () => {},
   uiState: normalizeUiState(),
   postalStage: 'config',
@@ -553,19 +563,36 @@ function setActiveConfigPane(paneId) {
   els.configPostalBtn.classList.toggle('is-active', nextPane === 'postal');
 }
 
+const MATCH_INPUTS = [
+  'coreSize',
+  'maxCycles',
+  'processLimit',
+  'maxLength',
+  'minDistance',
+  'seed',
+  'startPolicy',
+  'instructionSet'
+];
+const RUNTIME_INPUTS = [...MATCH_INPUTS, 'speed'];
+
+function readRuntimeInputs() {
+  return Object.fromEntries(RUNTIME_INPUTS.map((key) => [key, els[key].value]));
+}
+
+/** Fills in the runtime controls named in `values` and leaves the others alone. */
+function writeRuntimeInputs(values) {
+  RUNTIME_INPUTS.filter((key) => key in values).forEach((key) => {
+    els[key].value = String(values[key]);
+  });
+}
+
 function persistUiState() {
   state.uiState = saveUiState(window.localStorage, {
     ...state.uiState,
     activeTab: state.activeTab,
     activeConfigPane: state.activeConfigPane,
     activeMode: state.activeMode,
-    coreSize: els.coreSize.value,
-    maxCycles: els.maxCycles.value,
-    processLimit: els.processLimit.value,
-    seed: els.seed.value,
-    startPolicy: els.startPolicy.value,
-    instructionSet: els.instructionSet.value,
-    speed: els.speed.value
+    ...readRuntimeInputs()
   });
 }
 
@@ -576,8 +603,6 @@ function markTraceDirty(reason = 'Configuration changed') {
   }
 }
 
-const MATCH_INPUTS = ['coreSize', 'maxCycles', 'processLimit', 'seed', 'startPolicy', 'instructionSet'];
-
 function syncRuntimeInputs({ persist = true } = {}) {
   const previous = state.uiState;
   state.uiState = normalizeUiState({
@@ -585,23 +610,10 @@ function syncRuntimeInputs({ persist = true } = {}) {
     activeTab: state.activeTab,
     activeConfigPane: state.activeConfigPane,
     activeMode: state.activeMode,
-    coreSize: els.coreSize.value,
-    maxCycles: els.maxCycles.value,
-    processLimit: els.processLimit.value,
-    seed: els.seed.value,
-    startPolicy: els.startPolicy.value,
-    instructionSet: els.instructionSet.value,
-    speed: els.speed.value
+    ...readRuntimeInputs()
   });
 
-  els.coreSize.value = String(state.uiState.coreSize);
-  els.maxCycles.value = String(state.uiState.maxCycles);
-  els.processLimit.value = String(state.uiState.processLimit);
-  els.seed.value = String(state.uiState.seed);
-  els.startPolicy.value = state.uiState.startPolicy;
-  els.instructionSet.value = state.uiState.instructionSet;
-  els.speed.value = String(state.uiState.speed);
-  state.settingsOverrides.startPolicy = state.uiState.startPolicy;
+  writeRuntimeInputs(state.uiState);
 
   if (persist) persistUiState();
   if (MATCH_INPUTS.some((key) => state.uiState[key] !== previous[key])) {
@@ -728,19 +740,17 @@ function applySharePayload(payload) {
   els.srcA.value = payload.warriorA.source;
   els.nameB.value = payload.warriorB.name;
   els.srcB.value = payload.warriorB.source;
-  els.coreSize.value = String(payload.settings.coreSize);
-  els.maxCycles.value = String(payload.settings.maxCycles);
-  els.processLimit.value = String(payload.settings.processLimit);
-  els.startPolicy.value =
-    payload.settings.startPolicy === 'seeded-randomized' ? 'seeded-randomized' : 'deterministic-fixed';
-  if (payload.settings.instructionSet === 'cwg-84' || payload.settings.instructionSet === 'icws-94') {
-    els.instructionSet.value = payload.settings.instructionSet;
-  }
-  state.settingsOverrides.instructionProfile =
-    payload.settings.instructionProfile === '94nop' && payload.settings.instructionSet === 'icws-94' ? '94nop' : 'default';
-  state.settingsOverrides.startPolicy =
-    payload.settings.startPolicy === 'seeded-randomized' ? 'seeded-randomized' : 'deterministic-fixed';
-  els.seed.value = String(payload.seed);
+  // Links made before these settings existed allowed warriors of up to half the core.
+  const half = Math.floor(payload.settings.coreSize / 2);
+  const { instructionProfile, ...settings } = payload.settings;
+  writeRuntimeInputs({
+    maxLength: half,
+    minDistance: half,
+    startPolicy: 'deterministic-fixed',
+    ...settings,
+    seed: payload.seed
+  });
+  state.instructionProfile = instructionProfile === '94nop' ? '94nop' : 'default';
   syncRuntimeInputs({ persist: true });
   syncWarriorMeta();
 }
@@ -785,24 +795,21 @@ function initUiState() {
   state.activeMode = loaded.state.activeMode;
   state.activeTab = loaded.state.activeTab;
   state.activeConfigPane = loaded.state.activeConfigPane;
-  els.coreSize.value = String(loaded.state.coreSize);
-  els.maxCycles.value = String(loaded.state.maxCycles);
-  els.processLimit.value = String(loaded.state.processLimit);
-  els.seed.value = String(loaded.state.seed);
-  els.startPolicy.value = loaded.state.startPolicy;
-  els.instructionSet.value = loaded.state.instructionSet;
-  els.speed.value = String(loaded.state.speed);
-  state.settingsOverrides.startPolicy = loaded.state.startPolicy;
+  writeRuntimeInputs(loaded.state);
   if (loaded.repaired) {
     saveUiState(window.localStorage, loaded.state);
   }
 }
 
 function initRuntimeInputPersistence() {
-  const controls = [els.coreSize, els.maxCycles, els.processLimit, els.seed, els.startPolicy, els.instructionSet, els.speed];
-  controls.forEach((control) => {
+  RUNTIME_INPUTS.map((key) => els[key]).forEach((control) => {
     control.addEventListener('change', () => syncRuntimeInputs({ persist: true }));
     control.addEventListener('blur', () => syncRuntimeInputs({ persist: true }));
+  });
+  els.useRankedRules.addEventListener('click', () => {
+    writeRuntimeInputs(RANKED_RULESET.settings);
+    state.instructionProfile = RANKED_RULESET.settings.instructionProfile;
+    syncRuntimeInputs({ persist: true });
   });
   syncRuntimeInputs({ persist: false });
 }
@@ -1148,7 +1155,7 @@ async function makeSubmissionFromSlot(slot) {
       name: name || warriorId,
       source,
       sourceSha256: await sha256Hex(source),
-      rulesetVersion: 'mvp-1'
+      rulesetVersion: RANKED_RULESET.id
     },
     provenance: {
       repository: `${repoOwner}/${repoName}`,
@@ -1170,9 +1177,9 @@ function makeQueuedMatchSpec() {
     mode: 'postal',
     requestedBy: postalEls.authorLogin.value.trim() || ownerA || 'unknown',
     requestedAt: new Date().toISOString(),
-    rulesetVersion: 'mvp-1',
+    rulesetVersion: RANKED_RULESET.id,
     seed: resolveSeedForRun(getSeedInput()),
-    settings: getSettings(),
+    settings: { ...RANKED_RULESET.settings },
     warriorARef: {
       warriorId: warriorAId,
       ownerLogin: ownerA || 'unknown',
@@ -1284,17 +1291,10 @@ function initPostalControls() {
 }
 
 function getSettings() {
-  const instructionSet = els.instructionSet.value === 'cwg-84' ? 'cwg-84' : 'icws-94';
-  const startPolicy = els.startPolicy.value === 'seeded-randomized' ? 'seeded-randomized' : 'deterministic-fixed';
-  return {
-    coreSize: clampInt(els.coreSize.value, 128, 32, MATCH_LIMITS.maxCoreSize),
-    maxCycles: clampInt(els.maxCycles.value, 600, 50, MATCH_LIMITS.maxTurns),
-    processLimit: clampInt(els.processLimit.value, 32, 1, MATCH_LIMITS.maxProcesses),
-    instructionSet,
-    instructionProfile:
-      instructionSet === 'icws-94' && state.settingsOverrides.instructionProfile === '94nop' ? '94nop' : 'default',
-    startPolicy
-  };
+  const { coreSize, maxCycles, processLimit, maxLength, minDistance, instructionSet, startPolicy } =
+    normalizeUiState(readRuntimeInputs());
+  const instructionProfile = instructionSet === 'icws-94' ? state.instructionProfile : 'default';
+  return { coreSize, maxCycles, processLimit, maxLength, minDistance, instructionSet, instructionProfile, startPolicy };
 }
 
 function pausePlayback() {

@@ -85,6 +85,6 @@ Symptoms:
 Decision tree:
 1. Try built-in warriors to separate app issues from warrior-source issues.
 2. Check `Diagnostics` for parser/assembler errors.
-3. Reset settings to `Core Size=128`, `Max Cycles=600`, `Process Limit=32`, `Seed=0`.
+3. Click `Use Ranked Rules` and set `Seed=0`.
 4. If a shared URL fails, ask for the full URL again; chat clients may truncate long links.
 5. If built-ins fail, capture browser console errors and run `npm test` locally.

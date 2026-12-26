@@ -47,3 +47,8 @@ Purpose: track documentation revisions that affect onboarding, operations, or ca
 
 ## Maintenance Rule
 Add an entry whenever docs change setup, operation, security/trust guidance, supported mode status, or user-facing workflows.
+
+## 2026-12-26 - Ranked Ruleset
+- Documented the `koth-94nop` ranked rules, the `maxLength` and `minDistance` settings, and `Use Ranked Rules`.
+- Removed `maxCoreSize`, `maxTurns` and `maxProcesses` from the Postal policy; the ruleset fixes them.
+- Corrected the meaning of the `94nop` profile.

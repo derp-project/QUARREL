@@ -55,6 +55,12 @@ export function makeSharePayload({ warriorA, warriorB, settings, seed }) {
     maxCycles: settings.maxCycles,
     processLimit: settings.processLimit
   };
+  if (settings.maxLength != null) {
+    encodedSettings.maxLength = settings.maxLength;
+  }
+  if (settings.minDistance != null) {
+    encodedSettings.minDistance = settings.minDistance;
+  }
   if (settings.instructionSet != null) {
     encodedSettings.instructionSet = settings.instructionSet;
   }
@@ -90,6 +96,11 @@ export function validateSharePayload(payload) {
   } else {
     ['coreSize', 'maxCycles', 'processLimit'].forEach((field) => {
       if (!Number.isFinite(Number(payload.settings[field]))) {
+        errors.push(`Invalid settings.${field}`);
+      }
+    });
+    ['maxLength', 'minDistance'].forEach((field) => {
+      if (payload.settings[field] != null && !Number.isFinite(Number(payload.settings[field]))) {
         errors.push(`Invalid settings.${field}`);
       }
     });

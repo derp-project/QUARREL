@@ -14,16 +14,23 @@ function compileMatch(warriorA, warriorB, settings, seed = 0) {
   const instructionSet = normalizeInstructionSet(settings?.instructionSet);
   const instructionProfile = normalizeInstructionProfile(settings?.instructionProfile, instructionSet);
   const startPolicy = normalizeStartPolicy(settings?.startPolicy);
+  const maxCycles = settings?.maxCycles ?? DEFAULT_SETTINGS.maxCycles;
+  const maxLength = settings?.maxLength ?? Math.floor(coreSize / 2);
+  // The constants a standard pMARS build defines, except PSPACESIZE.
   const options = {
     instructionSet,
     instructionProfile,
+    maxLength,
     predefined: {
       CORESIZE: coreSize,
       WARRIORS: 2,
-      MAXCYCLES: settings?.maxCycles ?? DEFAULT_SETTINGS.maxCycles,
+      // Redcode counts a cycle once both warriors have moved; maxCycles counts single turns.
+      MAXCYCLES: Math.floor(maxCycles / 2),
       MAXPROCESSES: settings?.processLimit ?? DEFAULT_SETTINGS.processLimit,
-      MAXLENGTH: Math.floor(coreSize / 2),
-      MINDISTANCE: Math.floor(coreSize / 2)
+      MAXLENGTH: maxLength,
+      MINDISTANCE: settings?.minDistance ?? Math.floor(coreSize / 2),
+      ROUNDS: 1,
+      VERSION: 95
     }
   };
   const compiledA = withProgram(warriorA.name, warriorA.source, coreSize, options);

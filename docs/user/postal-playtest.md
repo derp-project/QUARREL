@@ -9,6 +9,9 @@ Purpose: submit warriors, queue an authoritative Postal match, and load the resu
 - Results and replay traces are authoritative once the canonical workflow publishes them.
 - You are not waiting for another player to submit result files. The arena adjudicates centrally.
 
+## Ranked Rules
+Ranked matches copy KOTH.org's '94 No Pspace hill (`koth-94nop`): the ICWS '94 draft as pMARS plays it, 8000 cells, 80,000 cycles, 8000 processes, warriors of up to 100 instructions, and starts at least 100 cells apart. Unlike the hill, each pairing is one battle, not a series of rounds.
+
 Postal is slower than Local mode on purpose. The tradeoff is auditability and authoritative ranked outcomes.
 
 ## Prerequisites
@@ -25,7 +28,7 @@ Token safety:
 - Prefer a token scoped only to the playtest repository.
 
 ## Before You Submit
-1. Try your warrior locally first with `Mode` set to `Local`.
+1. Try your warrior locally first with `Mode` set to `Local`, after clicking `Use Ranked Rules`. Ranked matches ignore the settings on the page and always use those rules.
 2. Confirm the match compiles and produces a replay.
 3. Save or export your warrior if you care about preserving local edits.
 4. Switch `Mode` to `Postal`.
@@ -70,7 +73,7 @@ If your timeline gets stuck at `Match Queued`, wait for the scheduled run or ask
 | Status stays `queued` | Workflow has not run yet, is delayed, or failed. | Wait for the schedule or send `matchId` to the operator. |
 | Status is `failed` | The match could not be played, for example because a warrior did not compile or changed after queueing. | Read the listed errors, fix or resubmit the warrior, and queue a new match. |
 | `has not been submitted` | A queued warrior is not registered under that owner. | Submit it first and check the owner fields. |
-| `Match settings are too large` | Core size, cycles or process limit exceed the ranked limit. | Lower them and queue again. |
+| `Ranked matches must use the koth-94nop rules` | The request came from an outdated page or a custom client. | Reload QUARREL and queue again. |
 | `Replay does not match the published result` or `Replay verification failed` | Re-running the match did not reproduce the ladder result. | Send `matchId` to the operator; a file may have been altered. |
 | `plays it differently` | The replay was recorded by a different simulator version. | It can only be played with that version of QUARREL. |
 | `Replay not found` | Match is not completed or replay file has not been published. | Check status again later; if completed, send `matchId` to the operator. |

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { recordMatch, sha256Hex } from '../scripts/postal/lib/replay-integrity.mjs';
 import { createPostalAdapter } from '../src/modes/adapters/postalAdapter.js';
+import { RANKED_RULESET } from '../src/simulator/rulesets.js';
 
 function makeLocalStorage(seed = {}) {
   const map = new Map(Object.entries(seed));
@@ -88,9 +89,9 @@ test('postal adapter requestMatch appends queue and dispatches workflow', async 
     mode: 'postal',
     requestedBy: 'alice',
     requestedAt: '2026-05-23T12:00:00.000Z',
-    rulesetVersion: 'mvp-1',
+    rulesetVersion: RANKED_RULESET.id,
     seed: 1,
-    settings: { coreSize: 128, maxCycles: 600, processLimit: 32 },
+    settings: { ...RANKED_RULESET.settings },
     warriorARef: { warriorId: 'a', ownerLogin: 'alice', sourceSha256: 'a'.repeat(64) },
     warriorBRef: { warriorId: 'b', ownerLogin: 'bob', sourceSha256: 'b'.repeat(64) }
   };
@@ -147,9 +148,9 @@ test('postal adapter requestMatch rejects when queue policy limit reached', asyn
     mode: 'postal',
     requestedBy: 'alice',
     requestedAt: '2026-05-23T12:00:00.000Z',
-    rulesetVersion: 'mvp-1',
+    rulesetVersion: RANKED_RULESET.id,
     seed: 1,
-    settings: { coreSize: 128, maxCycles: 600, processLimit: 32 },
+    settings: { ...RANKED_RULESET.settings },
     warriorARef: { warriorId: 'a', ownerLogin: 'alice', sourceSha256: 'a'.repeat(64) },
     warriorBRef: { warriorId: 'b', ownerLogin: 'bob', sourceSha256: 'b'.repeat(64) }
   };
@@ -195,9 +196,9 @@ function unpinnedSpec(overrides = {}) {
     mode: 'postal',
     requestedBy: 'alice',
     requestedAt: '2026-05-23T12:00:00.000Z',
-    rulesetVersion: 'mvp-1',
+    rulesetVersion: RANKED_RULESET.id,
     seed: 1,
-    settings: { coreSize: 128, maxCycles: 600, processLimit: 32 },
+    settings: { ...RANKED_RULESET.settings },
     warriorARef: ref('a'),
     warriorBRef: ref('b'),
     ...overrides
@@ -218,19 +219,12 @@ test('postal adapter pins queued warriors to their registered source', async () 
   assert.equal(queued.warriorBRef.sourceSha256, 'b'.repeat(64));
 });
 
-test('postal adapter accepts standard settings and rejects larger ones', async () => {
-  const manifest = { json: { warrior: { sourceSha256: 'a'.repeat(64) } } };
-  const files = { 'warriors/alice/a.json': manifest, 'warriors/alice/b.json': manifest };
-  fakeRepository(files);
-  const settings = { coreSize: 8000, maxCycles: 160000, processLimit: 8000 };
-  const request = (overrides) =>
-    createPostalAdapter().requestMatch(unpinnedSpec({ settings: { ...settings, ...overrides } }));
-  assert.deepEqual((await request()).errors, undefined);
-  assert.match((await request({ maxCycles: 160001 })).errors[0], /too large: maxCycles 160001 \(limit 160000\)/);
-  files['ladder/policy.json'] = { json: { maxCoreSize: 800 } };
-  assert.match((await request()).errors[0], /coreSize 8000 \(limit 800\)/);
-  files['ladder/policy.json'] = { json: { maxTurns: 'lots' } };
-  assert.match((await request({ maxCycles: 1e9 })).errors[0], /limit 160000/);
+test('postal adapter refuses to queue matches that break the ranked rules', async () => {
+  const writes = fakeRepository({});
+  const settings = { ...RANKED_RULESET.settings, coreSize: 128, minDistance: 64, maxLength: 64 };
+  const response = await createPostalAdapter().requestMatch(unpinnedSpec({ settings }));
+  assert.match(response.errors[0], /koth-94nop rules: coreSize is 128, not 8000/);
+  assert.deepEqual(writes, {});
 });
 
 test('postal adapter reports failed matches and verifies replays', async () => {

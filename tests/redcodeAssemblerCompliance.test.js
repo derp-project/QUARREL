@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parseRedcode } from '../src/redcode-parser/parser.js';
 import { assembleProgram } from '../src/redcode-parser/assembler.js';
+import { startMatch } from '../src/mars-vm/trace.js';
+import { RANKED_RULESET } from '../src/simulator/rulesets.js';
 
 test('icws-94 FOR/ROF blocks are expanded for fixture warriors', () => {
   const source = fs.readFileSync('docs/reference/warriors/timescape.red', 'utf8');
@@ -168,4 +170,13 @@ test('nested FOR expansion is bounded', () => {
 
 test('programs longer than half the core are rejected', () => {
   assert.ok(assembleIcws('FOR 20\nDAT 0, 0\nROF', 32).errors.some((entry) => entry.includes('the limit is 16')));
+});
+
+test('warriors see the same constants as in pMARS, with cycles counted per pair of turns', () => {
+  const source = 'DAT MAXCYCLES/100, MAXPROCESSES\nDAT MAXLENGTH, MINDISTANCE\nDAT ROUNDS, WARRIORS';
+  const { errors, match } = startMatch({ name: 'a', source }, { name: 'b', source }, RANKED_RULESET.settings);
+  assert.deepEqual(errors, []);
+  const start = match.warriors[0].queue[0];
+  const fields = [0, 1, 2].map((offset) => match.core[(start + offset) % 8000].instruction);
+  assert.deepEqual(fields.map(({ a, b }) => [a.value, b.value]), [[800, 0], [100, 100], [1, 2]]);
 });

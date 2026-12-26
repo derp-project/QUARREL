@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { openReplay } from '../src/replay/replay.js';
+import { RANKED_RULESET } from '../src/simulator/rulesets.js';
 import {
   enqueueMatch,
   getLeaderboard,
@@ -31,7 +32,7 @@ function warriorSubmission(login, warriorId, source) {
       name: warriorId,
       source,
       sourceSha256: sha256(source),
-      rulesetVersion: 'mvp-1'
+      rulesetVersion: RANKED_RULESET.id
     },
     provenance: {
       repository: 'local/live-test',
@@ -56,9 +57,9 @@ test('live service supports authoritative enqueue/process/replay flow', async ()
     mode: 'live',
     requestedBy: 'tester',
     requestedAt: new Date().toISOString(),
-    rulesetVersion: 'mvp-1',
+    rulesetVersion: RANKED_RULESET.id,
     seed: 77,
-    settings: { coreSize: 96, maxCycles: 160, processLimit: 24 },
+    settings: { ...RANKED_RULESET.settings },
     warriorARef: {
       warriorId: a.warrior.warriorId,
       ownerLogin: a.author.login,
@@ -70,6 +71,8 @@ test('live service supports authoritative enqueue/process/replay flow', async ()
       sourceSha256: b.warrior.sourceSha256
     }
   };
+
+  assert.match(enqueueMatch({ ...spec, settings: { ...spec.settings, coreSize: 800 } }).errors[0], /coreSize is 800, not 8000/);
 
   const enqueued = enqueueMatch(spec, { idempotencyKey: `idemp:${matchId}` });
   assert.equal(enqueued.ok, true);

@@ -1,5 +1,6 @@
 import { validateMatchSpec, validateWarriorSubmission } from '../../contracts/v1/validators.js';
 import { openReplay } from '../../replay/replay.js';
+import { RANKED_RULESET } from '../../simulator/rulesets.js';
 
 const STORAGE_KEYS = Object.freeze({
   baseUrl: 'quarrel.live.baseUrl',
@@ -87,7 +88,7 @@ export function createLiveAdapter() {
             name: warrior.name,
             source: warrior.source,
             sourceSha256,
-            rulesetVersion: 'mvp-1'
+            rulesetVersion: RANKED_RULESET.id
           },
           provenance: {
             repository: 'local/live-alpha',
@@ -111,7 +112,7 @@ export function createLiveAdapter() {
         mode: 'live',
         requestedBy: ownerLogin,
         requestedAt: new Date().toISOString(),
-        rulesetVersion: 'mvp-1',
+        rulesetVersion: RANKED_RULESET.id,
         seed,
         settings,
         warriorARef: {

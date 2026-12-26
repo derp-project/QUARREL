@@ -5,7 +5,7 @@ import {
   validateReplayRef,
   validateWarriorSubmission
 } from '../contracts/v1/validators.js';
-import { settingsLimitError } from '../simulator/limits.js';
+import { rankedRulesError } from '../simulator/rulesets.js';
 import { SIMULATOR_VERSION } from '../simulator/types.js';
 import { loadLiveDb, saveLiveDb } from './datastore.js';
 import { recordMatch, sha256Hex } from '../../scripts/postal/lib/replay-integrity.mjs';
@@ -225,8 +225,8 @@ export function enqueueMatch(spec, options = {}) {
   const check = validateMatchSpec(spec);
   if (!check.ok) return { ok: false, errors: check.errors };
 
-  const limitError = settingsLimitError(spec.settings);
-  if (limitError) return { ok: false, errors: [limitError] };
+  const rulesError = rankedRulesError(spec);
+  if (rulesError) return { ok: false, errors: [rulesError] };
 
   const idempotencyKey = options.idempotencyKey || `match:${spec.matchId}`;
   const db = loadLiveDb();

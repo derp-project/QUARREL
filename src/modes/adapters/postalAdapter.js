@@ -1,5 +1,5 @@
 import { openReplay } from '../../replay/replay.js';
-import { settingsLimitError } from '../../simulator/limits.js';
+import { rankedRulesError } from '../../simulator/rulesets.js';
 import { validateMatchSpec, validateWarriorSubmission } from '../../contracts/v1/validators.js';
 
 const STORAGE_KEYS = Object.freeze({
@@ -199,6 +199,8 @@ export function createPostalAdapter() {
 
       const validation = validateMatchSpec(spec);
       if (!validation.ok) return { ok: false, errors: validation.errors };
+      const rulesError = rankedRulesError(spec);
+      if (rulesError) return failure(rulesError);
 
       const queuePath = 'ladder/match-queue.json';
       const queueExisting = await readRepoFile(config, queuePath);
@@ -224,9 +226,6 @@ export function createPostalAdapter() {
           `Requester pending cap hit (${recentByRequester}/${policy.maxPendingPerRequesterDay} in last 24h).`
         );
       }
-
-      const limitError = settingsLimitError(spec.settings, policy);
-      if (limitError) return failure(limitError);
 
       const pinnedA = await pinWarrior(config, spec.warriorARef);
       if (!pinnedA.ok) return failure(pinnedA.error);

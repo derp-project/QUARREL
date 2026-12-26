@@ -1,7 +1,5 @@
-import { DEFAULT_SETTINGS } from '../../../src/simulator/types.js';
+import { RANKED_RULESET } from '../../../src/simulator/rulesets.js';
 import { sha256Hex } from './replay-integrity.mjs';
-
-const SCHEDULED_SETTINGS = Object.freeze({ ...DEFAULT_SETTINGS, startPolicy: 'seeded-randomized' });
 
 function warriorRef({ manifest }) {
   return {
@@ -12,12 +10,12 @@ function warriorRef({ manifest }) {
 }
 
 /**
- * Builds the match for a pairing. The ID and seed depend only on the two warriors and their
- * source, so a pairing is ranked once per source version however often the scheduler runs.
+ * Builds the match for a pairing. The ID and seed depend only on the ruleset and the two warriors'
+ * source, so a pairing is ranked once per version however often the scheduler runs.
  */
 function makeMatchSpec(first, second, now) {
   const refs = [warriorRef(first), warriorRef(second)];
-  const digest = sha256Hex(JSON.stringify(refs));
+  const digest = sha256Hex(JSON.stringify([RANKED_RULESET.id, ...refs]));
   // Moving first is an advantage, so let the digest decide who does.
   if (Number.parseInt(digest[8], 16) % 2 === 1) refs.reverse();
   return {
@@ -26,9 +24,9 @@ function makeMatchSpec(first, second, now) {
     mode: 'postal',
     requestedBy: 'scheduler',
     requestedAt: now,
-    rulesetVersion: first.manifest.warrior.rulesetVersion,
+    rulesetVersion: RANKED_RULESET.id,
     seed: Number.parseInt(digest.slice(0, 7), 16),
-    settings: { ...SCHEDULED_SETTINGS },
+    settings: { ...RANKED_RULESET.settings },
     warriorARef: refs[0],
     warriorBRef: refs[1]
   };

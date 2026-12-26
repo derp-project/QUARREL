@@ -7,6 +7,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { validateMatchResult } from '../src/contracts/v1/validators.js';
 import { openReplay } from '../src/replay/replay.js';
+import { RANKED_RULESET, rankedRulesError } from '../src/simulator/rulesets.js';
 import { sha256Hex } from '../scripts/postal/lib/replay-integrity.mjs';
 
 const SCRIPTS = path.resolve('scripts/postal');
@@ -34,7 +35,7 @@ function makeRepo(t) {
         submissionId: `sub_${warriorId}`,
         createdAt: NOW,
         author: { provider: 'github', login: overrides.login ?? login, id: 1 },
-        warrior: { warriorId, name: warriorId, source, sourceSha256: overrides.sha ?? sha256Hex(source), rulesetVersion: 'mvp-1' },
+        warrior: { warriorId, name: warriorId, source, sourceSha256: overrides.sha ?? sha256Hex(source), rulesetVersion: RANKED_RULESET.id },
         provenance: { repository: 'a/b', ref: 'refs/heads/main', commitSha: '0'.repeat(40) }
       });
     },
@@ -51,9 +52,9 @@ function spec(matchId, a, b, overrides = {}) {
     mode: 'postal',
     requestedBy: 'alice',
     requestedAt: NOW,
-    rulesetVersion: 'mvp-1',
+    rulesetVersion: RANKED_RULESET.id,
     seed: 1,
-    settings: { coreSize: 128, maxCycles: 600, processLimit: 32 },
+    settings: { ...RANKED_RULESET.settings },
     warriorARef: ref(a),
     warriorBRef: ref(b),
     ...overrides
@@ -63,8 +64,8 @@ function spec(matchId, a, b, overrides = {}) {
 test('a first match on an empty ladder is adjudicated, ranked and replayable', async (t) => {
   const repo = makeRepo(t);
   repo.addWarrior('alice', 'dwarf', DWARF);
-  // Sits where the Dwarf, which bombs every fourth cell, will hit it.
-  const idle = 'ORG 3\nDAT 0, 0\nDAT 0, 0\nDAT 0, 0\nJMP 0';
+  // Four cells long, so the Dwarf, which bombs every fourth cell, always hits it.
+  const idle = 'JMP 1\nJMP 1\nJMP 1\nJMP -3';
   repo.addWarrior('bob', 'idle', idle);
   repo.enqueue(spec('m1', ['alice', 'dwarf', DWARF], ['bob', 'idle', idle]));
   repo.run('run-matches');
@@ -79,15 +80,14 @@ test('a first match on an empty ladder is adjudicated, ranked and replayable', a
   );
 });
 
-test('a match at standard settings produces a small replay that verifies', async (t) => {
+test('a match between published warriors produces a small replay that verifies', async (t) => {
   const repo = makeRepo(t);
   const published = (name) => fs.readFileSync(`docs/reference/warriors/${name}.red`, 'utf8');
   const a = ['alice', 'phoenix', published('phoenix')];
   const b = ['bob', 'timescape', published('timescape')];
   repo.addWarrior(...a);
   repo.addWarrior(...b);
-  const settings = { coreSize: 8000, maxCycles: 160000, processLimit: 8000, startPolicy: 'seeded-randomized' };
-  repo.enqueue(spec('standard', a, b, { settings }));
+  repo.enqueue(spec('standard', a, b));
   repo.run('run-matches');
 
   const result = repo.read('results/matches/standard.json');
@@ -106,19 +106,23 @@ test('bad requests fail individually and do not block the queue', (t) => {
   const broken = ['bob', 'broken', 'NOT REDCODE'];
   repo.addWarrior(...good);
   repo.addWarrior(...broken);
+  const long = ['bob', 'long', 'FOR 101\nDAT 0, 0\nROF'];
+  repo.addWarrior(...long);
   repo.enqueue(
     null,
     spec('../../escape', good, good),
     spec('uncompilable', good, broken),
     spec('missing', good, ['bob', 'ghost', 'x']),
     spec('stale', good, ['bob', 'broken', 'an older version']),
-    spec('huge', good, good, { settings: { coreSize: 8000, maxCycles: 1e9, processLimit: 8000 } }),
+    spec('small', good, good, { settings: { ...RANKED_RULESET.settings, coreSize: 800 } }),
+    spec('unnamed', good, good, { rulesetVersion: 'mvp-1' }),
+    spec('long', good, long),
     spec('fine', good, good)
   );
   repo.run('run-matches');
 
   assert.deepEqual(repo.read('ladder/match-queue.json').pending, []);
-  for (const [id, message] of [['uncompilable', /Unknown opcode/], ['missing', /not registered/], ['stale', /changed after/], ['huge', /too large/]]) {
+  for (const [id, message] of [['uncompilable', /Unknown opcode/], ['missing', /not registered/], ['stale', /changed after/], ['small', /coreSize is 800/], ['unnamed', /rulesetVersion is mvp-1/], ['long', /the limit is 100/]]) {
     const result = repo.read(`results/matches/${id}.json`);
     assert.equal(validateMatchResult(result).ok, true);
     assert.equal(result.status, 'failed');
@@ -177,5 +181,7 @@ test('validation catches tampered, misfiled and malformed warriors; the schedule
   assert.match(stderr, /invalid JSON/);
 
   repo.run('schedule-matches');
-  assert.equal(repo.read('ladder/match-queue.json').pending.length, 1);
+  const { pending } = repo.read('ladder/match-queue.json');
+  assert.equal(pending.length, 1);
+  assert.equal(rankedRulesError(pending[0]), null);
 });

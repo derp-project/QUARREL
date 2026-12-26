@@ -30,11 +30,8 @@ Source of truth: `ladder/policy.json`.
 | `maxQueueSize` | `500` | Postal browser adapter, scheduler | Maximum pending queue entries before new queue requests are rejected. |
 | `maxScheduledMatchesPerRun` | `20` | `postal:schedule-matches` | Default scheduled round-robin candidate budget per scheduler run. |
 | `maxPendingPerRequesterDay` | `25` | Postal browser adapter | Per-requester pending match cap over the last 24 hours. |
-| `maxCoreSize` | `8192` | Postal browser adapter, `postal:run-matches` | Largest `coreSize` for a ranked match. |
-| `maxTurns` | `160000` | Same | Largest `maxCycles`. The standard 80,000 cycles is 160,000 turns here. |
-| `maxProcesses` | `8192` | Same | Largest `processLimit`. |
 
-The last three can lower the app's own limits (`MATCH_LIMITS` in `src/simulator/limits.js`) but not raise them. Live always uses the app limits.
+Match rules are not a policy setting. Postal and Live both require `RANKED_RULESET` in `src/simulator/rulesets.js`. `MATCH_LIMITS` in `src/simulator/limits.js` caps what Local play and replays can use.
 
 Related environment variables:
 - `POSTAL_SCHEDULER_POLICY`: scheduler policy name; currently `round_robin_sample`.

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { RANKED_RULESET } from '../src/simulator/rulesets.js';
 import {
   UI_STATE_STORAGE_KEY,
   loadUiState,
@@ -55,11 +56,19 @@ test('normalizeUiState keeps -1 seed sentinel and seeded-randomized policy', () 
   assert.equal(normalized.startPolicy, 'seeded-randomized');
 });
 
+test('local play defaults to the ranked rules, and spacing shrinks with the core', () => {
+  const { instructionProfile, ...rules } = RANKED_RULESET.settings;
+  const defaults = normalizeUiState();
+  assert.deepEqual({ ...defaults, ...rules }, defaults);
+  const small = normalizeUiState({ coreSize: 128, minDistance: 100, maxLength: 100 });
+  assert.deepEqual([small.minDistance, small.maxLength], [64, 64]);
+});
+
 test('loadUiState falls back and marks repaired for invalid payloads', () => {
   const storage = makeStorage('{bad json');
   const loaded = loadUiState(storage);
   assert.equal(loaded.state.activeMode, 'local');
-  assert.equal(loaded.state.maxCycles, 600);
+  assert.equal(loaded.state.maxCycles, 160000);
   assert.equal(loaded.repaired, true);
 });
 

@@ -3,7 +3,6 @@ import path from 'node:path';
 import { adjudicate } from './lib/adjudicate.mjs';
 import { readJson, writeJson } from './lib/files.mjs';
 import { applyResult } from './lib/ladder.mjs';
-import { readPostalPolicy } from './lib/policy.mjs';
 import { upsertReplayItem } from './lib/replay-index.mjs';
 
 const ROOT = process.cwd();
@@ -53,7 +52,6 @@ function main() {
 
   const batch = pending.slice(0, MATCH_BUDGET);
   const remainder = pending.slice(MATCH_BUDGET);
-  const policy = readPostalPolicy();
   const generatedBy = {
     system: 'github-actions',
     runId: process.env.GITHUB_RUN_ID || 'local',
@@ -65,7 +63,7 @@ function main() {
   let failed = 0;
 
   for (const spec of batch) {
-    const outcome = adjudicate(spec, { readSource, policy, generatedBy, now: new Date().toISOString() });
+    const outcome = adjudicate(spec, { readSource, generatedBy, now: new Date().toISOString() });
     if (outcome.rejected) {
       failed += 1;
       console.warn(`[postal:run-matches] Dropped malformed request: ${outcome.rejected.join('; ')}`);

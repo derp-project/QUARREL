@@ -79,3 +79,17 @@ test('seeded-randomized varies the separation and never overlaps programs', () =
   }
   assert.ok(separations.size > 5);
 });
+
+test('randomized starts respect the minimum distance in both directions', () => {
+  const gaps = [];
+  for (let seed = 0; seed < 2000; seed += 1) {
+    const { warriors } = initializeBattlefieldWithPolicy(program('A'), program('B'), 300, {
+      startPolicy: 'seeded-randomized',
+      seed,
+      minDistance: 100
+    });
+    gaps.push((warriors[1].queue[0] - warriors[0].queue[0] + 300) % 300);
+  }
+  assert.equal(Math.min(...gaps), 100);
+  assert.equal(Math.max(...gaps), 200);
+});

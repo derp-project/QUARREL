@@ -112,6 +112,19 @@ function validateWarriorRef(ref, path, errors) {
   requireHex(ref.sourceSha256, HEX_64_RE, `${path}.sourceSha256`, errors);
 }
 
+/** Warriors must fit within their minimum distance, and two such distances within the core. */
+function validateSpacing({ coreSize, maxLength, minDistance }, errors) {
+  if (maxLength !== undefined && !isIntegerAtLeast(maxLength, 1)) {
+    pushError(errors, 'settings.maxLength', 'expected integer >= 1');
+  }
+  if (minDistance === undefined) return;
+  if (!isIntegerAtLeast(minDistance, 1) || minDistance * 2 > coreSize) {
+    pushError(errors, 'settings.minDistance', 'expected integer from 1 to half of coreSize');
+  } else if (maxLength === undefined || maxLength > minDistance) {
+    pushError(errors, 'settings.minDistance', 'must be at least settings.maxLength, which is required with it');
+  }
+}
+
 export function validateMatchSpec(payload) {
   const errors = [];
   if (!requireContractVersion(payload, errors)) return { ok: false, errors };
@@ -129,6 +142,7 @@ export function validateMatchSpec(payload) {
     if (!isIntegerAtLeast(payload.settings.processLimit, 1)) {
       pushError(errors, 'settings.processLimit', 'expected integer >= 1');
     }
+    validateSpacing(payload.settings, errors);
     if (
       payload.settings.instructionSet != null &&
       !['cwg-84', 'icws-94'].includes(payload.settings.instructionSet)

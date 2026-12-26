@@ -7,7 +7,7 @@ test('share payload round-trips through URL-safe encoding', () => {
   const payload = makeSharePayload({
     warriorA: { name: 'Alpha', source: 'MOV 0, 1' },
     warriorB: { name: 'Bravo', source: 'DAT #0, #0' },
-    settings: { coreSize: 96, maxCycles: 220, processLimit: 24 },
+    settings: { coreSize: 96, maxCycles: 220, processLimit: 24, maxLength: 20, minDistance: 30 },
     seed: 42
   });
   const encoded = encodeSharePayload(payload);

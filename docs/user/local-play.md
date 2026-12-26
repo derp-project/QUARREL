@@ -42,6 +42,10 @@ Expected result:
 - `Core Size`: number of memory cells in the circular arena.
 - `Max Cycles`: maximum turns before a draw by cycle limit. Each warrior's turn counts, so the standard 80,000 cycles is `160000` here.
 - `Process Limit`: maximum simultaneous processes per warrior.
+- `Max Length`: most instructions a warrior may have. It cannot exceed `Min Distance`.
+- `Min Distance`: least number of cells between randomized starting positions. It cannot exceed half the core.
+- `Start Policy`: `Seeded Randomized` picks starting positions from the seed; `Deterministic Fixed` always starts the warriors half a core apart.
+- `Use Ranked Rules`: sets everything except the seed to the rules ranked matches use. New browsers start with these.
 - `Seed`: deterministic placement seed. Same warriors + settings + seed should produce the same result.
 
 ## Reading The Display

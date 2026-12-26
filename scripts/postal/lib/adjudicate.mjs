@@ -1,5 +1,5 @@
 import { SIMULATOR_VERSION } from '../../../src/simulator/types.js';
-import { settingsLimitError } from '../../../src/simulator/limits.js';
+import { rankedRulesError } from '../../../src/simulator/rulesets.js';
 import { validateMatchResult, validateMatchSpec } from '../../../src/contracts/v1/validators.js';
 import { recordMatch, sha256Hex } from './replay-integrity.mjs';
 
@@ -13,9 +13,9 @@ function loadPinnedWarrior(ref, readSource) {
   return { name: ref.warriorId, source };
 }
 
-function playMatch(spec, { readSource, policy }) {
-  const limitError = settingsLimitError(spec.settings, policy);
-  if (limitError) throw new Error(limitError);
+function playMatch(spec, readSource) {
+  const rulesError = rankedRulesError(spec);
+  if (rulesError) throw new Error(rulesError);
   const warriorA = loadPinnedWarrior(spec.warriorARef, readSource);
   const warriorB = loadPinnedWarrior(spec.warriorBRef, readSource);
   const recording = recordMatch(spec, [warriorA, warriorB]);
@@ -29,7 +29,7 @@ function playMatch(spec, { readSource, policy }) {
  * @returns {{ result: object, replayText: string|null } | { rejected: string[] }}
  *   `rejected` means the spec is malformed, so there is no trustworthy ID to file a result under.
  */
-export function adjudicate(spec, { readSource, policy, generatedBy, now }) {
+export function adjudicate(spec, { readSource, generatedBy, now }) {
   const specCheck = validateMatchSpec(spec);
   if (!specCheck.ok) return { rejected: specCheck.errors };
 
@@ -44,7 +44,7 @@ export function adjudicate(spec, { readSource, policy, generatedBy, now }) {
 
   let recording;
   try {
-    recording = playMatch(spec, { readSource, policy });
+    recording = playMatch(spec, readSource);
   } catch (error) {
     const result = { ...base, status: 'failed', reason: 'error', errors: [error.message] };
     return { result, replayText: null };

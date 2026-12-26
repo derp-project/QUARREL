@@ -57,6 +57,10 @@ Settings:
 - `coreSize`: integer >= 1
 - `maxCycles`: integer >= 1
 - `processLimit`: integer >= 1
+- `maxLength` (optional): integer >= 1, most instructions per warrior; defaults to half the core
+- `minDistance` (optional): integer from `maxLength` to half of `coreSize`, least cells between randomized starts; requires `maxLength`
+
+Ranked matches must set `rulesetVersion` to `koth-94nop` and use exactly the settings of `RANKED_RULESET` in `src/simulator/rulesets.js`.
 
 Warrior refs:
 - `warriorId`: string

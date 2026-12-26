@@ -140,6 +140,18 @@ test('v1 contract validators reject obvious invalid payloads', () => {
   badProfileSpec.settings.instructionSet = 'cwg-84';
   assert.equal(validateMatchSpec(badProfileSpec).ok, false);
 
+  const spacing = (settings) => {
+    const spec = makeMatchSpec();
+    Object.assign(spec.settings, settings);
+    return validateMatchSpec(spec).ok;
+  };
+  assert.equal(spacing({ maxLength: 20, minDistance: 64 }), true);
+  assert.equal(spacing({ maxLength: 20 }), true);
+  assert.equal(spacing({ maxLength: 20, minDistance: 65 }), false);
+  assert.equal(spacing({ maxLength: 21, minDistance: 20 }), false);
+  assert.equal(spacing({ minDistance: 20 }), false);
+  assert.equal(spacing({ maxLength: '20' }), false);
+
   const badReplay = makeReplayRef();
   badReplay.storage.provider = 'ftp';
   assert.equal(validateReplayRef(badReplay).ok, false);

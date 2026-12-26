@@ -1,4 +1,5 @@
 import { MATCH_LIMITS } from '../simulator/limits.js';
+import { RANKED_RULESET } from '../simulator/rulesets.js';
 import { clampInt } from '../simulator/types.js';
 
 export const UI_STATE_STORAGE_KEY = 'quarrel.uiState.v1';
@@ -9,19 +10,24 @@ const ALLOWED_TABS = new Set(['arena', 'configuration']);
 const ALLOWED_CONFIG_PANES = new Set(['warrior', 'postal']);
 const ALLOWED_SPEEDS = new Set([1, 2, 4, 8, 64, 512]);
 
+/** Local play starts on the ranked rules, so what works here works on the ladder. */
 export function makeDefaultUiState() {
+  const { coreSize, maxCycles, processLimit, maxLength, minDistance, instructionSet, startPolicy } =
+    RANKED_RULESET.settings;
   return {
     version: VERSION,
     activeTab: 'arena',
     activeConfigPane: 'warrior',
     activeMode: 'local',
-    coreSize: 128,
-    maxCycles: 600,
-    processLimit: 32,
+    coreSize,
+    maxCycles,
+    processLimit,
+    maxLength,
+    minDistance,
     seed: 0,
-    instructionSet: 'icws-94',
-    startPolicy: 'deterministic-fixed',
-    speed: 1
+    instructionSet,
+    startPolicy,
+    speed: 8
   };
 }
 
@@ -42,15 +48,21 @@ export function normalizeUiState(raw = {}, fallback = makeDefaultUiState()) {
   const activeMode = String(source.activeMode || fallback.activeMode);
   const instructionSet = String(source.instructionSet || fallback.instructionSet);
   const startPolicy = String(source.startPolicy || fallback.startPolicy);
+  const coreSize = clampInt(source.coreSize, fallback.coreSize, 32, MATCH_LIMITS.maxCoreSize);
+  // Both warriors must fit, so these shrink with the core.
+  const minDistance = clampInt(source.minDistance, Math.min(fallback.minDistance, coreSize >> 1), 1, coreSize >> 1);
+  const maxLength = clampInt(source.maxLength, Math.min(fallback.maxLength, minDistance), 1, minDistance);
 
   return {
     version: VERSION,
     activeTab: ALLOWED_TABS.has(activeTab) ? activeTab : fallback.activeTab,
     activeConfigPane: ALLOWED_CONFIG_PANES.has(activeConfigPane) ? activeConfigPane : fallback.activeConfigPane,
     activeMode: ALLOWED_MODES.has(activeMode) ? activeMode : fallback.activeMode,
-    coreSize: clampInt(source.coreSize, fallback.coreSize, 32, MATCH_LIMITS.maxCoreSize),
+    coreSize,
     maxCycles: clampInt(source.maxCycles, fallback.maxCycles, 50, MATCH_LIMITS.maxTurns),
     processLimit: clampInt(source.processLimit, fallback.processLimit, 1, MATCH_LIMITS.maxProcesses),
+    maxLength,
+    minDistance,
     seed: clampInt(source.seed, fallback.seed, -1, 9_999_999),
     instructionSet: instructionSet === 'cwg-84' ? 'cwg-84' : 'icws-94',
     startPolicy: startPolicy === 'seeded-randomized' ? 'seeded-randomized' : 'deterministic-fixed',

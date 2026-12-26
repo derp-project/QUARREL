@@ -24,6 +24,8 @@
  * @property {number} coreSize
  * @property {number} maxCycles
  * @property {number} processLimit
+ * @property {number} [maxLength] Most instructions per warrior; defaults to half the core
+ * @property {number} [minDistance] Least cells between randomized load addresses; defaults to not overlapping
  * @property {'cwg-84'|'icws-94'} [instructionSet]
  * @property {'default'|'94nop'} [instructionProfile]
  * @property {'deterministic-fixed'|'seeded-randomized'} [startPolicy]
@@ -38,7 +40,7 @@
  */
 
 /** Bump whenever a change can alter the outcome or trace of an existing match. */
-export const SIMULATOR_VERSION = 'quarrel-sim-v2';
+export const SIMULATOR_VERSION = 'quarrel-sim-v3';
 
 export const DIRECTIVES = new Set(['ORG', 'END', 'EQU']);
 

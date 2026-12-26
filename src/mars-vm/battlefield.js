@@ -32,17 +32,17 @@ function mixSeed(seed, stream) {
 }
 
 /**
- * Picks non-overlapping load addresses. Core is circular, so only the separation can change a
+ * Picks non-overlapping load addresses, at least `minDistance` apart when randomized. Core is circular, so only the separation can change a
  * match's outcome; the first address just varies where the action appears.
  */
-function chooseLoadAddresses(programA, programB, coreSize, startPolicy, seed) {
+function chooseLoadAddresses(programA, programB, coreSize, { startPolicy, seed, minDistance = 1 }) {
   if (startPolicy !== 'seeded-randomized') {
     return { loadA: 0, loadB: Math.floor(coreSize / 2) };
   }
-  const longest = Math.max(programA.instructions.length, programB.instructions.length, 1);
-  const choices = Math.max(1, coreSize - 2 * longest + 1);
+  const closest = Math.max(programA.instructions.length, programB.instructions.length, minDistance);
+  const choices = Math.max(1, coreSize - 2 * closest + 1);
   const loadA = mixSeed(seed, 1) % coreSize;
-  const separation = longest + (mixSeed(seed, 2) % choices);
+  const separation = closest + (mixSeed(seed, 2) % choices);
   return { loadA, loadB: mod(loadA + separation, coreSize) };
 }
 
@@ -50,7 +50,7 @@ export function initializeBattlefieldWithPolicy(programA, programB, coreSize, op
   const core = makeEmptyCore(coreSize);
   const startPolicy = String(options.startPolicy || 'deterministic-fixed');
   // Load addresses are independent of ORG/END; the origin only selects the first instruction to run.
-  const { loadA, loadB } = chooseLoadAddresses(programA, programB, coreSize, startPolicy, options.seed);
+  const { loadA, loadB } = chooseLoadAddresses(programA, programB, coreSize, { ...options, startPolicy });
   const startA = mod(loadA + (programA.origin || 0), coreSize);
   const startB = mod(loadB + (programB.origin || 0), coreSize);
 
