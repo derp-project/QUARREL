@@ -8,22 +8,32 @@ Purpose: explain why each historical Core War artifact in this folder matters to
 - For implementation contracts and current behavior, use `docs/dev/architecture/*`, `docs/dev/product/config-reference.md`, and `docs/dev/product/system-status.md`.
 - When a reference conflicts with current QUARREL behavior, QUARREL docs and tests win.
 
-## Curated Materials
+## Included Here
 
-| File | Type | Relevance tags | Why it matters |
-| --- | --- | --- | --- |
-| `historical/specs/cwg-84.txt` | Historical spec notes (1984) | `origins`, `rules`, `mars-loop`, `addressing` | Ground truth for classic gameplay concepts: alternating execution, draw limits, and relative/indirect addressing model. |
-| `historical/computer-recreations-march-1985.html` | Magazine article | `origins`, `culture`, `dwarf` | Captures the original Core War framing and examples; useful for onboarding lore and motivation. |
-| `historical/specs/icws-94.html` | Draft standard | `standardization`, `modifiers`, `terminology` | Clarifies modernized opcode modifiers and simulator semantics that influence compatibility expectations. |
-| `historical/cwsg.html` | Strategy guide | `metagame`, `paper-scissors-stone`, `hybrids` | Useful for explaining player strategy archetypes and future educational UI hints. |
-| `historical/anatomy-of-the-scanner.html` | Strategy deep dive | `scanner`, `offense`, `analysis` | Informs advanced strategy explanations and potential replay annotations for scanner behavior. |
-| `historical/alife9ac.pdf` | Academic/life-art context | `history`, `theory`, `culture` | Adds deeper context for emergent behavior and self-modifying program competition. |
-| `pmars/src/*` and `pmars/doc/*` | Local pMARS source and docs mirror | `reference-implementation`, `sanity-check`, `spec-behavior` | Useful for local grepping when verifying behavior questions without external network access. |
-| `warriors/phoenix.red` | Warrior source sample | `warrior-example`, `redcode`, `advanced` | Concrete warrior implementation for testing parser/runtime parity and strategy education. |
-| `warriors/silkwarrior13.red` | Warrior source sample | `warrior-example`, `replicator`, `advanced` | Additional real-world warrior for strategy corpus and regression scenarios. |
-| `warriors/timescape.red` | Warrior source sample | `warrior-example`, `hybrid`, `advanced` | Representative hybrid warrior; useful for stress-testing and tutorial examples. |
+| Material | License | Why it matters |
+| --- | --- | --- |
+| [The Beginners' Guide to Redcode, v1.23](./historical/The%20beginners%27%20guide%20to%20Redcode%2C%20v1.23.html) by Ilmari Karonen | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), unmodified copy | The best place to learn Redcode. |
+
+Credits for all third-party material are in [`THIRD-PARTY-NOTICES.md`](../../THIRD-PARTY-NOTICES.md).
+
+## Elsewhere On The Web
+QUARREL draws on these, but we found no license that lets us include copies.
+
+| Material | Why it matters |
+| --- | --- |
+| [Core War Guidelines](https://corewar.co.uk/standards/cwg.txt), D. G. Jones and A. K. Dewdney, 1984 | The original rules. Our `cwg-84` instruction set follows them. |
+| [Annotated Draft of the Proposed 1994 Core War Standard](https://beej.us/pizza/koth/icws94.html), Mark Durham and others | Defines opcode modifiers and the reference simulator. Our `icws-94` instruction set follows it where pMARS does. |
+| [Computer Recreations, March 1985](https://www.scientificamerican.com/article/computer-recreations-1985-03/), A. K. Dewdney, *Scientific American* | Early Core War history and strategy. The first column was [May 1984](https://www.scientificamerican.com/article/computer-recreations-1984-05/). |
+| [Core War Strategy Guide](https://corewar.co.uk/strategy.htm) | The paper, scissors and stone archetypes. |
+| [Anatomy of the Scanner](https://corewar.co.uk/metcalf/scanner.htm), John Metcalf | How scanners work, in depth. |
+| [An Evolutionary Approach Generates Human Competitive Corewar Programs](https://gpbib.cs.ucl.ac.uk/gp-html/vowk_2004_ALwks.html), B. Vowk, A. Wait and C. Schmidt, 2004 | Evolving warriors automatically. The link is the bibliography entry. |
+| [Core War FAQ](https://corewar.co.uk/faq/corewar-faq.htm) | Terms, hills and history. |
+| [KOTH@SAL help](https://sal.discontinuity.info/help) | How a long-running hill accepts warriors. |
+| [pMARS](https://corewar.co.uk/pmars.htm) | The reference simulator. Our conformance tests replay battles recorded from version 0.9.5. |
+
+Developers can unpack the pMARS source into `docs/reference/pmars/`, which git ignores.
 
 ## Reader Paths
-- New player: start with `docs/user/local-play.md`, then skim `historical/cwsg.html` for strategy language.
-- Developer implementing VM behavior: read `historical/specs/cwg-84.txt`, then `historical/specs/icws-94.html`, then run `npm test` parity suites.
+- New player: start with `docs/user/local-play.md`, then the Beginners' Guide.
+- Developer implementing VM behavior: read the 1984 guidelines and the 1994 draft, then run `npm test`. When they disagree with pMARS on `icws-94`, follow pMARS.
 - Admin/operator: this folder is optional; operational source of truth remains `docs/admin/*`.

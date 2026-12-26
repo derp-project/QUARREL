@@ -51,7 +51,7 @@ ICWS94_EXT 4: Conformance + Parity Hardening
 ## Dependencies And Inputs
 - `docs/dev/architecture/spec-compliance-matrix.md`
 - `docs/dev/architecture/spec-compliance-deferred-items.md`
-- `docs/reference/historical/specs/icws-94.html`
+- the ICWS '94 draft, linked from `docs/reference/index.md`
 - `docs/reference/pmars/src/*`, `docs/reference/pmars/doc/*`, `docs/reference/pmars/config/*`
 
 ## Exit Definition

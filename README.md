@@ -54,6 +54,9 @@ You never need acronym expansions to use the product. They are texture and satir
 - Current system status: [`docs/dev/product/system-status.md`](./docs/dev/product/system-status.md)
 - Config reference: [`docs/dev/product/config-reference.md`](./docs/dev/product/config-reference.md)
 
+## License
+QUARREL is available under the [MIT License](./LICENSE). Third-party material keeps its own license; see [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md).
+
 ## Status
 MVP Sprints 1-7 are completed and archived in `docs/dev/archive/epics/sprints/`.
 

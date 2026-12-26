@@ -6,25 +6,12 @@ import { assembleProgram } from '../src/redcode-parser/assembler.js';
 import { startMatch } from '../src/mars-vm/trace.js';
 import { RANKED_RULESET } from '../src/simulator/rulesets.js';
 
-test('icws-94 FOR/ROF blocks are expanded for fixture warriors', () => {
-  const source = fs.readFileSync('docs/reference/warriors/timescape.red', 'utf8');
-  const parsed = parseRedcode(source, { instructionSet: 'icws-94' });
-  const program = assembleProgram('timescape', parsed, 8000, { instructionSet: 'icws-94' });
-
-  assert.equal(parsed.errors.length, 0);
-  assert.equal(program.errors.length, 0);
-  assert.equal(program.instructions.length, 100);
-});
-
-test('fixture warriors parse/assemble for supported ICWS-94 feature sets', () => {
-  const fixtures = ['phoenix.red', 'silkwarrior13.red'];
-  fixtures.forEach((name) => {
-    const source = fs.readFileSync(`docs/reference/warriors/${name}`, 'utf8');
-    const parsed = parseRedcode(source, { instructionSet: 'icws-94' });
-    const program = assembleProgram(name, parsed, 8000, { instructionSet: 'icws-94' });
-    assert.equal(parsed.errors.length, 0, `${name} parse errors: ${parsed.errors.join('; ')}`);
-    assert.equal(program.errors.length, 0, `${name} asm errors: ${program.errors.join('; ')}`);
-    assert.ok(program.instructions.length > 0);
+test('complete warriors assemble, including labels, EQU chains, FOR blocks and END', () => {
+  const lengths = { photocopier: 12, lookout: 12, decoy: 100 };
+  Object.entries(lengths).forEach(([name, length]) => {
+    const program = assembleIcws(fs.readFileSync(`tests/fixtures/warriors/${name}.red`, 'utf8'));
+    assert.deepEqual(program.errors, [], name);
+    assert.equal(program.instructions.length, length, name);
   });
 });
 

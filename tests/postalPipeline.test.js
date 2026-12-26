@@ -80,11 +80,11 @@ test('a first match on an empty ladder is adjudicated, ranked and replayable', a
   );
 });
 
-test('a match between published warriors produces a small replay that verifies', async (t) => {
+test('a full-length match produces a small replay that verifies', async (t) => {
   const repo = makeRepo(t);
-  const published = (name) => fs.readFileSync(`docs/reference/warriors/${name}.red`, 'utf8');
-  const a = ['alice', 'phoenix', published('phoenix')];
-  const b = ['bob', 'timescape', published('timescape')];
+  const load = (name) => fs.readFileSync(path.resolve('tests/fixtures/warriors', `${name}.red`), 'utf8');
+  const a = ['alice', 'photocopier', load('photocopier')];
+  const b = ['bob', 'lookout', load('lookout')];
   repo.addWarrior(...a);
   repo.addWarrior(...b);
   repo.enqueue(spec('standard', a, b));
@@ -94,7 +94,7 @@ test('a match between published warriors produces a small replay that verifies',
   assert.equal(result.status, 'completed', result.errors?.join('; '));
   assert.ok(repo.text('replays/standard.json').length < 20_000);
   // Resubmitting a warrior must not affect replays of earlier matches.
-  repo.addWarrior('alice', 'phoenix', 'JMP 0');
+  repo.addWarrior('alice', 'photocopier', 'JMP 0');
   const opened = await openReplay(repo.read('replays/standard.json'), result);
   assert.deepEqual(opened.errors, []);
   assert.equal(opened.player.lastFrame, result.cycles);

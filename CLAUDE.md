@@ -76,6 +76,8 @@ From `DEVELOPER-README.md`:
 - Prefer lookup tables, handler registries or small strategy modules to large `switch` or `if/else` dispatchers. Core loops coordinate state; opcode- or protocol-specific behavior goes in named handlers.
 - Discuss any new framework or library with the user before writing code that uses it.
 
+Don't add third-party text, warriors or images without a license that allows it; link from `docs/reference/index.md` instead, and record anything included in `THIRD-PARTY-NOTICES.md`. Warriors for tests go in `tests/fixtures/warriors/` and are our own.
+
 From `docs/dev/docs-program/maintenance-sop.md`: when user-visible behavior, config keys, workflows, scripts or security assumptions change, update `docs/dev/product/feature-coverage-matrix.md`, the affected pages under `docs/`, and `docs/dev/docs-program/changelog.md` in the same change.
 
 ### Epic and sprint work

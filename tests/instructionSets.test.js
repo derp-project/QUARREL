@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { parseRedcode } from '../src/redcode-parser/parser.js';
 import { assembleProgram } from '../src/redcode-parser/assembler.js';
 import { runMatch } from '../src/mars-vm/trace.js';
@@ -83,14 +82,4 @@ test('runMatch enforces instruction-set opcode constraints', () => {
     0
   );
   assert.equal(icws.ok, true);
-});
-
-test('icws-94 parser+assembler accepts phoenix.red syntax features', () => {
-  const source = fs.readFileSync('docs/reference/warriors/phoenix.red', 'utf8');
-  const parsed = parseRedcode(source, { instructionSet: 'icws-94' });
-  const program = assembleProgram('phoenix', parsed, 8000, { instructionSet: 'icws-94' });
-
-  assert.equal(parsed.errors.length, 0);
-  assert.equal(program.errors.length, 0);
-  assert.equal(program.instructions.length > 0, true);
 });

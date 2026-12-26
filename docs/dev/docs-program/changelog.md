@@ -52,3 +52,7 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 - Documented the `koth-94nop` ranked rules, the `maxLength` and `minDistance` settings, and `Use Ranked Rules`.
 - Removed `maxCoreSize`, `maxTurns` and `maxProcesses` from the Postal policy; the ruleset fixes them.
 - Corrected the meaning of the `94nop` profile.
+
+## 2026-12-26 - Licensing
+- Added the MIT License and `THIRD-PARTY-NOTICES.md`.
+- Replaced reference copies that had no license with links, and the borrowed test warriors with our own.

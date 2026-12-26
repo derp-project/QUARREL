@@ -1,0 +1,246 @@
+{
+  "scenarioId": "lookout-vs-gatekeeper.icws94",
+  "archetype": "scanner",
+  "instructionSet": "icws-94",
+  "seed": 0,
+  "settings": {
+    "coreSize": 8000,
+    "maxCycles": 80,
+    "processLimit": 64,
+    "instructionSet": "icws-94"
+  },
+  "summary": {
+    "result": {
+      "winnerId": null,
+      "reason": "cycle_limit",
+      "cycles": 80
+    },
+    "frameCount": 81,
+    "eventCount": 80,
+    "firstEvents": [
+      {
+        "cycle": 0,
+        "warriorId": 0,
+        "processId": 1,
+        "pc": 0,
+        "opcode": "ADD",
+        "instruction": {
+          "opcode": "ADD",
+          "modifier": "F",
+          "a": {
+            "mode": "$",
+            "value": 9
+          },
+          "b": {
+            "mode": "$",
+            "value": 1
+          },
+          "rendered": "ADD.F $9, $1"
+        },
+        "writes": [
+          1
+        ],
+        "nextPc": 1,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 1,
+        "warriorId": 1,
+        "processId": 1,
+        "pc": 4000,
+        "opcode": "JMZ",
+        "instruction": {
+          "opcode": "JMZ",
+          "modifier": "B",
+          "a": {
+            "mode": "$",
+            "value": 2
+          },
+          "b": {
+            "mode": "$",
+            "value": 2
+          },
+          "rendered": "JMZ.B $2, $2"
+        },
+        "writes": [],
+        "nextPc": 4002,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 2,
+        "warriorId": 0,
+        "processId": 1,
+        "pc": 1,
+        "opcode": "SNE",
+        "instruction": {
+          "opcode": "SNE",
+          "modifier": "I",
+          "a": {
+            "mode": "$",
+            "value": 114
+          },
+          "b": {
+            "mode": "$",
+            "value": 121
+          },
+          "rendered": "SNE.I $114, $121"
+        },
+        "writes": [],
+        "nextPc": 2,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 3,
+        "warriorId": 1,
+        "processId": 1,
+        "pc": 4002,
+        "opcode": "JMP",
+        "instruction": {
+          "opcode": "JMP",
+          "modifier": "B",
+          "a": {
+            "mode": "$",
+            "value": 7998
+          },
+          "b": {
+            "mode": "$",
+            "value": 0
+          },
+          "rendered": "JMP.B $-2, $0"
+        },
+        "writes": [],
+        "nextPc": 4000,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 4,
+        "warriorId": 0,
+        "processId": 1,
+        "pc": 2,
+        "opcode": "JMP",
+        "instruction": {
+          "opcode": "JMP",
+          "modifier": "B",
+          "a": {
+            "mode": "$",
+            "value": 7998
+          },
+          "b": {
+            "mode": "<",
+            "value": 7950
+          },
+          "rendered": "JMP.B $-2, <-50"
+        },
+        "writes": [
+          7952
+        ],
+        "nextPc": 0,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 5,
+        "warriorId": 1,
+        "processId": 1,
+        "pc": 4000,
+        "opcode": "JMZ",
+        "instruction": {
+          "opcode": "JMZ",
+          "modifier": "B",
+          "a": {
+            "mode": "$",
+            "value": 2
+          },
+          "b": {
+            "mode": "$",
+            "value": 2
+          },
+          "rendered": "JMZ.B $2, $2"
+        },
+        "writes": [],
+        "nextPc": 4002,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 6,
+        "warriorId": 0,
+        "processId": 1,
+        "pc": 0,
+        "opcode": "ADD",
+        "instruction": {
+          "opcode": "ADD",
+          "modifier": "F",
+          "a": {
+            "mode": "$",
+            "value": 9
+          },
+          "b": {
+            "mode": "$",
+            "value": 1
+          },
+          "rendered": "ADD.F $9, $1"
+        },
+        "writes": [
+          1
+        ],
+        "nextPc": 1,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 7,
+        "warriorId": 1,
+        "processId": 1,
+        "pc": 4002,
+        "opcode": "JMP",
+        "instruction": {
+          "opcode": "JMP",
+          "modifier": "B",
+          "a": {
+            "mode": "$",
+            "value": 7998
+          },
+          "b": {
+            "mode": "$",
+            "value": 0
+          },
+          "rendered": "JMP.B $-2, $0"
+        },
+        "writes": [],
+        "nextPc": 4000,
+        "spawned": null,
+        "died": false
+      }
+    ],
+    "lastEvent": {
+      "cycle": 79,
+      "warriorId": 1,
+      "processId": 1,
+      "pc": 4002,
+      "opcode": "JMP",
+      "instruction": {
+        "opcode": "JMP",
+        "modifier": "B",
+        "a": {
+          "mode": "$",
+          "value": 7998
+        },
+        "b": {
+          "mode": "$",
+          "value": 0
+        },
+        "rendered": "JMP.B $-2, $0"
+      },
+      "writes": [],
+      "nextPc": 4000,
+      "spawned": null,
+      "died": false
+    },
+    "traceSha256": "685491cd1d5fdf0025deee1d5717ae3693e38e94f0c223ce6217481cfae049c2"
+  }
+}

@@ -17,16 +17,16 @@ const FIXTURE_SCENARIOS = Object.freeze({
     settings: { coreSize: 96, maxCycles: 80, processLimit: 32, instructionSet: 'icws-94' },
     seed: 0
   },
-  'scanner-vs-gatekeeper.icws94': {
+  'lookout-vs-gatekeeper.icws94': {
     archetype: 'scanner',
-    warriorA: { name: 'Phoenix', source: fs.readFileSync('docs/reference/warriors/phoenix.red', 'utf8') },
+    warriorA: { name: 'Lookout', source: fs.readFileSync('tests/fixtures/warriors/lookout.red', 'utf8') },
     warriorB: { name: 'Gatekeeper', source: GATEKEEPER_SOURCE },
     settings: { coreSize: 8000, maxCycles: 80, processLimit: 64, instructionSet: 'icws-94' },
     seed: 0
   },
-  'paper-vs-stone.icws94': {
+  'photocopier-vs-stone.icws94': {
     archetype: 'paper',
-    warriorA: { name: 'SilkWarrior13', source: fs.readFileSync('docs/reference/warriors/silkwarrior13.red', 'utf8') },
+    warriorA: { name: 'Photocopier', source: fs.readFileSync('tests/fixtures/warriors/photocopier.red', 'utf8') },
     warriorB: { name: 'Stone', source: STONE_SOURCE },
     settings: { coreSize: 8000, maxCycles: 220, processLimit: 256, instructionSet: 'icws-94' },
     seed: 0

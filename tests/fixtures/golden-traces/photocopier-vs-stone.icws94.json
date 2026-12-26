@@ -1,0 +1,260 @@
+{
+  "scenarioId": "photocopier-vs-stone.icws94",
+  "archetype": "paper",
+  "instructionSet": "icws-94",
+  "seed": 0,
+  "settings": {
+    "coreSize": 8000,
+    "maxCycles": 220,
+    "processLimit": 256,
+    "instructionSet": "icws-94"
+  },
+  "summary": {
+    "result": {
+      "winnerId": null,
+      "reason": "cycle_limit",
+      "cycles": 220
+    },
+    "frameCount": 221,
+    "eventCount": 220,
+    "firstEvents": [
+      {
+        "cycle": 0,
+        "warriorId": 0,
+        "processId": 1,
+        "pc": 1,
+        "opcode": "MOV",
+        "instruction": {
+          "opcode": "MOV",
+          "modifier": "AB",
+          "a": {
+            "mode": "#",
+            "value": 12
+          },
+          "b": {
+            "mode": "$",
+            "value": 7999
+          },
+          "rendered": "MOV.AB #12, $-1"
+        },
+        "writes": [
+          0
+        ],
+        "nextPc": 2,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 1,
+        "warriorId": 1,
+        "processId": 1,
+        "pc": 4000,
+        "opcode": "ADD",
+        "instruction": {
+          "opcode": "ADD",
+          "modifier": "AB",
+          "a": {
+            "mode": "#",
+            "value": 4
+          },
+          "b": {
+            "mode": "$",
+            "value": 3
+          },
+          "rendered": "ADD.AB #4, $3"
+        },
+        "writes": [
+          4003
+        ],
+        "nextPc": 4001,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 2,
+        "warriorId": 0,
+        "processId": 1,
+        "pc": 2,
+        "opcode": "SPL",
+        "instruction": {
+          "opcode": "SPL",
+          "modifier": "B",
+          "a": {
+            "mode": "$",
+            "value": 1
+          },
+          "b": {
+            "mode": "<",
+            "value": 7800
+          },
+          "rendered": "SPL.B $1, <-200"
+        },
+        "writes": [
+          7802
+        ],
+        "nextPc": 3,
+        "spawned": 3,
+        "died": false
+      },
+      {
+        "cycle": 3,
+        "warriorId": 1,
+        "processId": 1,
+        "pc": 4001,
+        "opcode": "MOV",
+        "instruction": {
+          "opcode": "MOV",
+          "modifier": "I",
+          "a": {
+            "mode": "$",
+            "value": 2
+          },
+          "b": {
+            "mode": "$",
+            "value": 2
+          },
+          "rendered": "MOV.I $2, $2"
+        },
+        "writes": [
+          4003
+        ],
+        "nextPc": 4002,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 4,
+        "warriorId": 0,
+        "processId": 1,
+        "pc": 3,
+        "opcode": "MOV",
+        "instruction": {
+          "opcode": "MOV",
+          "modifier": "I",
+          "a": {
+            "mode": "<",
+            "value": 7997
+          },
+          "b": {
+            "mode": "<",
+            "value": 7
+          },
+          "rendered": "MOV.I <-3, <7"
+        },
+        "writes": [
+          0,
+          10,
+          2354
+        ],
+        "nextPc": 4,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 5,
+        "warriorId": 1,
+        "processId": 1,
+        "pc": 4002,
+        "opcode": "JMP",
+        "instruction": {
+          "opcode": "JMP",
+          "modifier": "B",
+          "a": {
+            "mode": "$",
+            "value": 7998
+          },
+          "b": {
+            "mode": "$",
+            "value": 0
+          },
+          "rendered": "JMP.B $-2, $0"
+        },
+        "writes": [],
+        "nextPc": 4000,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 6,
+        "warriorId": 0,
+        "processId": 2,
+        "pc": 3,
+        "opcode": "MOV",
+        "instruction": {
+          "opcode": "MOV",
+          "modifier": "I",
+          "a": {
+            "mode": "<",
+            "value": 7997
+          },
+          "b": {
+            "mode": "<",
+            "value": 7
+          },
+          "rendered": "MOV.I <-3, <7"
+        },
+        "writes": [
+          0,
+          10,
+          2353
+        ],
+        "nextPc": 4,
+        "spawned": null,
+        "died": false
+      },
+      {
+        "cycle": 7,
+        "warriorId": 1,
+        "processId": 1,
+        "pc": 4000,
+        "opcode": "ADD",
+        "instruction": {
+          "opcode": "ADD",
+          "modifier": "AB",
+          "a": {
+            "mode": "#",
+            "value": 4
+          },
+          "b": {
+            "mode": "$",
+            "value": 3
+          },
+          "rendered": "ADD.AB #4, $3"
+        },
+        "writes": [
+          4003
+        ],
+        "nextPc": 4001,
+        "spawned": null,
+        "died": false
+      }
+    ],
+    "lastEvent": {
+      "cycle": 219,
+      "warriorId": 1,
+      "processId": 1,
+      "pc": 4001,
+      "opcode": "MOV",
+      "instruction": {
+        "opcode": "MOV",
+        "modifier": "I",
+        "a": {
+          "mode": "$",
+          "value": 2
+        },
+        "b": {
+          "mode": "$",
+          "value": 2
+        },
+        "rendered": "MOV.I $2, $2"
+      },
+      "writes": [
+        4003
+      ],
+      "nextPc": 4002,
+      "spawned": null,
+      "died": false
+    },
+    "traceSha256": "90430763ebdcf30aa92b55ed721c14989cb365878fa213ac5946d84caf9c1ae7"
+  }
+}

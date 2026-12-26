@@ -7,7 +7,7 @@ import { runMatch } from '../src/mars-vm/trace.js';
 import { openReplay } from '../src/replay/replay.js';
 import { SIMULATOR_VERSION } from '../src/simulator/types.js';
 
-const SILK = fs.readFileSync('docs/reference/warriors/silkwarrior13.red', 'utf8');
+const PAPER = fs.readFileSync('tests/fixtures/warriors/photocopier.red', 'utf8');
 const DWARF = 'ADD #4, 3\nMOV 2, @2\nJMP -2\nDAT #0, #0';
 const SETTINGS = { coreSize: 800, maxCycles: 700, processLimit: 16, startPolicy: 'seeded-randomized' };
 
@@ -28,8 +28,8 @@ function makeSpec(sourceA, sourceB, overrides = {}) {
 }
 
 function record(overrides) {
-  const recording = recordMatch(makeSpec(SILK, DWARF, overrides), [
-    { name: 'a', source: SILK },
+  const recording = recordMatch(makeSpec(PAPER, DWARF, overrides), [
+    { name: 'a', source: PAPER },
     { name: 'b', source: DWARF }
   ]);
   assert.equal(recording.ok, true, recording.errors.join('; '));
@@ -38,7 +38,7 @@ function record(overrides) {
 }
 
 test('player frames and events equal the fully recorded trace, in both directions', () => {
-  const warriors = [{ name: 'a', source: SILK }, { name: 'b', source: DWARF }];
+  const warriors = [{ name: 'a', source: PAPER }, { name: 'b', source: DWARF }];
   const { trace } = runMatch(...warriors, SETTINGS, 7);
   const { player } = createMatchPlayer(...warriors, SETTINGS, 7);
   assert.ok(trace.events.some((event) => event.spawned != null));
