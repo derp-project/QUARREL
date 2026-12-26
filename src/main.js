@@ -379,6 +379,7 @@ const state = {
   refreshModeSelector: () => {},
   uiState: normalizeUiState(),
   hillPairing: null,
+  battleId: null,
   hillLoaded: false,
   pagination: {
     totalCells: 0,
@@ -499,8 +500,8 @@ function tabFromUrl() {
   const { hash, searchParams } = new URL(window.location.href);
   const tab = hash.slice(1);
   if (TABS.includes(tab)) return tab;
-  // Share links carry a battle to watch.
-  return searchParams.has('q') ? 'arena' : 'hill';
+  // Links to a battle, shared or ranked, are for watching it.
+  return searchParams.has('q') || searchParams.has('battle') ? 'arena' : 'hill';
 }
 
 function showTab(tab) {
@@ -658,6 +659,13 @@ function getPlaybackStride() {
 }
 
 function currentShareUrl() {
+  const url = new URL(window.location.href);
+  url.hash = '';
+  url.search = '';
+  if (state.battleId && !state.traceDirty) {
+    url.searchParams.set('battle', state.battleId);
+    return url.toString();
+  }
   const settings = getSettings();
   const payload = makeSharePayload({
     warriorA: { name: els.nameA.value.trim() || 'Warrior A', source: els.srcA.value },
@@ -666,8 +674,6 @@ function currentShareUrl() {
     seed: getSeedInput()
   });
   const encoded = encodeSharePayload(payload);
-  const url = new URL(window.location.href);
-  url.hash = '';
   url.searchParams.set('q', encoded);
   return url.toString();
 }
@@ -1104,20 +1110,41 @@ async function refreshPairing() {
   pairing.textContent = `${first.selectedOptions[0].text} won ${wins}, lost ${losses} and drew ${draws} of ${rounds} rounds.`;
 }
 
+/** Fetches a ranked battle, checks it against the published result and loads it. Returns any errors. */
+async function openBattle(battleId) {
+  const response = await state.adapters.postal.getReplay(battleId);
+  if (!response.ok) return response.errors;
+  loadMatch(response, `Ranked battle ${battleId}`, battleId);
+  pushSystemLog(`Battle ${battleId} verified: re-running it gave the published result.`);
+  return [];
+}
+
 async function watchRound() {
   if (!state.hillPairing) return;
   const { challenger, opponent } = state.hillPairing;
   const battleId = `${challenger}.${opponent}.${postalEls.round.value}`;
   setPostalDiagnostics(`Fetching and re-running battle ${battleId}...`);
-  const response = await state.adapters.postal.getReplay(battleId);
-  if (!response.ok) {
-    setPostalDiagnostics(response.errors.join('\n'), true);
+  const errors = await openBattle(battleId);
+  if (errors.length > 0) {
+    setPostalDiagnostics(errors.join('\n'), true);
     return;
   }
-  loadMatch(response, `Ranked battle ${battleId}`);
   setPostalDiagnostics(`Battle ${battleId} is loaded and matches the published result.`);
-  pushSystemLog(`Battle ${battleId} verified: re-running it gave the published result.`);
   window.location.hash = 'arena';
+}
+
+/** Plays the battle a link points to, such as the ones in the referee's replies. */
+async function watchLinkedBattle(battleId) {
+  els.battleKind.textContent = `Ranked battle ${battleId}.`;
+  els.results.textContent = 'Fetching the battle and checking it against the published result...';
+  const errors = await openBattle(battleId);
+  if (errors.length === 0) {
+    runPlayback();
+    return;
+  }
+  els.battleKind.textContent = "That battle couldn't be opened.";
+  els.results.textContent = errors.join(' ');
+  pushSystemLog(`Battle ${battleId}: ${errors.join(' ')}`, { isError: true });
 }
 
 function initPostalControls() {
@@ -1421,10 +1448,11 @@ function renderFrame(index) {
   els.status.textContent = `Frame ${index}/${player.lastFrame} | cycle ${event.cycle} | ${warriorName} @ ${event.pc} (${event.opcode})`;
 }
 
-/** `kind` says what sort of battle this is, because a practice battle looks just like a ranked one. */
-function loadMatch(match, kind) {
+/** `kind` says what sort of battle this is, because a practice battle looks just like a ranked one. Only ranked ones have an ID. */
+function loadMatch(match, kind, battleId = null) {
   pausePlayback();
   state.match = match;
+  state.battleId = battleId;
   state.traceDirty = false;
   state.frame = 0;
   renderRuntimeHud();
@@ -1591,4 +1619,6 @@ updatePageControls();
   });
 });
 window.addEventListener('resize', layoutArena);
-void compileMatch({ autoPlay: false });
+const linkedBattle = new URL(window.location.href).searchParams.get('battle');
+if (linkedBattle) void watchLinkedBattle(linkedBattle);
+else void compileMatch({ autoPlay: false });

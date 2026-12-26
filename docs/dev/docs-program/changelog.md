@@ -96,3 +96,7 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 - `;kill <name>` retires one of the player's own warriors before the new one fights, as on KOTH.org and SAL. Reusing a name no longer replaces a warrior silently.
 - The standings show `Age`, the number of successful challenges a warrior has survived.
 - Players can have 5 warriors on the hill instead of 3.
+
+## 2026-12-26 - Watch Links
+- The referee's reply links to a round against each opponent. `?battle=<id>` opens the page on that battle, checks it and plays it.
+- `Copy Share Link` copies the same kind of link while a ranked battle is loaded.

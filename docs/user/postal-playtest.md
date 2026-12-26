@@ -17,7 +17,7 @@ You need a GitHub account. QUARREL never asks for a password or token.
 2. Give it a `;name` line. Without one, QUARREL adds the name from the box above the source.
 3. Open `The Hill`, choose your warrior under `Your Warrior` and click `Submit To The Hill`. The list has the two warriors in the `Workshop` editors and any others you saved. QUARREL checks it, then opens a GitHub issue in a new tab.
 4. Make sure your source is in the `Warrior source` box. Long warriors have to be pasted in; QUARREL copies them to your clipboard.
-5. Create the issue. The reply usually takes a few minutes.
+5. Create the issue. The reply usually takes a few minutes, and has a link to watch your warrior against each opponent.
 
 Your source, name and results are public and permanent.
 
@@ -39,7 +39,7 @@ A warrior on the hill can't be edited: every version is a new entry that fights 
 `Age` is how many successful challenges a warrior has survived. Every new entry starts at 0.
 
 ## Watch Battles
-On `The Hill`, under `Watch A Battle`, pick two warriors and a round, then click `Watch`. Your browser fetches both sources at the exact commits that fought, re-runs the battle, and refuses to play it if the result differs from the published one.
+Open a link in the referee's reply, or go to `Watch A Battle` on `The Hill`, pick two warriors and a round, then click `Watch`. Your browser fetches both sources at the exact commits that fought, re-runs the battle, and refuses to play it if the result differs from the published one. To share a battle you are watching, click `Copy Share Link`.
 
 ## If Something Goes Wrong
 | What you see | What to do |
