@@ -15,6 +15,15 @@ test('complete warriors assemble, including labels, EQU chains, FOR blocks and E
   });
 });
 
+test('line endings from any system give the same program and line numbers', () => {
+  const source = ';name Endings\nMOV 0, 1\nDAT #0, missing\n';
+  const assembled = ['\n', '\r\n', '\r'].map((ending) => assembleIcws(source.replaceAll('\n', ending)));
+  assert.equal(assembled[0].instructions.length, 2);
+  assert.match(assembled[0].errors[0], /^Line 3:/);
+  assert.deepEqual(assembled[1], assembled[0]);
+  assert.deepEqual(assembled[2], assembled[0]);
+});
+
 test('cwg-84 rejects FOR/ROF with clear macro diagnostic', () => {
   const parsed = parseRedcode('loop FOR 3\nDAT 0,0\nROF', { instructionSet: 'cwg-84' });
   assert.equal(parsed.errors.length, 1);

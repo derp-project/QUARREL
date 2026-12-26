@@ -148,7 +148,8 @@ export function preprocessSource(source, instructionSet, predefined = {}) {
 
   expand(
     String(source || '')
-      .split(/\r?\n/)
+      // A lone CR ends a line in files from old Macs, and many warriors are that old.
+      .split(/\r\n|\r|\n/)
       .map((text, idx) => ({ text, lineNo: idx + 1 })),
     0
   );
