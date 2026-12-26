@@ -1,0 +1,18 @@
+{
+  "issue": 18,
+  "ownerId": 7464239,
+  "ownerLogin": "scottvr",
+  "warriorId": "agony-2-4b",
+  "name": "Agony 2.4b",
+  "sourceSha256": "3ca411c399ea7696b6e3b9eeded14241fe544b23c4c9d919c4bd60de209bd62e",
+  "path": "warriors/scottvr/agony-2-4b.red",
+  "kills": [
+    {
+      "issue": 4,
+      "ownerLogin": "scottvr",
+      "warriorId": "stone"
+    }
+  ],
+  "seed": 1917859376,
+  "submittedAt": "2026-12-26T20:02:38.904Z"
+}
