@@ -25,7 +25,9 @@ test('local adapter compileAndRunFromEditor plays the same match as runMatch', a
   assert.equal((await adapters.local.getReplay(adapted.matchId)).player, adapted.player);
 });
 
-test('mode flags enforce Postal enabled and Live disabled baseline', () => {
+test('players are offered only Local, with Postal enabled and Live off', () => {
+  const offered = Object.keys(MODE_FLAGS).filter((mode) => MODE_FLAGS[mode].visible);
+  assert.deepEqual(offered, ['local']);
   assert.equal(MODE_FLAGS.postal.enabled, true);
   assert.equal(MODE_FLAGS.live.enabled, false);
 });

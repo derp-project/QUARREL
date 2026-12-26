@@ -7,8 +7,8 @@ import { createModeAdapters, MODE_FLAGS } from './modes/adapters/index.js';
 import { POSTAL_HOME } from './modes/adapters/postalAdapter.js';
 import {
   deleteWarrior,
-  duplicateWarrior,
   exportWarrior,
+  findSavedWarrior,
   parseImportedRedFile,
   saveLibrary,
   seedLibraryIfMissing,
@@ -176,12 +176,12 @@ app.innerHTML = `
             <option value="cwg-84">CWG 1984 (original 8)</option>
           </select>
         </div>
-        <div class="field">
+        <div id="mode-field" class="field" hidden>
           <label for="mode-select">Mode</label>
           <select id="mode-select"></select>
         </div>
-        <button id="use-ranked-rules" title="Set everything above except Seed and Mode to the rules ranked matches use.">Use Ranked Rules</button>
-        <p class="hint span-all">Flow: set options, tune warriors, then switch to Arena for compile/playback.</p>
+        <button id="use-ranked-rules" title="Set everything above except Seed to the rules ranked matches use.">Use Ranked Rules</button>
+        <p class="hint span-all">Flow: set options, tune warriors, then switch to Arena for compile/playback. Ranked play is on the Postal tab.</p>
       </section>
 
       <section id="config-pane-warrior" class="config-pane is-active" data-config-pane="warrior">
@@ -200,7 +200,7 @@ app.innerHTML = `
 
         <section class="panel library">
           <h2>Warrior Library</h2>
-          <p class="hint">Built-ins are read-only. Duplicate one to customize your own variant.</p>
+          <p class="hint">To make your own version of a warrior, load it, edit it, then save it under a new name. Saving under the same name updates yours.</p>
           <select id="library-list" size="7"></select>
           <div class="library-actions">
             <button id="load-a">Load -> A</button>
@@ -209,7 +209,6 @@ app.innerHTML = `
             <button id="save-b">Save B</button>
             <button id="new-warrior">New</button>
             <button id="rename-warrior">Rename</button>
-            <button id="duplicate-warrior">Duplicate</button>
             <button id="delete-warrior">Delete</button>
             <button id="export-warrior">Export .red</button>
             <button id="import-warrior">Import .red</button>
@@ -311,6 +310,7 @@ const els = {
   seed: document.querySelector('#seed'),
   startPolicy: document.querySelector('#start-policy'),
   instructionSet: document.querySelector('#instruction-set'),
+  modeField: document.querySelector('#mode-field'),
   modeSelect: document.querySelector('#mode-select'),
   useRankedRules: document.querySelector('#use-ranked-rules'),
   compile: document.querySelector('#compile-btn'),
@@ -347,7 +347,6 @@ const libraryEls = {
   saveB: document.querySelector('#save-b'),
   newWarrior: document.querySelector('#new-warrior'),
   renameWarrior: document.querySelector('#rename-warrior'),
-  duplicateWarrior: document.querySelector('#duplicate-warrior'),
   deleteWarrior: document.querySelector('#delete-warrior'),
   exportWarrior: document.querySelector('#export-warrior'),
   importWarrior: document.querySelector('#import-warrior'),
@@ -381,6 +380,8 @@ const state = {
   activeConfigPane: 'warrior',
   library: seedLibraryIfMissing(window.localStorage),
   selectedWarriorId: null,
+  /** The library entry last loaded into or saved from each editor. */
+  slotWarriorIds: { A: null, B: null },
   instructionProfile: RANKED_RULESET.settings.instructionProfile,
   refreshModeSelector: () => {},
   uiState: normalizeUiState(),
@@ -609,21 +610,14 @@ function renderRuntimeHud() {
 }
 
 function initModeSelector() {
-  function effectiveFlags() {
+  function offeredModes() {
     const liveAlpha = window.localStorage.getItem('quarrel.live.alpha') === '1';
-    return {
-      ...MODE_FLAGS,
-      live: {
-        ...MODE_FLAGS.live,
-        enabled: Boolean(MODE_FLAGS.live.enabled || liveAlpha)
-      }
-    };
+    const flags = liveAlpha ? { ...MODE_FLAGS, live: { enabled: true, visible: true } } : MODE_FLAGS;
+    return Object.keys(state.adapters).filter((mode) => flags[mode]?.enabled && flags[mode].visible);
   }
 
   function applyMode(mode, announce = false) {
-    const flags = effectiveFlags();
-    const canUse = Boolean(flags[mode]?.enabled);
-    if (!canUse || !state.adapters[mode]) {
+    if (!offeredModes().includes(mode)) {
       state.activeMode = 'local';
       els.modeSelect.value = 'local';
       if (announce) setLibraryMessage('Selected mode is currently disabled. Switched to Local.', true);
@@ -637,15 +631,15 @@ function initModeSelector() {
   }
 
   function renderModeOptions() {
-    const flags = effectiveFlags();
+    const modes = offeredModes();
     els.modeSelect.innerHTML = '';
-    Object.entries(state.adapters).forEach(([mode, adapter]) => {
-      const modeFlags = flags[mode] || { enabled: false, visible: false };
-      if (!modeFlags.visible) return;
+    // Without a choice to make, a Mode menu only raises questions.
+    els.modeField.hidden = modes.length < 2;
+    els.hudMode.hidden = modes.length < 2;
+    modes.forEach((mode) => {
       const option = document.createElement('option');
       option.value = mode;
-      option.textContent = modeFlags.enabled ? adapter.name : `${adapter.name} (experimental)`;
-      option.disabled = !modeFlags.enabled;
+      option.textContent = state.adapters[mode].name;
       if (mode === state.activeMode) option.selected = true;
       els.modeSelect.append(option);
     });
@@ -695,6 +689,7 @@ function applySharePayload(payload) {
   els.srcA.value = payload.warriorA.source;
   els.nameB.value = payload.warriorB.name;
   els.srcB.value = payload.warriorB.source;
+  state.slotWarriorIds = { A: null, B: null };
   // Links made before these settings existed allowed warriors of up to half the core.
   const half = Math.floor(payload.settings.coreSize / 2);
   const { instructionProfile, ...settings } = payload.settings;
@@ -811,6 +806,7 @@ function renderLibrary() {
 
 function putWarriorInSlot(warrior, slot) {
   if (!warrior) return;
+  state.slotWarriorIds[slot] = warrior.id;
   if (slot === 'A') {
     els.nameA.value = warrior.name;
     els.srcA.value = warrior.source;
@@ -822,21 +818,31 @@ function putWarriorInSlot(warrior, slot) {
   markTraceDirty('Warrior source changed');
 }
 
-function addWarriorFromSlot(slot) {
+function saveWarriorFromSlot(slot) {
   const draft =
     slot === 'A'
       ? { name: els.nameA.value, source: els.srcA.value, description: 'Saved from Warrior A editor' }
       : { name: els.nameB.value, source: els.srcB.value, description: 'Saved from Warrior B editor' };
-  const result = upsertWarrior(state.library, draft);
+  const saved = findSavedWarrior(state.library, draft.name, state.slotWarriorIds[slot]);
+  // The editor may hold someone else's warrior of the same name, for example from a share link.
+  const isUnrelated = saved && saved.id !== state.slotWarriorIds[slot] && saved.source !== draft.source;
+  if (isUnrelated && !window.confirm(`Replace your saved "${saved.name}" with this warrior?`)) {
+    setLibraryMessage('Not saved. Change the name to save it separately.');
+    return;
+  }
+  const result = upsertWarrior(state.library, saved ? { ...draft, description: saved.description } : draft, {
+    id: saved?.id
+  });
   if (!result.ok) {
     setLibraryMessage(result.errors.join(' '), true);
     return;
   }
   state.library = result.library;
   state.selectedWarriorId = result.warrior.id;
+  state.slotWarriorIds[slot] = result.warrior.id;
   persistLibrary();
   renderLibrary();
-  setLibraryMessage(`Saved "${result.warrior.name}" to library.`);
+  setLibraryMessage(saved ? `Updated "${result.warrior.name}".` : `Saved "${result.warrior.name}" to library.`);
 }
 
 function downloadText(filename, content) {
@@ -889,8 +895,8 @@ function initLibraryHandlers() {
     setLibraryMessage(`Loaded "${selected.name}" into Warrior B.`);
   });
 
-  libraryEls.saveA.addEventListener('click', () => addWarriorFromSlot('A'));
-  libraryEls.saveB.addEventListener('click', () => addWarriorFromSlot('B'));
+  libraryEls.saveA.addEventListener('click', () => saveWarriorFromSlot('A'));
+  libraryEls.saveB.addEventListener('click', () => saveWarriorFromSlot('B'));
 
   libraryEls.newWarrior.addEventListener('click', () => {
     const name = window.prompt('Name for new warrior?', 'New Warrior');
@@ -934,24 +940,6 @@ function initLibraryHandlers() {
     persistLibrary();
     renderLibrary();
     setLibraryMessage(`Renamed warrior to "${result.warrior.name}".`);
-  });
-
-  libraryEls.duplicateWarrior.addEventListener('click', () => {
-    const selected = librarySelection();
-    if (!selected) {
-      setLibraryMessage('Select a warrior first.', true);
-      return;
-    }
-    const result = duplicateWarrior(state.library, selected.id);
-    if (!result.ok) {
-      setLibraryMessage(result.errors.join(' '), true);
-      return;
-    }
-    state.library = result.library;
-    state.selectedWarriorId = result.warrior.id;
-    persistLibrary();
-    renderLibrary();
-    setLibraryMessage(`Duplicated to "${result.warrior.name}".`);
   });
 
   libraryEls.deleteWarrior.addEventListener('click', () => {

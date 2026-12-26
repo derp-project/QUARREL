@@ -21,7 +21,7 @@ Expected result:
 - The browser shows the `Redcode Arena` interface.
 
 ## 5-10 Minutes: Use The App Once
-1. Two built-in warriors are already loaded, and `Mode` (under `Configuration`) is `Local`.
+1. Two built-in warriors are already loaded.
 2. On the `Arena` tab, click `Compile + Play`.
 3. Try `Pause`, `Step`, `Reset`, the `Speed` selector, and the `Frame` slider.
 4. Click `Copy Share Link` and paste it into a scratch buffer to see that the link contains both warriors and the settings.
@@ -76,6 +76,6 @@ Before handing off:
 4. Open a pull request. `main` is protected, and needs `check (test)` and `check (build)` to pass.
 
 ## Common First-Hour Snags
-- `Live (experimental)` in the mode selector is normal. Live is off by default.
+- There is no `Mode` menu until you enable Live, because Local is the only other choice.
 - Use `npm test`, not `node --test`. It keeps test data out of the tracked `live-data/` folder.
 - If a docs page uses a QU* acronym, look for the plain-language label nearby. Acronyms are flavor, not required knowledge.

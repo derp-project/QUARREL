@@ -127,7 +127,7 @@ export function upsertWarrior(library, draft, options = {}) {
   if (existingIndex >= 0) {
     const existing = library.warriors[existingIndex];
     if (existing.builtIn && options.allowBuiltInEdit !== true) {
-      return { ok: false, errors: ['Built-in warriors are read-only. Duplicate to edit.'], library };
+      return { ok: false, errors: ['Built-in warriors are read-only. Load one, then save it under a new name.'], library };
     }
     const updated = {
       ...existing,
@@ -150,23 +150,13 @@ export function upsertWarrior(library, draft, options = {}) {
   };
 }
 
-export function duplicateWarrior(library, warriorId) {
-  const target = library.warriors.find((warrior) => warrior.id === warriorId);
-  if (!target) return { ok: false, errors: ['Warrior not found.'], library };
-  const copy = makeWarriorRecord(
-    {
-      name: `${target.name} Copy`,
-      source: target.source,
-      description: target.description
-    },
-    { builtIn: false, tutorial: false }
-  );
-  return {
-    ok: true,
-    errors: [],
-    warrior: copy,
-    library: { ...library, warriors: [...library.warriors, copy] }
-  };
+/**
+ * Finds the custom warrior that saving under `name` would replace. If several share the name, the one
+ * with `preferredId` wins, then the newest.
+ */
+export function findSavedWarrior(library, name, preferredId) {
+  const matches = library.warriors.filter((warrior) => !warrior.builtIn && warrior.name === name.trim());
+  return matches.find((warrior) => warrior.id === preferredId) ?? matches.at(-1) ?? null;
 }
 
 export function deleteWarrior(library, warriorId) {
