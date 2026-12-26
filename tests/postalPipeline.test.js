@@ -123,6 +123,9 @@ test('submissions fight for the hill, get replies, and every round can be re-run
   assert.match(postal.git('log', '--format=%an', 'ladder'), /^(github-actions\[bot\]\n)+$/);
 
   const adapter = browseRemote(t, postal);
+  const [, linked] = /\(https:\/\/o\.github\.io\/r\/\?battle=([\d.]+)\)/.exec(target.replies[0]);
+  assert.equal(linked, '2.1.1');
+  assert.equal((await adapter.getReplay(linked)).ok, true);
   assert.equal((await adapter.getLeaderboard()).leaderboard.entries.length, 2);
   const pairing = await adapter.getPairing(1, 2);
   assert.deepEqual([pairing.challenger, pairing.wins, pairing.losses], [2, 4, 0]);

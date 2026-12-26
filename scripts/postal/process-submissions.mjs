@@ -89,7 +89,7 @@ async function referee(repo, { seed, submittedAt, kills = [], ...submission }, p
   return challenge;
 }
 
-async function handleIssue(issue, { github, openRepo, policy }) {
+async function handleIssue(issue, { github, openRepo, policy, siteUrl }) {
   // Start from the published branch each time, so a failure can't leak into the next submission.
   const repo = openRepo();
   let challenge = repo.challenge(issue.number);
@@ -112,7 +112,7 @@ async function handleIssue(issue, { github, openRepo, policy }) {
     }
     challenge = await referee(repo, submission, policy);
   }
-  await github.comment(issue.number, verdictReply(challenge));
+  await github.comment(issue.number, verdictReply(challenge, siteUrl));
   await github.close(issue.number, 'completed');
   return challenge.verdict.rank ? `placed #${challenge.verdict.rank}` : 'fell short';
 }
@@ -132,6 +132,8 @@ async function main() {
     });
 
   const policy = readPostalPolicy(process.env.POSTAL_POLICY_FILE || POLICY_FILE);
+  const [owner, name] = repository.split('/');
+  const siteUrl = process.env.POSTAL_SITE_URL || `https://${owner.toLowerCase()}.github.io/${name}/`;
   const deadline = Date.now() + TIME_BUDGET_MS;
   const waiting = (await github.listOpenIssues()).filter((issue) => sourceFromIssue(issue.body) !== null);
   console.log(`[postal] ${waiting.length} open submissions.`);
@@ -143,7 +145,7 @@ async function main() {
       return;
     }
     try {
-      console.log(`[postal] #${issue.number}: ${await handleIssue(issue, { github, openRepo, policy })}`);
+      console.log(`[postal] #${issue.number}: ${await handleIssue(issue, { github, openRepo, policy, siteUrl })}`);
     } catch (error) {
       // Leave the issue open for the next run, and let the others go ahead.
       console.error(`[postal] #${issue.number} failed: ${error.stack}`);

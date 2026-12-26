@@ -29,7 +29,7 @@ The library name is only a label. On the hill, a warrior goes by its `;name` lin
 
 - The link contains both warriors' source. Don't share one if you want to keep a warrior secret.
 - If `Seed` is `-1`, each visitor gets a different battle. To share the one you just watched, set `Seed` to the number in `Results` first.
-- It shares what is in the editors, not a hill battle you are watching. For those, name the two warriors and the round, so others can pick them on `The Hill`.
+- While you are watching a ranked battle, the link goes to that battle instead.
 
 ## Troubleshooting
 - `Built-in warriors are read-only`: [make your own version](#edit-a-warrior) instead.

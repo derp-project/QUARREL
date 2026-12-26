@@ -35,6 +35,7 @@ GitHub Actions sets `GITHUB_TOKEN` (from the workflow), `GITHUB_REPOSITORY`, `GI
 | `POSTAL_REMOTE` | The repository | Git remote that holds the results. |
 | `POSTAL_LADDER_BRANCH` | `ladder` | Branch that holds the results. The page always reads `ladder`. |
 | `POSTAL_POLICY_FILE` | `ladder/policy.json` | Limits to use. |
+| `POSTAL_SITE_URL` | `https://<owner>.github.io/<repo>/` | Where the links in replies go. Needs the final slash. |
 
 ## Workflows
 
