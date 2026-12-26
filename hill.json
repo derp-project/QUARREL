@@ -2,11 +2,27 @@
   "contractVersion": "v1",
   "ladderId": "postal-main",
   "rulesetVersion": "koth-94nop",
-  "updatedAt": "2026-12-26T21:27:11.253Z",
+  "updatedAt": "2026-12-26T22:11:11.547Z",
   "hillSize": 20,
   "entries": [
     {
       "rank": 1,
+      "issue": 26,
+      "ownerId": 7464239,
+      "ownerLogin": "scottvr",
+      "warriorId": "rubber-chicken",
+      "name": "Rubber Chicken",
+      "sourceSha256": "9092971ed46b078801091a06478df5f77df981450b054123d40de438bf8e558f",
+      "path": "warriors/scottvr/rubber-chicken.red",
+      "commit": "8ad20d0389c9d95de31df0f4da22bab63c8ace3f",
+      "score": 244.8,
+      "wins": 368,
+      "losses": 12,
+      "draws": 120,
+      "age": 0
+    },
+    {
+      "rank": 2,
       "issue": 24,
       "ownerId": 24904422,
       "ownerLogin": "pgeorgopoulos",
@@ -15,26 +31,10 @@
       "sourceSha256": "b7d245e48c1c7440bbf27e41f1434ca97297739466dfe8793b8bb2f7a5f163b4",
       "path": "warriors/pgeorgopoulos/big-baby-boy.red",
       "commit": "e4b7d9b3f7bef4386fc4b202aad01907f94b74aa",
-      "score": 282.5,
+      "score": 240.4,
       "wins": 371,
-      "losses": 12,
-      "draws": 17,
-      "age": 0
-    },
-    {
-      "rank": 2,
-      "issue": 23,
-      "ownerId": 916540,
-      "ownerLogin": "jmasseo",
-      "warriorId": "phase-407",
-      "name": "Phase 407",
-      "sourceSha256": "f650e4bf9c73808cc80952398189f45e21156c04b5d4575e500e5a6212b64ed5",
-      "path": "warriors/jmasseo/phase-407.red",
-      "commit": "8de1a08c2d5b5760d934f402724043d90f822d51",
-      "score": 187.5,
-      "wins": 249,
-      "losses": 148,
-      "draws": 3,
+      "losses": 40,
+      "draws": 89,
       "age": 1
     },
     {
@@ -47,14 +47,30 @@
       "sourceSha256": "3ca411c399ea7696b6e3b9eeded14241fe544b23c4c9d919c4bd60de209bd62e",
       "path": "warriors/scottvr/agony-2-4b.red",
       "commit": "de679cf9c92b992d25668ba4954e955fc9118560",
-      "score": 173,
-      "wins": 225,
-      "losses": 158,
-      "draws": 17,
-      "age": 4
+      "score": 152.8,
+      "wins": 235,
+      "losses": 206,
+      "draws": 59,
+      "age": 5
     },
     {
       "rank": 4,
+      "issue": 23,
+      "ownerId": 916540,
+      "ownerLogin": "jmasseo",
+      "warriorId": "phase-407",
+      "name": "Phase 407",
+      "sourceSha256": "f650e4bf9c73808cc80952398189f45e21156c04b5d4575e500e5a6212b64ed5",
+      "path": "warriors/jmasseo/phase-407.red",
+      "commit": "8de1a08c2d5b5760d934f402724043d90f822d51",
+      "score": 150.6,
+      "wins": 250,
+      "losses": 247,
+      "draws": 3,
+      "age": 2
+    },
+    {
+      "rank": 5,
       "issue": 1,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -63,14 +79,14 @@
       "sourceSha256": "eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3",
       "path": "warriors/scottvr/photocopier.red",
       "commit": "b5a920294f7709e89de6e4c7a651c4fad24205a4",
-      "score": 101.5,
-      "wins": 133,
-      "losses": 260,
-      "draws": 7,
-      "age": 7
+      "score": 83,
+      "wins": 134,
+      "losses": 353,
+      "draws": 13,
+      "age": 8
     },
     {
-      "rank": 5,
+      "rank": 6,
       "issue": 19,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -81,9 +97,9 @@
       "commit": "99da934ddf9db8f11a04130ca7ba0ebe6de72b43",
       "score": 0,
       "wins": 0,
-      "losses": 400,
+      "losses": 500,
       "draws": 0,
-      "age": 3
+      "age": 4
     }
   ]
 }
