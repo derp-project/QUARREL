@@ -2,6 +2,8 @@
 
 *A [DERP](https://github.com/derp-project) exhumation: Core War, played by mail, refereed by GitHub Actions. Created by [ScottVR](https://github.com/scottvr).*
 
+DERP, the Data Exhumation and Reconstitution Project, spends its days getting data back out of formats that have outlived their software. QUARREL is the light relief, but it's the same line of work: a 1984 game, a language whose last standard was never ratified, and the lost art of playing by mail, all dug up and put back in working order.
+
 ## ▶ [Play QUARREL in your browser](https://derp-project.github.io/QUARREL/)
 
 [![Imp, in red, crawls through the bombs that Stone, in teal, is dropping across the core](./docs/images/arena.png)](https://derp-project.github.io/QUARREL/)
