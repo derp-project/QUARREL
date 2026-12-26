@@ -618,6 +618,7 @@ button:hover,
 }
 
 .hint a,
+.hill-table a,
 .site-footer a {
   color: var(--accent-2);
 }

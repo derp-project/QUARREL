@@ -4,7 +4,7 @@ import { RANKED_RULESET } from './simulator/rulesets.js';
 import { clampInt } from './simulator/types.js';
 import { cellAtPoint, drawCoreMap, layoutCoreMap } from './quarrel-ui/coreMap.js';
 import { createModeAdapters, MODE_FLAGS } from './modes/adapters/index.js';
-import { POSTAL_HOME } from './modes/adapters/postalAdapter.js';
+import { POSTAL_HOME, submissionUrl } from './modes/adapters/postalAdapter.js';
 import {
   deleteWarrior,
   exportWarrior,
@@ -1053,7 +1053,7 @@ async function submitChosenWarrior() {
 
 function hillRow(entry) {
   const row = document.createElement('tr');
-  const cells = [entry.rank, entry.name, entry.ownerLogin, entry.score, entry.age ?? '-', entry.wins, entry.losses, entry.draws, `#${entry.issue}`];
+  const cells = [entry.rank, entry.name, entry.ownerLogin, entry.score, entry.age ?? '-', entry.wins, entry.losses, entry.draws];
   row.append(
     ...cells.map((value) => {
       const cell = document.createElement('td');
@@ -1061,6 +1061,18 @@ function hillRow(entry) {
       return cell;
     })
   );
+  // In a new tab, because leaving the page would lose unsaved work in the editors.
+  const link = document.createElement('a');
+  Object.assign(link, {
+    href: submissionUrl(entry.issue),
+    target: '_blank',
+    rel: 'noopener',
+    textContent: `#${entry.issue}`,
+    title: `Source and results of ${entry.name}, on GitHub`
+  });
+  const submission = document.createElement('td');
+  submission.append(link);
+  row.append(submission);
   return row;
 }
 
