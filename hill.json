@@ -2,7 +2,7 @@
   "contractVersion": "v1",
   "ladderId": "postal-main",
   "rulesetVersion": "koth-94nop",
-  "updatedAt": "2026-12-26T20:52:24.346Z",
+  "updatedAt": "2026-12-26T21:15:39.692Z",
   "hillSize": 20,
   "entries": [
     {
@@ -15,14 +15,30 @@
       "sourceSha256": "3ca411c399ea7696b6e3b9eeded14241fe544b23c4c9d919c4bd60de209bd62e",
       "path": "warriors/scottvr/agony-2-4b.red",
       "commit": "de679cf9c92b992d25668ba4954e955fc9118560",
-      "score": 292,
-      "wins": 194,
-      "losses": 4,
-      "draws": 2,
-      "age": 1
+      "score": 247.67,
+      "wins": 244,
+      "losses": 45,
+      "draws": 11,
+      "age": 2
     },
     {
       "rank": 2,
+      "issue": 21,
+      "ownerId": 916540,
+      "ownerLogin": "jmasseo",
+      "warriorId": "multitune",
+      "name": "MultiTune",
+      "sourceSha256": "eaa818b3681702df1f4e318e5338cc8220ba5517048f74c502363d56de08558d",
+      "path": "warriors/jmasseo/multitune.red",
+      "commit": "a0df9869f18ad01c40db3363f67785a8e43eb0ee",
+      "score": 240,
+      "wins": 237,
+      "losses": 54,
+      "draws": 9,
+      "age": 0
+    },
+    {
+      "rank": 3,
       "issue": 1,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -31,14 +47,14 @@
       "sourceSha256": "eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3",
       "path": "warriors/scottvr/photocopier.red",
       "commit": "b5a920294f7709e89de6e4c7a651c4fad24205a4",
-      "score": 157,
-      "wins": 104,
-      "losses": 94,
+      "score": 108.67,
+      "wins": 108,
+      "losses": 190,
       "draws": 2,
-      "age": 4
+      "age": 5
     },
     {
-      "rank": 3,
+      "rank": 4,
       "issue": 19,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -49,9 +65,9 @@
       "commit": "99da934ddf9db8f11a04130ca7ba0ebe6de72b43",
       "score": 0,
       "wins": 0,
-      "losses": 200,
+      "losses": 300,
       "draws": 0,
-      "age": 0
+      "age": 1
     }
   ]
 }
