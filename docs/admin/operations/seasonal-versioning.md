@@ -1,22 +1,10 @@
-# Postal Seasonal Ladder Versioning
+# Hill History
 
-Status: active MVP baseline (Sprint 6).
+There are no seasons. `hill.json` on the `ladder` branch is always the current hill, and each commit to it is a snapshot:
 
-## Strategy
-- `ladder/current.json` is the mutable latest view.
-- `ladder/seasons/<snapshot-id>.json` are immutable snapshots.
-- `ladder/seasons/index.json` is a reverse-chronological catalog.
+```sh
+git log --oneline origin/ladder -- hill.json
+git show <commit>:hill.json
+```
 
-## Snapshot Cadence
-- Snapshot executed in `postal-run-matches` workflow after match processing, only when the standings changed.
-- Snapshot IDs include season + UTC timestamp:
-  - `<season>_<iso-timestamp-sanitized>`
-
-## Season Identity
-- Preferred: `ladder/current.json.season`
-- Fallback: auto-derived UTC quarter (`YYYY-S<1..4>`)
-
-## Use Cases
-- Replay historical ranking states
-- Audit rating progression over time
-- Generate season-specific standings pages
+To start a new hill, for example after changing the ranked rules or `SIMULATOR_VERSION`, rename the branch to keep the old one (`ladder-2026`). The next submission starts a fresh `ladder`.

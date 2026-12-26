@@ -9,10 +9,6 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --import ./tests/setup.mjs --test",
-    "postal:validate-warriors": "node scripts/postal/validate-warriors.mjs",
-    "postal:schedule-matches": "node scripts/postal/schedule-matches.mjs",
-    "postal:run-matches": "node scripts/postal/run-matches.mjs",
-    "postal:snapshot-season": "node scripts/postal/snapshot-season.mjs",
     "live:init": "node scripts/live/init.mjs",
     "live:server": "node src/live/server.js",
     "live:worker": "node scripts/live/worker.mjs"

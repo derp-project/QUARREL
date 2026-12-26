@@ -1,0 +1,21 @@
+name: Submit a warrior
+description: Send a Redcode warrior to fight for a place on the hill.
+title: "Warrior: "
+labels: [warrior]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The referee checks your warrior, plays it against everyone on the hill, and replies here. It fights under your GitHub name.
+        Your warrior needs a `;name` line. Using the name of a warrior you already have on the hill replaces it.
+        Everything here is public, and the source is kept with the results.
+  - type: textarea
+    id: source
+    attributes:
+      label: Warrior source
+      placeholder: |
+        ;name My Warrior
+        MOV 0, 1
+      render: text
+    validations:
+      required: true

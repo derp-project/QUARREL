@@ -1,26 +1,14 @@
-# Postal Adapter Config (Current MVP State)
+# Postal Adapter
 
-The Postal adapter reads configuration from browser `localStorage`.
+`src/modes/adapters/postalAdapter.js` reads results from `raw.githubusercontent.com` and never writes anything or needs a token. It uses the repository in `POSTAL_HOME`, unless `quarrel.postal.repoOwner` or `quarrel.postal.repoName` is set in localStorage.
 
-## Keys
-- `quarrel.postal.token`
-- `quarrel.postal.repoOwner`
-- `quarrel.postal.repoName`
-- `quarrel.postal.branch` (optional, defaults to `main`)
+| Method | What it does |
+| --- | --- |
+| `submitWarrior({ name, source })` | Checks the warrior and returns the link that opens a filled-in issue. |
+| `getLeaderboard()` | Reads `hill.json`. |
+| `getPairing(first, second)` | Finds how two submissions fared against each other. |
+| `getReplay('42.17.3')` | Fetches both sources at their pinned commits, re-runs that round and checks the result. |
+| `getMatchStatus(issue)` | Says whether a submission has been refereed. |
+| `requestMatch()` | Always refuses: submitting is what starts battles. |
 
-## Current Capabilities
-- `submitWarrior(submission)` writes warrior `.red` + manifest `.json` into `warriors/<owner>/`
-- `requestMatch(spec)` appends to `ladder/match-queue.json` and dispatches `postal-run-matches.yml`
-- `getMatchStatus(matchId)` checks `results/matches/` and queue fallback
-- `getReplay(matchId)` reads `replays/<matchId>.json`, re-runs the match, and checks it against `results/matches/<matchId>.json`
-- `getLeaderboard()` reads `ladder/current.json`
-
-## Known Gaps
-- No dedicated in-UI auth/config manager yet
-- No OAuth flow wiring yet
-- No workflow artifact pagination/log viewer yet
-
-## Related Docs
-- `docs/dev/product/config-reference.md`
-- `docs/user/postal-playtest.md`
-- `docs/admin/operations/playtest-checklist.md`
+GitHub caches these files for five minutes.

@@ -1,0 +1,37 @@
+name: Postal
+
+on:
+  issues:
+    types: [opened]
+  schedule:
+    # Catches anything a failed or cancelled run left open.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+# One referee at a time. GitHub keeps only the newest waiting run, which is fine: each run handles
+# every open submission.
+concurrency:
+  group: postal-referee
+  cancel-in-progress: false
+
+jobs:
+  referee:
+    # Only decides whether to look. Never put issue text in a `run` step: it could run as code.
+    if: github.event_name != 'issues' || contains(github.event.issue.body, '### Warrior source')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      actions: write # start another run when there is too much for one
+      contents: write # push to the ladder branch
+      issues: write # reply and close
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # The scripts use only Node built-ins, so there is nothing to install.
+      - run: node scripts/postal/process-submissions.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

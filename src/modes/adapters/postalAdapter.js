@@ -1,299 +1,127 @@
-import { openReplay } from '../../replay/replay.js';
-import { rankedRulesError } from '../../simulator/rulesets.js';
-import { validateMatchSpec, validateWarriorSubmission } from '../../contracts/v1/validators.js';
+import { countResults, findPairing, openRound, parseBattleId } from '../../ranked/hill.js';
+import { checkWarrior, warriorName } from '../../ranked/submission.js';
 
-const STORAGE_KEYS = Object.freeze({
-  token: 'quarrel.postal.token',
-  owner: 'quarrel.postal.repoOwner',
-  repo: 'quarrel.postal.repoName',
-  branch: 'quarrel.postal.branch'
-});
+/** Where Postal lives unless this browser is set to use a fork. */
+export const POSTAL_HOME = Object.freeze({ owner: 'scottvr', repo: 'QUARREL', branch: 'ladder' });
 
-const DEFAULT_POLICY = Object.freeze({
-  maxQueueSize: 500,
-  maxPendingPerRequesterDay: 25
-});
+const STORAGE_KEYS = Object.freeze({ owner: 'quarrel.postal.repoOwner', repo: 'quarrel.postal.repoName' });
+const MAX_SOURCE_BYTES = 20000; // Matches maxWarriorSourceBytes in ladder/policy.json; the referee has the last word.
+/** GitHub refuses very long links without saying where the limit is, so stay well short. */
+const MAX_LINK_LENGTH = 6000;
 
-function failure(message) {
-  return { ok: false, errors: [message] };
+function readHome() {
+  const read = (key) => globalThis.window?.localStorage?.getItem(STORAGE_KEYS[key])?.trim();
+  return { ...POSTAL_HOME, owner: read('owner') || POSTAL_HOME.owner, repo: read('repo') || POSTAL_HOME.repo };
 }
 
-function toBase64Utf8(text) {
-  const encoded = encodeURIComponent(text).replace(/%([0-9A-F]{2})/g, (_, hex) =>
-    String.fromCharCode(Number.parseInt(hex, 16))
-  );
-  if (typeof btoa === 'function') {
-    return btoa(encoded);
-  }
-  return Buffer.from(encoded, 'binary').toString('base64');
+async function fetchRaw(ref, file) {
+  const { owner, repo } = readHome();
+  const url = `https://raw.githubusercontent.com/${[owner, repo, ref, ...file.split('/')].map(encodeURIComponent).join('/')}`;
+  const response = await fetch(url);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`GitHub answered ${response.status} for ${file}.`);
+  return response.text();
 }
 
-const UNPINNED_SHA = '0'.repeat(64);
-
-async function githubRequest(config, method, endpoint, body, accept = 'application/vnd.github+json') {
-  const response = await fetch(`https://api.github.com${endpoint}`, {
-    method,
-    headers: {
-      Accept: accept,
-      Authorization: `Bearer ${config.token}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-      'Content-Type': 'application/json'
-    },
-    body: body ? JSON.stringify(body) : undefined
-  });
-
-  if (response.status === 204) {
-    return { ok: true, data: null };
-  }
-
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const message = data?.message || `${method} ${endpoint} failed with ${response.status}`;
-    return { ok: false, error: message, status: response.status, data };
-  }
-
-  return { ok: true, data };
+async function fetchJson(file) {
+  const text = await fetchRaw(readHome().branch, file);
+  return text === null ? null : JSON.parse(text);
 }
 
-function readConfig() {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return null;
-  }
-  const token = window.localStorage.getItem(STORAGE_KEYS.token) || '';
-  const owner = window.localStorage.getItem(STORAGE_KEYS.owner) || '';
-  const repo = window.localStorage.getItem(STORAGE_KEYS.repo) || '';
-  const branch = window.localStorage.getItem(STORAGE_KEYS.branch) || 'main';
-  if (!token || !owner || !repo) {
-    return null;
-  }
-  return { token, owner, repo, branch };
+async function fetchContender({ name, commit, path, sourceSha256 }) {
+  const source = await fetchRaw(commit, path);
+  if (source === null) throw new Error(`The source of ${name} is missing at commit ${commit}.`);
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(source));
+  const hex = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  if (hex !== sourceSha256) throw new Error(`The source of ${name} is not the version that fought.`);
+  return { name, source };
 }
 
-async function readRepoFile(config, targetPath) {
-  const endpoint = `/repos/${config.owner}/${config.repo}/contents/${targetPath}?ref=${encodeURIComponent(config.branch)}`;
-  const response = await githubRequest(config, 'GET', endpoint);
-  if (!response.ok && response.status === 404) {
-    return { ok: true, exists: false, sha: null, content: null };
-  }
-  if (!response.ok) return response;
+const failure = (message) => ({ ok: false, errors: [message] });
 
-  // The contents API leaves out the body of files over 1 MB, which a long queue or ladder can reach.
-  if (response.data.encoding === 'none') {
-    const raw = await githubRequest(config, 'GET', endpoint, undefined, 'application/vnd.github.raw+json');
-    if (!raw.ok) return raw;
-    return { ok: true, exists: true, sha: response.data.sha, content: JSON.stringify(raw.data), raw: response.data };
-  }
-
-  const encoded = (response.data.content || '').replace(/\n/g, '');
-  const binary =
-    typeof atob === 'function' ? atob(encoded) : Buffer.from(encoded, 'base64').toString('binary');
-  const decoded = decodeURIComponent(
-    binary
-      .split('')
-      .map((ch) => `%${ch.charCodeAt(0).toString(16).padStart(2, '0')}`)
-      .join('')
-  );
-  return { ok: true, exists: true, sha: response.data.sha, content: decoded, raw: response.data };
-}
-
-async function writeRepoFile(config, targetPath, rawContent, message, sha = undefined) {
-  const endpoint = `/repos/${config.owner}/${config.repo}/contents/${targetPath}`;
-  const body = {
-    message,
-    content: toBase64Utf8(rawContent),
-    branch: config.branch
+/** Adapters report problems instead of throwing. */
+function reporting(operation) {
+  return async (...args) => {
+    try {
+      return await operation(...args);
+    } catch (error) {
+      return failure(error.message);
+    }
   };
-  if (sha) body.sha = sha;
-  return githubRequest(config, 'PUT', endpoint, body);
-}
-
-async function dispatchPostalWorkflow(config) {
-  const endpoint = `/repos/${config.owner}/${config.repo}/actions/workflows/postal-run-matches.yml/dispatches`;
-  return githubRequest(config, 'POST', endpoint, { ref: config.branch });
-}
-
-async function loadPostalPolicy(config) {
-  const file = await readRepoFile(config, 'ladder/policy.json');
-  if (!file.ok || !file.exists) {
-    return { ...DEFAULT_POLICY };
-  }
-  try {
-    return {
-      ...DEFAULT_POLICY,
-      ...JSON.parse(file.content)
-    };
-  } catch {
-    return { ...DEFAULT_POLICY };
-  }
-}
-
-/** Fills in the registered source hash, so the match runs exactly the version that was queued. */
-async function pinWarrior(config, ref) {
-  if (ref.sourceSha256 !== UNPINNED_SHA) return { ok: true, ref };
-  const label = `${ref.ownerLogin}/${ref.warriorId}`;
-  const manifest = await readRepoFile(config, `warriors/${ref.ownerLogin}/${ref.warriorId}.json`);
-  if (!manifest.ok) return manifest;
-  if (!manifest.exists) return { ok: false, error: `Warrior ${label} has not been submitted.` };
-  return { ok: true, ref: { ...ref, sourceSha256: JSON.parse(manifest.content).warrior.sourceSha256 } };
 }
 
 export function createPostalAdapter() {
   return {
     id: 'postal',
     name: 'Postal',
-    capabilities: {
-      ranked: true,
-      submissions: true,
-      leaderboard: true,
-      replayLookup: true
-    },
+    capabilities: { ranked: true, submissions: true, leaderboard: true, replayLookup: true },
 
     async compileAndRunFromEditor() {
-      return failure('Postal mode does not execute matches locally. Submit to ranked queue once wired.');
+      return failure('Postal battles are refereed on GitHub. Use Local mode to try a warrior here.');
     },
 
-    async submitWarrior(submission) {
-      const config = readConfig();
-      if (!config) return failure('Postal mode not configured. Set token/repo settings first.');
+    /**
+     * Checks a warrior and prepares the issue that submits it. The player posts it themselves.
+     * @returns {Promise<object>} `source` is what to submit; `prefilled` says whether `url` already contains it
+     */
+    submitWarrior: reporting(async ({ name, source }) => {
+      const named = warriorName(source) ? source : `;name ${name}\n${source}`;
+      const { errors, name: finalName } = checkWarrior(named, { maxSourceBytes: MAX_SOURCE_BYTES });
+      if (errors.length > 0) return { ok: false, errors };
 
-      const validation = validateWarriorSubmission(submission);
-      if (!validation.ok) return { ok: false, errors: validation.errors };
+      const { owner, repo } = readHome();
+      const link = (fields) =>
+        `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/issues/new?${new URLSearchParams(fields)}`;
+      const fields = { template: 'warrior.yml', title: `Warrior: ${finalName}` };
+      const full = link({ ...fields, source: named });
+      const prefilled = full.length <= MAX_LINK_LENGTH;
+      return { ok: true, name: finalName, source: named, prefilled, url: prefilled ? full : link(fields) };
+    }),
 
-      const ownerDir = `warriors/${submission.author.login}`;
-      const redPath = `${ownerDir}/${submission.warrior.warriorId}.red`;
-      const jsonPath = `${ownerDir}/${submission.warrior.warriorId}.json`;
+    async requestMatch() {
+      return failure('Postal battles are not requested: submitting a warrior plays it against the whole hill.');
+    },
 
-      const redExisting = await readRepoFile(config, redPath);
-      if (!redExisting.ok) return failure(redExisting.error);
-      const jsonExisting = await readRepoFile(config, jsonPath);
-      if (!jsonExisting.ok) return failure(jsonExisting.error);
+    /** Looks up a submission by its issue number. */
+    getMatchStatus: reporting(async (issue) => {
+      if (!/^\d+$/.test(issue)) return failure('Enter the issue number of a submission.');
+      const challenge = await fetchJson(`challenges/${issue}.json`);
+      return { ok: true, matchId: issue, status: challenge ? 'completed' : 'unknown', result: challenge?.verdict };
+    }),
 
-      const redWrite = await writeRepoFile(
-        config,
-        redPath,
-        submission.warrior.source,
-        `feat(postal): submit warrior source ${submission.warrior.warriorId}`,
-        redExisting.sha || undefined
-      );
-      if (!redWrite.ok) return failure(redWrite.error);
+    /** Opens one round, checking both sources and the result. `battleId` is challenger.opponent.round. */
+    getReplay: reporting(async (battleId) => {
+      const id = parseBattleId(battleId);
+      if (!id) return failure('A battle ID looks like 42.17.1: challenger, opponent and round.');
+      if (!globalThis.crypto?.subtle) return failure('Battles can only be verified over HTTPS or on localhost.');
+      const challenge = await fetchJson(`challenges/${id.challenger}.json`);
+      const pairing = challenge?.pairings.find((entry) => entry.opponent.issue === id.opponent);
+      if (!pairing) return failure(`No battle found between submissions ${id.challenger} and ${id.opponent}.`);
+      const contenders = await Promise.all([challenge.warrior, pairing.opponent].map(fetchContender));
+      const opened = openRound(challenge, id.opponent, id.round, ...contenders);
+      return opened.ok ? { ok: true, matchId: battleId, player: opened.player } : opened;
+    }),
 
-      const jsonWrite = await writeRepoFile(
-        config,
-        jsonPath,
-        JSON.stringify(submission, null, 2),
-        `feat(postal): submit warrior manifest ${submission.warrior.warriorId}`,
-        jsonExisting.sha || undefined
-      );
-      if (!jsonWrite.ok) return failure(jsonWrite.error);
-
+    /** Finds how two warriors on the hill fared, from the first one's side. */
+    getPairing: reporting(async (first, second) => {
+      const records = await Promise.all([first, second].map((issue) => fetchJson(`challenges/${issue}.json`)));
+      const found = findPairing(new Map([[first, records[0]], [second, records[1]]]), first, second);
+      if (!found) return failure('Those two have not fought each other.');
+      const { W, L, D } = countResults(found.pairing.results);
       return {
         ok: true,
-        submissionId: submission.submissionId,
-        paths: [redPath, jsonPath]
+        challenger: found.challenge.warrior.issue,
+        opponent: found.pairing.opponent.issue,
+        rounds: found.pairing.results.length,
+        wins: found.flipped ? L : W,
+        losses: found.flipped ? W : L,
+        draws: D
       };
-    },
+    }),
 
-    async requestMatch(spec) {
-      const config = readConfig();
-      if (!config) return failure('Postal mode not configured. Set token/repo settings first.');
-
-      const validation = validateMatchSpec(spec);
-      if (!validation.ok) return { ok: false, errors: validation.errors };
-      const rulesError = rankedRulesError(spec);
-      if (rulesError) return failure(rulesError);
-
-      const queuePath = 'ladder/match-queue.json';
-      const queueExisting = await readRepoFile(config, queuePath);
-      if (!queueExisting.ok) return failure(queueExisting.error);
-
-      const queue = queueExisting.exists ? JSON.parse(queueExisting.content) : { pending: [] };
-      queue.pending = Array.isArray(queue.pending) ? queue.pending : [];
-      const policy = await loadPostalPolicy(config);
-
-      if (queue.pending.length >= policy.maxQueueSize) {
-        return failure(`Queue is full (maxQueueSize=${policy.maxQueueSize}). Try later.`);
-      }
-
-      const nowTs = Number.isFinite(Date.parse(spec.requestedAt)) ? Date.parse(spec.requestedAt) : Date.now();
-      const oneDayMs = 24 * 60 * 60 * 1000;
-      const recentByRequester = queue.pending.filter((entry) => {
-        if (entry.requestedBy !== spec.requestedBy) return false;
-        const ts = Number.isFinite(Date.parse(entry.requestedAt)) ? Date.parse(entry.requestedAt) : 0;
-        return nowTs - ts <= oneDayMs;
-      }).length;
-      if (recentByRequester >= policy.maxPendingPerRequesterDay) {
-        return failure(
-          `Requester pending cap hit (${recentByRequester}/${policy.maxPendingPerRequesterDay} in last 24h).`
-        );
-      }
-
-      const pinnedA = await pinWarrior(config, spec.warriorARef);
-      if (!pinnedA.ok) return failure(pinnedA.error);
-      const pinnedB = await pinWarrior(config, spec.warriorBRef);
-      if (!pinnedB.ok) return failure(pinnedB.error);
-
-      queue.pending.push({ ...spec, warriorARef: pinnedA.ref, warriorBRef: pinnedB.ref });
-
-      const queueWrite = await writeRepoFile(
-        config,
-        queuePath,
-        JSON.stringify(queue, null, 2),
-        `feat(postal): enqueue match ${spec.matchId}`,
-        queueExisting.sha || undefined
-      );
-      if (!queueWrite.ok) return failure(queueWrite.error);
-
-      const dispatch = await dispatchPostalWorkflow(config);
-      if (!dispatch.ok) {
-        return failure(`Match queued but workflow dispatch failed: ${dispatch.error}`);
-      }
-
-      return { ok: true, matchId: spec.matchId, status: 'queued' };
-    },
-
-    async getMatchStatus(matchId) {
-      const config = readConfig();
-      if (!config) return failure('Postal mode not configured. Set token/repo settings first.');
-
-      const resultPath = `results/matches/${matchId}.json`;
-      const result = await readRepoFile(config, resultPath);
-      if (!result.ok) return failure(result.error);
-      if (result.exists) {
-        const parsed = JSON.parse(result.content);
-        return { ok: true, matchId, status: parsed.status, errors: parsed.errors, result: parsed };
-      }
-
-      const queue = await readRepoFile(config, 'ladder/match-queue.json');
-      if (!queue.ok) return failure(queue.error);
-      if (queue.exists) {
-        const parsed = JSON.parse(queue.content);
-        const pending = Array.isArray(parsed.pending) && parsed.pending.some((entry) => entry.matchId === matchId);
-        if (pending) return { ok: true, matchId, status: 'queued' };
-      }
-
-      return { ok: true, matchId, status: 'unknown' };
-    },
-
-    async getReplay(matchId) {
-      const config = readConfig();
-      if (!config) return failure('Postal mode not configured. Set token/repo settings first.');
-      const replay = await readRepoFile(config, `replays/${matchId}.json`);
-      if (!replay.ok) return failure(replay.error);
-      if (!replay.exists) return failure('Replay not found.');
-      const result = await readRepoFile(config, `results/matches/${matchId}.json`);
-      if (!result.ok) return failure(result.error);
-      if (!result.exists) return failure('Match result not found, so the replay cannot be verified.');
-      const opened = await openReplay(JSON.parse(replay.content), JSON.parse(result.content));
-      return opened.ok ? { ok: true, matchId, player: opened.player } : opened;
-    },
-
-    async getLeaderboard() {
-      const config = readConfig();
-      if (!config) return failure('Postal mode not configured. Set token/repo settings first.');
-      const leaderboard = await readRepoFile(config, 'ladder/current.json');
-      if (!leaderboard.ok) return failure(leaderboard.error);
-      if (!leaderboard.exists) return failure('Leaderboard not found.');
-      return { ok: true, leaderboard: JSON.parse(leaderboard.content) };
-    }
+    getLeaderboard: reporting(async () => {
+      const hill = await fetchJson('hill.json');
+      return { ok: true, leaderboard: hill ?? { entries: [] } };
+    })
   };
 }

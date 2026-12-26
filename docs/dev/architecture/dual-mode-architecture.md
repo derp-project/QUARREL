@@ -32,10 +32,11 @@ The frontend consumes a mode adapter with these capabilities:
 
 ## Postal Mode (Primary)
 Execution path:
-- User submits warrior via GitHub-backed workflow
-- CI validates/assembles/runs matches
-- Artifacts/results become canonical replay + ranking inputs
-- UI polls GitHub-backed status and presents ladder/replay
+- Player submits a warrior by opening a GitHub issue
+- A workflow plays it against everyone on the hill and pushes the results
+- The page reads the hill and re-runs any battle to verify it
+
+See [ADR 0002](./adr/0002-postal-hill-and-issue-intake.md).
 
 Strengths:
 - Zero always-on backend requirement
@@ -64,8 +65,6 @@ Tradeoffs:
 
 ## Risks and Objections (Speak Now)
 - GitHub rate limits and Actions concurrency can bottleneck Postal Mode.
-- GitHub artifact retention policy can break long-term replay availability.
-- Auth strategy must be chosen early (GitHub App vs OAuth) to avoid churn.
 - If contracts are not locked early, dual-mode parity will drift.
 - Ladder integrity needs strict version pinning of simulator/runtime in CI.
 

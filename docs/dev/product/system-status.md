@@ -3,14 +3,14 @@
 Audience: players, admins, and developers.
 Purpose: describe what QUARREL supports right now after the MVP and what should still be treated as alpha or future work.
 
-Status date: 2026-05-23.
+Status date: 2026-12-26.
 
 ## Supported Modes
 
 | Mode | Status | Best use | Authority model | Main limits |
 | --- | --- | --- | --- | --- |
 | Local | Supported for local play/dev | Fast warrior iteration, deterministic replay, UI smoke testing | Browser-local simulation only | Not ranked; replay cache is local to the session. |
-| Postal | Primary ranked alpha path | Asynchronous playtests and GitHub-backed ladder operations | Canonical GitHub workflows publish results/replays | Requires repo write token during alpha; queue/workflow latency is expected. |
+| Postal | Built, not yet run on GitHub | Ranked play for a place on the hill | A GitHub workflow referees and publishes every battle | Replies take minutes; needs a GitHub account to submit. |
 | Live | Alpha-gated | Low-latency API/worker experiments | Live API + worker process | Disabled by default; file-backed datastore; no production auth yet. |
 
 ## Product Surfaces That Work Now
@@ -21,18 +21,15 @@ Status date: 2026-05-23.
 - Compile/play deterministic local matches.
 - Scrub replay frames and inspect memory ownership/writes.
 - Copy a share link for local warrior source and settings.
-- Submit warriors and queue matches in Postal mode when GitHub config is valid.
-- Check Postal status, load Postal replays, and load Postal leaderboard snapshots.
+- Submit warriors to the hill through a GitHub issue, with no token.
+- See the hill, and re-run and verify any round played on it.
 - Run Live alpha locally when the server, worker, and alpha flag are enabled.
 
 ## Postal Known Limits
-- The browser currently stores Postal config in localStorage keys documented in `docs/dev/product/config-reference.md`.
-- The temporary alpha path uses a GitHub token with repository contents write access. Treat that token like a password.
-- Queue and result latency depends on GitHub Actions schedule, workflow dispatch, and repository permissions.
-- The UI does not yet expose workflow logs or artifact pagination.
-- OAuth/GitHub App auth is documented as the preferred direction but not wired into the MVP UI.
-- Replays are re-run rather than stored turn by turn, so one recorded by an older `simulatorVersion` can only be played if the current simulator still produces the same battle.
-- Ranked matches always use the `koth-94nop` rules (8000 cells, 80,000 cycles). Each pairing is a single battle at one starting distance, so results are noisier than on a hill that plays many rounds.
+- It has been tested against a stand-in for GitHub, not the real service.
+- Results take up to five minutes to appear because GitHub caches them.
+- Battles recorded by an older `simulatorVersion` play only if the current simulator gives the same result.
+- Several accounts can cooperate; see the [trust model](../../admin/security/postal-auth-trust-model.md#known-weak-spots).
 
 ## Live Alpha Known Limits
 - Live is visible in the mode selector but disabled until `quarrel.live.alpha` is set to `1`.
@@ -47,11 +44,11 @@ Status date: 2026-05-23.
 - Production build: `npm run build`.
 - Static output: `dist/`.
 - Intended static hosting targets include Apache/nginx or GitHub Pages after build.
-- CI/CD for broader deployment is not finalized beyond the Postal GitHub Actions workflows.
+- The `Pages` workflow publishes `main` to GitHub Pages.
 
 ## Tests And Confidence
 - Main test command: `npm test`.
-- Coverage includes contracts, mode adapters, policy reading, replay integrity/indexing, warrior library, share links, parser/assembler, and deterministic traces.
+- Coverage includes contracts, mode adapters, the Postal referee from issue to reply, replay integrity, warrior library, share links, parser/assembler, and deterministic traces.
 - `npm test` uses a temporary Live datastore, so `live-data/` is left alone.
 - `icws-94` behavior is checked against battles recorded from pMARS 0.9.5.
 

@@ -1,24 +1,18 @@
-import fs from 'node:fs';
-import path from 'node:path';
-
-const ROOT = process.cwd();
-const POLICY_PATH = path.join(ROOT, 'ladder', 'policy.json');
+import { readJson } from './files.mjs';
 
 const DEFAULT_POLICY = Object.freeze({
+  hillSize: 20,
+  roundsPerPairing: 100,
   maxWarriorSourceBytes: 20000,
-  maxWarriorsPerOwner: 12,
-  maxQueueSize: 500,
-  maxScheduledMatchesPerRun: 20,
-  maxPendingPerRequesterDay: 25
+  maxWarriorsPerOwner: 3,
+  maxSubmissionsPerOwnerDay: 5
 });
 
-export function readPostalPolicy() {
-  if (!fs.existsSync(POLICY_PATH)) {
-    return { ...DEFAULT_POLICY };
+/** Reads the hill's limits. These come from the code branch, not the one holding results. */
+export function readPostalPolicy(file) {
+  const policy = { ...DEFAULT_POLICY, ...readJson(file, {}) };
+  for (const key of Object.keys(DEFAULT_POLICY)) {
+    if (!Number.isInteger(policy[key]) || policy[key] < 1) throw new Error(`${file}: ${key} must be a positive integer.`);
   }
-  const parsed = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8'));
-  return {
-    ...DEFAULT_POLICY,
-    ...parsed
-  };
+  return policy;
 }

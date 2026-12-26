@@ -8,7 +8,7 @@ import {
 import { rankedRulesError } from '../simulator/rulesets.js';
 import { SIMULATOR_VERSION } from '../simulator/types.js';
 import { loadLiveDb, saveLiveDb } from './datastore.js';
-import { recordMatch, sha256Hex } from '../../scripts/postal/lib/replay-integrity.mjs';
+import { recordMatch, sha256Hex } from './recordMatch.js';
 
 const MAX_JOB_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 15_000;

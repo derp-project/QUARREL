@@ -1,86 +1,25 @@
-# QUARREL GitHub Ops Bootstrap
+# Set Up The Hill On GitHub
 
-This guide covers how to stand up and operate QUARREL's GitHub-driven Postal mode, including early manual equivalents.
+Audience: whoever runs the repository.
 
-## 1) Repository Baseline
-Required paths in default branch:
-- `warriors/`
-- `results/matches/`
-- `results/runs/`
-- `replays/`
-- `ladder/` (`current.json`, `match-queue.json`, `policy.json`, `seasons/`)
+## First-Time Setup
+1. Make the repository public. Players read results from it without logging in, and Actions minutes are free.
+2. If it isn't the repository in `POSTAL_HOME` (`src/modes/adapters/postalAdapter.js`), change that.
+3. **Settings > Actions > General**: allow Actions. Under "Workflow permissions", read-only is enough, because each workflow asks for what it needs.
+4. **Settings > Pages**: set the source to "GitHub Actions".
+5. Create a label called `warrior`. It is only for your filters; the referee recognizes submissions by their form.
+6. Protect `main`: require pull requests and the `CI` checks. The referee never writes there.
+7. Don't put rules on `ladder` that block `github-actions[bot]` from pushing. Blocking force pushes and deletion is fine.
 
-Required workflows:
-- `.github/workflows/postal-validate-warriors.yml`
-- `.github/workflows/postal-run-matches.yml`
+The first submission creates the `ladder` branch.
 
-## 2) Branch Protection (Recommended)
-Apply to default branch:
-- Require pull request reviews for direct human edits to rules/workflows.
-- Require status checks to pass before merge:
-  - `Postal Validate Warriors`
-- Restrict force-pushes.
+## Check It Works
+Submit a warrior yourself, then confirm that:
+- the issue form opened with the source filled in
+- the `Postal` workflow ran, replied and closed the issue
+- the warrior appears on the `Postal` tab after about five minutes
 
-Note:
-- The `postal-run-matches` workflow commits machine-generated artifacts to default branch.
-- Ensure this bot-driven write path is permitted.
+## Everyday Operation
+There is nothing to do. The workflow runs when a submission is opened, and hourly to catch anything left behind. GitHub turns off scheduled runs after 60 days without repository activity; submissions still trigger runs, and you can turn the schedule back on from the Actions tab.
 
-## 3) Actions Permissions
-Repository settings:
-- Actions: enabled for this repository.
-- Workflow permissions: `Read and write permissions` (needed for result commits).
-- Allow GitHub Actions to create and approve pull requests only if you plan to move result commits into PR-based automation later.
-
-## 4) Scheduled Operations
-`postal-run-matches` currently does:
-1. schedule matches (`postal:schedule-matches`)
-2. run queued matches (`postal:run-matches`)
-3. snapshot seasonal ladder (`postal:snapshot-season`)
-4. upload artifacts
-5. commit result changes
-
-If a player's commit lands first, the job restarts from the new branch tip (up to five attempts).
-Each pairing is ranked once per version of the two warriors' source.
-
-Tune cadence via workflow `schedule` and policy settings in `ladder/policy.json`.
-
-## 5) Policy Controls
-`ladder/policy.json` drives abuse/throughput controls:
-- `maxWarriorSourceBytes`
-- `maxWarriorsPerOwner`
-- `maxQueueSize`
-- `maxScheduledMatchesPerRun`
-- `maxPendingPerRequesterDay`
-
-Adjust conservatively during alpha; observe queue metrics before increasing.
-
-## 6) Manual Early-Phase Equivalent
-If workflows are unavailable, run locally and push artifacts:
-1. `npm run postal:validate-warriors`
-2. `npm run postal:schedule-matches`
-3. `npm run postal:run-matches`
-4. `npm run postal:snapshot-season`
-5. Commit and push `results/`, `replays/`, `ladder/`
-
-This is sufficient for initial playtests with trusted participants.
-
-## 7) Incident and Rollback
-If Postal operations regress:
-1. Disable workflow schedule temporarily.
-2. Preserve current artifacts (`results`, `replays`, `ladder`).
-3. Run manual process on known-good branch.
-4. Re-enable schedule after fix + one successful dry run.
-
-Use:
-- `docs/admin/operations/observability.md`
-- `docs/admin/operations/playtest-checklist.md`
-- `docs/admin/operations/troubleshooting.md`
-- `docs/admin/governance/live-alpha-rollback.md`
-
-## 8) Playtest Session Run Sheet
-Use `docs/admin/operations/playtest-checklist.md` for each session:
-- workflow run IDs
-- queue depth before/after
-- number of matches processed
-- user-reported issues
-- manual fallback notes
+Limits are in `ladder/policy.json` on `main`; see the [config reference](../../dev/product/config-reference.md).

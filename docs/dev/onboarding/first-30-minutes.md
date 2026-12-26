@@ -43,7 +43,7 @@ Start with these files:
 - `src/main.js`: UI composition and event wiring.
 - `src/modes/adapters/index.js`: available modes and feature flags.
 - `src/modes/adapters/localAdapter.js`: browser-local deterministic execution.
-- `src/modes/adapters/postalAdapter.js`: GitHub-backed Postal integration.
+- `src/modes/adapters/postalAdapter.js`: the hill's reader and submission links.
 - `src/modes/adapters/liveAdapter.js`: Live alpha client adapter.
 - `src/mars-vm/trace.js` and `src/mars-vm/vm.js`: deterministic match execution.
 - `src/contracts/v1/validators.js`: payload validation and contract guardrails.
@@ -62,9 +62,9 @@ Opcode/ruleset path (high-signal for simulator work):
 
 ## 15-20 Minutes: Understand Operations
 Postal mode:
-- Browser writes warrior files and queue entries through GitHub Contents API.
-- `.github/workflows/postal-run-matches.yml` schedules, runs, snapshots, uploads, and commits authoritative results.
-- `ladder/policy.json` controls throughput and abuse limits.
+- Players submit warriors as GitHub issues; the browser only reads results.
+- `.github/workflows/postal.yml` runs `scripts/postal/process-submissions.mjs`, which plays each one against the hill, pushes the results to the `ladder` branch and replies.
+- `ladder/policy.json` holds the hill's limits.
 
 Live alpha:
 - `npm run live:init` initializes `live-data/`.
@@ -97,7 +97,6 @@ Before handing off:
 4. If a test must target a specific datastore path, set `QUARREL_LIVE_DATA_DIR` explicitly before running it.
 
 ## Common First-Hour Snags
-- If Postal returns `Postal mode not configured`, save token/repo settings in `Postal Controls` first.
 - If Live appears as `Live (coming soon)`, enable `Live Alpha Enabled` and save Live config, then refresh if needed.
 - Tests default to a temporary live-data directory via `tests/setup.mjs`, so committed `live-data/` files should remain unchanged.
 - If a docs page uses a QU* acronym, look for the plain-language label nearby. Acronyms are flavor, not required protocol knowledge.

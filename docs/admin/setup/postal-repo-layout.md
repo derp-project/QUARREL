@@ -1,41 +1,6 @@
-# Postal Repository Layout (MVP)
+# Postal Repository Layout
 
-Status: accepted target layout for Sprint 5.
+Code and results live on separate branches.
 
-## Top-Level Directories
-- `warriors/`
-  - Canonical warrior manifests and source snapshots by user/warrior ID.
-- `results/`
-  - Match outputs and machine-readable adjudication artifacts.
-- `ladder/`
-  - Current leaderboard snapshots and season metadata.
-- `replays/`
-  - Replay index and one small replay per match: warriors, settings, seed and a hash to verify the re-run.
-
-## Proposed Structure
-```
-warriors/
-  <owner-login>/
-    <warrior-id>.red
-    <warrior-id>.json
-
-results/
-  matches/
-    <match-id>.json
-  runs/
-    <workflow-run-id>.json
-
-ladder/
-  current.json
-  seasons/
-    <season-id>.json
-
-replays/
-  index.json
-  <match-id>.json
-```
-
-## Notes
-- `*.json` files must conform to v1 contracts where applicable.
-- Replay durability may initially point at workflow artifacts, then mirror to durable paths.
-- Result files are append-only records; leaderboard snapshots are derived views.
+- `main` holds the app, the referee (`scripts/postal/`), the workflows, and the hill's limits (`ladder/policy.json`).
+- `ladder` holds only results, and only the referee writes to it. Its files are described in [ADR 0002](../../dev/architecture/adr/0002-postal-hill-and-issue-intake.md#data-on-the-ladder-branch).

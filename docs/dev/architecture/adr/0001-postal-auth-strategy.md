@@ -1,7 +1,7 @@
 # ADR 0001 - Postal Authentication Strategy
 
 Date: 2026-05-23
-Status: Accepted
+Status: Superseded by [ADR 0002](./0002-postal-hill-and-issue-intake.md)
 
 ## Context
 QUARREL Postal mode needs to act on GitHub resources while keeping user trust high and infrastructure low. We need:

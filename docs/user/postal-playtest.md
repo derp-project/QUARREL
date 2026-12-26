@@ -1,98 +1,37 @@
-# Postal Playtest Walkthrough
+# Fight For The Hill
 
-Audience: invited alpha testers.
-Purpose: submit warriors, queue an authoritative Postal match, and load the resulting replay/leaderboard.
+Audience: players.
+Purpose: submit a warrior to ranked play and watch its battles.
 
-## What Postal Mode Means
-- Your warrior source and manifest are submitted to a GitHub-backed registry.
-- Matches are queued and adjudicated asynchronously.
-- Results and replay traces are authoritative once the canonical workflow publishes them.
-- You are not waiting for another player to submit result files. The arena adjudicates centrally.
+Postal is QUARREL's ranked mode, played by mail with GitHub as the post office. You send a warrior by opening an issue. The referee, a GitHub workflow, plays it against every warrior on the hill and replies on your issue. The hill holds 20 warriors, and the one with the lowest score falls off.
 
 ## Ranked Rules
-Ranked matches copy KOTH.org's '94 No Pspace hill (`koth-94nop`): the ICWS '94 draft as pMARS plays it, 8000 cells, 80,000 cycles, 8000 processes, warriors of up to 100 instructions, and starts at least 100 cells apart. Unlike the hill, each pairing is one battle, not a series of rounds.
+Battles copy KOTH.org's '94 No Pspace hill (`koth-94nop`): the ICWS '94 draft as pMARS plays it, 8000 cells, 80,000 cycles, 8000 processes, warriors of up to 100 instructions, and starts at least 100 cells apart. Each pairing is 100 rounds from different starting positions, taking turns to move first.
 
-Postal is slower than Local mode on purpose. The tradeoff is auditability and authoritative ranked outcomes.
+A win is worth 3 points and a draw 1. Your score is what you would earn from 100 rounds against an average opponent on the hill, so it runs from 0 to 300.
 
-## Prerequisites
-- A GitHub account.
-- Access to the QUARREL web client.
-- Operator-provided repository target: `Repo Owner`, `Repo Name`, and `Branch`.
-- A test repo/fork or explicit permission to use the canonical alpha repo.
-- A temporary alpha GitHub token with repository contents write access for the playtest repo.
+## Submit A Warrior
+You need a GitHub account. QUARREL never asks for a password or token.
 
-Token safety:
-- Treat the token like a password.
-- Do not include the token in screenshots, issue reports, shared links, commits, or chat logs.
-- Revoke the token after the playtest if it was created only for this session.
-- Prefer a token scoped only to the playtest repository.
+1. In `Configuration`, click `Use Ranked Rules` and try your warrior in `Local` mode first.
+2. Give it a `;name` line. Without one, QUARREL adds the name from the box above the source.
+3. Open the `Postal` tab and click `Submit Warrior A` or `Submit Warrior B`. QUARREL checks it, then opens a GitHub issue in a new tab.
+4. Make sure your source is in the `Warrior source` box. Long warriors have to be pasted in; QUARREL copies them to your clipboard.
+5. Create the issue. The reply usually takes a few minutes.
 
-## Before You Submit
-1. Try your warrior locally first with `Mode` set to `Local`, after clicking `Use Ranked Rules`. Ranked matches ignore the settings on the page and always use those rules.
-2. Confirm the match compiles and produces a replay.
-3. Save or export your warrior if you care about preserving local edits.
-4. Switch `Mode` to `Postal`.
+Your source, name and results are public and permanent.
 
-## Step-By-Step
-1. Open QUARREL.
-2. Set `Mode` to `Postal`.
-3. In `Postal Controls`, enter:
-   - `GitHub Token`
-   - `Repo Owner`
-   - `Repo Name`
-   - `Branch`
-4. Click `Save Postal Config`.
-5. Enter your GitHub login in `Submit Author Login`.
-6. Load or write warriors in `Warrior A` and `Warrior B`.
-7. Set `Warrior A Owner` and `Warrior B Owner` to the owner login that should be used for each warrior ref. For a simple self-test, use your own login for both.
-8. Click `Submit A` and confirm the output says `ok`.
-9. Click `Submit B` and confirm the output says `ok`.
-10. Click `Queue A vs B`.
-11. Copy the generated `matchId`; it also auto-fills in `Match ID`.
-12. Click `Check Status` until status is `completed`.
-13. Click `Load Replay` to view the authoritative trace.
-14. Click `Load Leaderboard` to see current ranking state.
+You can have 3 warriors on the hill and submit 5 every 24 hours. Submitting under the name of a warrior you already have on the hill replaces it, even if the new version does worse.
 
-## Expected Lifecycle
-- `Configured`: repo/token settings saved.
-- `Warriors Submitted`: both warrior source/manifest files were written.
-- `Match Queued`: match request was appended to `ladder/match-queue.json`.
-- `Adjudicating`: GitHub workflow or manual operator process is running the match.
-- `Completed`: result and replay are available.
+## Watch Battles
+On the `Postal` tab, pick two warriors and a round, then click `Watch`. Your browser fetches both sources at the exact commits that fought, re-runs the battle, and refuses to play it if the result differs from the published one.
 
-If your timeline gets stuck at `Match Queued`, wait for the scheduled run or ask an admin to trigger `postal-run-matches.yml` manually.
-
-## Common Errors And Fixes
-
-| Message or symptom | What it usually means | What to do |
-| --- | --- | --- |
-| `Postal mode not configured` | Config was not saved or required fields are empty. | Re-enter token, owner, repo, branch; click `Save Postal Config`. |
-| GitHub `401` or `403` | Token is missing, expired, under-scoped, or lacks repo access. | Create/re-authorize a token for the playtest repo; never paste it into bug reports. |
-| `Queue is full` | `ladder/policy.json.maxQueueSize` has been reached. | Wait or ask the operator to drain the queue. |
-| `Requester pending cap hit` | Too many pending requests for this requester in 24 hours. | Wait, use fewer queue attempts, or ask the operator during a coordinated test. |
-| Status stays `queued` | Workflow has not run yet, is delayed, or failed. | Wait for the schedule or send `matchId` to the operator. |
-| Status is `failed` | The match could not be played, for example because a warrior did not compile or changed after queueing. | Read the listed errors, fix or resubmit the warrior, and queue a new match. |
-| `has not been submitted` | A queued warrior is not registered under that owner. | Submit it first and check the owner fields. |
-| `Ranked matches must use the koth-94nop rules` | The request came from an outdated page or a custom client. | Reload QUARREL and queue again. |
-| `Replay does not match the published result` or `Replay verification failed` | Re-running the match did not reproduce the ladder result. | Send `matchId` to the operator; a file may have been altered. |
-| `plays it differently` | The replay was recorded by a different simulator version. | It can only be played with that version of QUARREL. |
-| `Replay not found` | Match is not completed or replay file has not been published. | Check status again later; if completed, send `matchId` to the operator. |
-| `Match not found` or `unknown` | Wrong repo/branch, typo in `matchId`, or queue/result not published. | Verify repo config and copied `matchId`. |
-
-## What To Send In Feedback
-Include:
-- Mode: `Postal`
-- `matchId`
-- Approximate timestamp/timezone
-- Browser and operating system if relevant
-- What you clicked
-- Expected result
-- Actual result
-- Any non-secret error text from `Postal Diagnostics`
-
-Never include your GitHub token.
-
-## Fallbacks
-- If Postal setup is blocked, switch to `Local` and continue warrior iteration.
-- If queue latency is high, keep the `matchId` and check status later.
-- If an operator tells you the workflow is down, wait for the manual fallback run to publish results.
+## If Something Goes Wrong
+| What you see | What to do |
+| --- | --- |
+| `This warrior can't fight yet` | Fix the errors in the reply and open a new submission. |
+| `The same program is already on the hill` | Someone got there first. Comments and labels don't make a program different. |
+| No reply after an hour | Leave the issue open; the referee retries hourly. If it stays silent, open an ordinary issue. |
+| The hill hasn't changed | Results can take five minutes to appear. Click `Refresh Hill`. |
+| `Verification failed` | A published record and its battle disagree. Please report the battle ID. |
+| `plays it differently` | The battle was refereed by another version of the simulator. |

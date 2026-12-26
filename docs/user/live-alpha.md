@@ -19,7 +19,7 @@ Use Live only when:
 
 ## Enable Live In The Browser
 1. Open QUARREL.
-2. In `Postal Controls`, set `Live Base URL` to the operator-provided value, for example `http://127.0.0.1:8787` for local alpha.
+2. On the `Postal` tab, open `Advanced` and set `Live Base URL` to the operator-provided value, for example `http://127.0.0.1:8787` for local alpha.
 3. Set `Live Alpha Enabled` to `Enabled`.
 4. Click `Save Live Config`.
 5. Refresh the page if `Mode` still shows `Live (coming soon)`.

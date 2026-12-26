@@ -31,7 +31,7 @@ Current docs now use these exact visible labels where task instructions depend o
 - `Delete`
 - `Export .red`
 - `Import .red`
-- `Postal Controls`
+- `The Hill`
 - `GitHub Token`
 - `Repo Owner`
 - `Repo Name`
@@ -42,7 +42,7 @@ Current docs now use these exact visible labels where task instructions depend o
 - `Warrior A Owner`
 - `Warrior B Owner`
 - `Match ID`
-- `Save Postal Config`
+- `Submit Warrior A`
 - `Save Live Config`
 - `Submit A`
 - `Submit B`
@@ -61,11 +61,11 @@ Current docs now use these exact visible labels where task instructions depend o
 - `Frame`
 
 ## Behavior Match
-- Postal docs match current GitHub Contents API behavior: warrior source/manifests are written under `warriors/<owner>/`, queue is `ladder/match-queue.json`, results are read from `results/matches/`, replays from `replays/`, and leaderboard from `ladder/current.json`.
+- Postal docs match ADR 0002: submissions are issues, results are on the `ladder` branch, and the page never writes.
 - Postal troubleshooting uses current user-facing errors from `postalAdapter.js` and policy constraints from `ladder/policy.json`.
 - Live docs match the alpha gate: `quarrel.live.alpha` must be `1`, and `Live` remains disabled by default in `MODE_FLAGS`.
 - Live docs match current endpoints: `/api/live/health`, `/api/live/warriors`, `/api/live/matches`, `/api/live/matches/<matchId>`, `/api/live/replays/<matchId>`, `/api/live/leaderboard`, and optional `/api/live/jobs/process-one`.
-- Admin docs match current workflow names: `Postal Validate Warriors` and `Postal Run Matches`.
+- Admin docs match current workflow names: `Postal`, `Pages` and `CI`.
 
 ## Remaining Drift Risks
 - UI copy lives inline in `src/main.js`; docs can drift if labels change without a docs update.

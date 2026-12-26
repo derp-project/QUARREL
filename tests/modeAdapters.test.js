@@ -29,10 +29,3 @@ test('mode flags enforce Postal enabled and Live disabled baseline', () => {
   assert.equal(MODE_FLAGS.postal.enabled, true);
   assert.equal(MODE_FLAGS.live.enabled, false);
 });
-
-test('postal adapter reports missing configuration outside configured browser context', async () => {
-  const adapters = createModeAdapters();
-  const response = await adapters.postal.getLeaderboard();
-  assert.equal(response.ok, false);
-  assert.ok(response.errors[0].includes('not configured'));
-});

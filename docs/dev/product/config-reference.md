@@ -5,48 +5,44 @@ Purpose: collect the current policy files, browser config keys, feature flags, a
 
 ## Postal Browser Config
 
-The Postal adapter reads these browser localStorage keys:
-
-| Key | UI field | Required | Default | Notes |
-| --- | --- | --- | --- | --- |
-| `quarrel.postal.token` | `GitHub Token` | Yes | none | Temporary alpha token used for GitHub Contents API writes and workflow dispatch. |
-| `quarrel.postal.repoOwner` | `Repo Owner` | Yes | none | Owner or org of the canonical/test repo. |
-| `quarrel.postal.repoName` | `Repo Name` | Yes | none | Repository name only, not `owner/repo`. |
-| `quarrel.postal.branch` | `Branch` | No | `main` | Branch used for reads, writes, and workflow dispatch. |
-
-Safety notes:
-- Use a test repo or fork for playtests unless the operator explicitly directs testers to the canonical repo.
-- Treat the token like a password; do not paste it into issue reports, screenshots, commits, or shared links.
-- Prefer the narrowest GitHub token scope that can read/write repository contents and dispatch workflows for the playtest repo.
-
-## Postal Policy File
-
-Source of truth: `ladder/policy.json`.
-
-| Field | Current value | Used by | Meaning |
+| Key | UI field | Default | Notes |
 | --- | --- | --- | --- |
-| `maxWarriorSourceBytes` | `20000` | `postal:validate-warriors` | Maximum `.red` source size per warrior. |
-| `maxWarriorsPerOwner` | `12` | `postal:validate-warriors` | Maximum warrior manifests per owner login. |
-| `maxQueueSize` | `500` | Postal browser adapter, scheduler | Maximum pending queue entries before new queue requests are rejected. |
-| `maxScheduledMatchesPerRun` | `20` | `postal:schedule-matches` | Default scheduled round-robin candidate budget per scheduler run. |
-| `maxPendingPerRequesterDay` | `25` | Postal browser adapter | Per-requester pending match cap over the last 24 hours. |
+| `quarrel.postal.repoOwner` | `Repo Owner` | `POSTAL_HOME.owner` | Set both to use a fork that runs its own hill. |
+| `quarrel.postal.repoName` | `Repo Name` | `POSTAL_HOME.repo` | |
 
-Match rules are not a policy setting. Postal and Live both require `RANKED_RULESET` in `src/simulator/rulesets.js`. `MATCH_LIMITS` in `src/simulator/limits.js` caps what Local play and replays can use.
+Postal stores no credentials. The page deletes `quarrel.postal.token`, which earlier versions saved.
 
-Related environment variables:
-- `POSTAL_SCHEDULER_POLICY`: scheduler policy name; currently `round_robin_sample`.
-- `POSTAL_SCHEDULER_BUDGET`: override scheduler budget; defaults to `maxScheduledMatchesPerRun`.
-- `POSTAL_MATCH_BUDGET`: max queued matches processed by `postal:run-matches`; defaults to `50`.
+## Hill Limits
 
-## Postal Workflows
+Source of truth: `ladder/policy.json` on `main`, read by `scripts/postal/lib/policy.mjs`.
 
-Source of truth: `.github/workflows/`.
+| Field | Value | Meaning |
+| --- | --- | --- |
+| `hillSize` | `20` | Warriors on the hill. |
+| `roundsPerPairing` | `100` | Rounds against each opponent. Applies to new challenges only. |
+| `maxWarriorSourceBytes` | `20000` | Largest source accepted. The page has its own copy of this limit in `postalAdapter.js`. |
+| `maxWarriorsPerOwner` | `3` | Warriors one account can have on the hill. |
+| `maxSubmissionsPerOwnerDay` | `5` | Accepted submissions per account in 24 hours. Rejected ones don't count. |
 
-| Workflow | Triggers | Permissions | Purpose |
+Match rules are not a policy setting. Postal and Live both use `RANKED_RULESET` in `src/simulator/rulesets.js`. `MATCH_LIMITS` in `src/simulator/limits.js` caps what Local play and replays can use.
+
+## Postal Environment Variables
+
+GitHub Actions sets `GITHUB_TOKEN` (from the workflow), `GITHUB_REPOSITORY`, `GITHUB_API_URL`, `GITHUB_SERVER_URL`, `GITHUB_REF_NAME` and `RUNNER_TEMP`. These are for tests and forks:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `POSTAL_REMOTE` | The repository | Git remote that holds the results. |
+| `POSTAL_LADDER_BRANCH` | `ladder` | Branch that holds the results. The page always reads `ladder`. |
+| `POSTAL_POLICY_FILE` | `ladder/policy.json` | Limits to use. |
+
+## Workflows
+
+| Workflow | Runs on | Can write | Purpose |
 | --- | --- | --- | --- |
-| `postal-validate-warriors.yml` | pull request path filters, manual dispatch | `contents: read` | Validate warrior manifests and source files. |
-| `postal-run-matches.yml` | manual dispatch, 30-minute cron, selected pushes | `contents: write` | Schedule matches, run queued matches, snapshot season, upload artifacts, commit results. |
-| `ci.yml` | pull requests, pushes to `main` | `contents: read` | Run `npm test` and `npm run build`. |
+| `postal.yml` | New submissions, hourly, by hand | Contents, issues, Actions | Referee every open submission. |
+| `pages.yml` | Pushes to `main`, by hand | Pages | Test, build and publish the app. |
+| `ci.yml` | Pull requests, pushes to `main` | Nothing | Run `npm test` and `npm run build`. |
 
 ## Live Browser Config
 
@@ -69,7 +65,7 @@ Live is intentionally alpha-gated. Keep `MODE_FLAGS.live.enabled` false by defau
 | `LIVE_RATE_LIMIT_MAX_REQ` | `120` | `src/live/server.js` | Max requests per IP per window. |
 | `LIVE_ENABLE_PROCESS_ENDPOINT` | disabled | `src/live/server.js` | Enables `/api/live/jobs/process-one`; useful only for local alpha convenience. |
 | `LIVE_WORKER_MAX_JOBS` | `20` | `scripts/live/worker.mjs` | Max jobs processed per worker invocation. |
-| `GITHUB_SHA` | forty zeroes fallback | Postal/Live result generation | Commit provenance in generated results when running under GitHub Actions or equivalent. |
+| `GITHUB_SHA` | forty zeroes fallback | Live result generation | Commit provenance in generated results. |
 
 ## Live Data Files
 

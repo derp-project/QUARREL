@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { recordMatch, sha256Hex } from '../scripts/postal/lib/replay-integrity.mjs';
+import { recordMatch, sha256Hex } from '../src/live/recordMatch.js';
 import { createMatchPlayer } from '../src/mars-vm/player.js';
 import { runMatch } from '../src/mars-vm/trace.js';
 import { openReplay } from '../src/replay/replay.js';

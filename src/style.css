@@ -636,25 +636,43 @@ button:hover,
   gap: 0.44rem;
 }
 
-.postal-timeline {
-  margin: 0;
-  padding-left: 1rem;
-  display: grid;
-  gap: 0.2rem;
+.postal-grid > button {
+  align-self: end;
 }
 
-.postal-timeline li {
+.hill-scroll {
+  overflow-x: auto;
+}
+
+.hill-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+}
+
+.hill-table th,
+.hill-table td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.hill-table th {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.postal-advanced {
+  display: grid;
+  gap: 0.44rem;
+}
+
+.postal-advanced summary {
   color: var(--muted);
   font-size: 0.8rem;
-}
-
-.postal-timeline li.done {
-  color: var(--accent-2);
-}
-
-.postal-timeline li.active {
-  color: var(--accent);
-  font-weight: 600;
+  cursor: pointer;
 }
 
 .memory-grid {

@@ -3,21 +3,17 @@
 Audience: players, admins, and developers.
 Purpose: centralize mode-specific constraints and planned improvements.
 
-Status date: 2026-05-24.
+Status date: 2026-12-26.
 
 ## Postal Mode
 
 ### Current Limitations
-- Uses temporary token-based browser auth configuration during alpha.
-- Queue latency depends on GitHub Actions schedule, dispatch load, and repository permissions.
-- UI does not yet deep-link workflow logs, run traces, or artifact pagination.
-- Replay/leaderboard retrieval is eventually consistent, not immediate.
+See [system status](../../product/system-status.md#postal-known-limits).
 
 ### Planned Work
-- Replace temporary token flow with OAuth/GitHub App strategy.
-- Add richer in-UI status telemetry for match queue and replay availability.
-- Introduce explicit correlation surfaces for submitted warriors, match ids, and adjudication outcomes.
-- Add tighter anti-tamper verification UX messaging around replay hash/provenance checks.
+- Trial run on the real repository.
+- Links that open a specific battle, so replies can point to them.
+- A tool to replay the whole hill after a simulator change.
 
 ## Live Alpha Mode
 
@@ -34,6 +30,5 @@ Status date: 2026-05-24.
 - Harden deployment defaults and provide immutable config baselines.
 
 ## Documentation Follow-Ups
-- Re-run docs QA after Postal auth migration lands.
 - Update user/admin onboarding once Live mode exits alpha gate.
 - Keep `docs/dev/product/system-status.md` and `docs/dev/product/feature-coverage-matrix.md` synchronized with implementation changes.

@@ -1,14 +1,14 @@
 import crypto from 'node:crypto';
-import { startMatch } from '../../../src/mars-vm/trace.js';
-import { REPLAY_FORMAT, transcribeMatch, winnerOf } from '../../../src/replay/replay.js';
-import { SIMULATOR_VERSION } from '../../../src/simulator/types.js';
+import { startMatch } from '../mars-vm/trace.js';
+import { REPLAY_FORMAT, transcribeMatch, winnerOf } from '../replay/replay.js';
+import { SIMULATOR_VERSION } from '../simulator/types.js';
 
 export function sha256Hex(text) {
   return crypto.createHash('sha256').update(text).digest('hex');
 }
 
 /**
- * Plays a ranked match and builds its replay. Shared by the Postal runner and the Live service.
+ * Plays a ranked match for the Live service and builds its replay.
  * Warrior sources are embedded because players can overwrite them after the match.
  * @param {object} spec Valid MatchSpec
  * @param {{ name: string, source: string }[]} warriors Sources pinned by the spec, A then B

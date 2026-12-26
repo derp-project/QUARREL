@@ -1,187 +1,213 @@
-// Runs the real Postal scripts against a throwaway repository layout.
+// Runs the real Postal script against a stand-in for the GitHub API and a real git remote.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { validateMatchResult } from '../src/contracts/v1/validators.js';
-import { openReplay } from '../src/replay/replay.js';
-import { RANKED_RULESET, rankedRulesError } from '../src/simulator/rulesets.js';
-import { sha256Hex } from '../scripts/postal/lib/replay-integrity.mjs';
+import { execFile, execFileSync } from 'node:child_process';
+import { createPostalAdapter } from '../src/modes/adapters/postalAdapter.js';
 
-const SCRIPTS = path.resolve('scripts/postal');
-const NOW = '2026-05-23T12:00:00.000Z';
-const DWARF = 'ADD #4, 3\nMOV 2, @2\nJMP -2\nDAT #0, #0';
+const SCRIPT = path.resolve('scripts/postal/process-submissions.mjs');
+const DWARF = ';name Dwarf\nADD #4, 3\nMOV 2, @2\nJMP -2\nDAT #0, #0';
+// Four cells long, so the Dwarf, which bombs every fourth cell, always hits it.
+const TARGET = ';name Target\nJMP 1\nJMP 1\nJMP 1\nJMP -3';
+const IMP = ';name Imp\nMOV 0, 1';
+const ALICE = { id: 1, login: 'alice', type: 'User' };
+const BOB = { id: 2, login: 'bob', type: 'User' };
+const CAROL = { id: 3, login: 'Carol-C', type: 'User' };
 
-function makeRepo(t) {
+const asForm = (source) => `### Warrior source\n\n\`\`\`text\n${source}\n\`\`\`\n`;
+
+async function makePostal(t, policy = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'quarrel-postal-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const file = (name) => path.join(root, name);
-  const repo = {
-    exists: (name) => fs.existsSync(file(name)),
-    text: (name) => fs.readFileSync(file(name), 'utf8'),
-    read: (name) => JSON.parse(repo.text(name)),
-    write(name, content) {
-      fs.mkdirSync(path.dirname(file(name)), { recursive: true });
-      fs.writeFileSync(file(name), typeof content === 'string' ? content : JSON.stringify(content));
+  const remote = path.join(root, 'remote.git');
+  execFileSync('git', ['init', '--quiet', '--bare', remote]);
+  const policyFile = path.join(root, 'policy.json');
+  fs.writeFileSync(policyFile, JSON.stringify({ roundsPerPairing: 4, ...policy }));
+
+  const issues = [];
+  const state = { failComments: false, beforePush: null };
+  const server = http.createServer((request, response) => {
+    let body = '';
+    request.on('data', (chunk) => (body += chunk));
+    request.on('end', () => {
+      const url = new URL(request.url, 'http://localhost');
+      const reply = (status, value) => {
+        response.writeHead(status, { 'Content-Type': 'application/json' });
+        response.end(JSON.stringify(value));
+      };
+      if (request.method === 'GET' && url.pathname === '/repos/o/r/issues') {
+        return reply(200, url.searchParams.get('page') === '1' ? issues.filter((issue) => issue.state === 'open') : []);
+      }
+      const [, number, comments] = /^\/repos\/o\/r\/issues\/(\d+)(\/comments)?$/.exec(url.pathname) ?? [];
+      const issue = issues.find((entry) => entry.number === Number(number));
+      if (!issue || (comments && state.failComments)) return reply(500, { message: 'broken' });
+      if (comments) issue.replies.push(JSON.parse(body).body);
+      else Object.assign(issue, JSON.parse(body));
+      return reply(200, {});
+    });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => {
+    server.close();
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  const git = (...args) => execFileSync('git', ['--git-dir', remote, ...args], { encoding: 'utf8', stdio: 'pipe' });
+  const postal = {
+    state,
+    git,
+    show: (name) => git('show', `ladder:${name}`),
+    read: (name) => JSON.parse(postal.show(name)),
+    open(user, body, extra = {}) {
+      const issue = { number: issues.length + 1, state: 'open', title: 'x', user, body, replies: [], ...extra };
+      issues.push(issue);
+      return issue;
     },
-    run: (script) => execFileSync(process.execPath, [path.join(SCRIPTS, `${script}.mjs`)], { cwd: root, encoding: 'utf8', stdio: 'pipe' }),
-    validate: () => spawnSync(process.execPath, [path.join(SCRIPTS, 'validate-warriors.mjs')], { cwd: root, encoding: 'utf8' }),
-    addWarrior(login, warriorId, source, overrides = {}) {
-      repo.write(`warriors/${login}/${warriorId}.red`, source);
-      repo.write(`warriors/${login}/${warriorId}.json`, {
-        contractVersion: 'v1',
-        submissionId: `sub_${warriorId}`,
-        createdAt: NOW,
-        author: { provider: 'github', login: overrides.login ?? login, id: 1 },
-        warrior: { warriorId, name: warriorId, source, sourceSha256: overrides.sha ?? sha256Hex(source), rulesetVersion: RANKED_RULESET.id },
-        provenance: { repository: 'a/b', ref: 'refs/heads/main', commitSha: '0'.repeat(40) }
-      });
-    },
-    enqueue: (...specs) => repo.write('ladder/match-queue.json', { pending: specs })
+    run: () =>
+      new Promise((resolve) => {
+        const env = {
+          ...process.env,
+          GITHUB_API_URL: `http://127.0.0.1:${server.address().port}`,
+          GITHUB_REPOSITORY: 'o/r',
+          GITHUB_TOKEN: 'secret-token',
+          POSTAL_REMOTE: remote,
+          POSTAL_POLICY_FILE: policyFile
+        };
+        execFile(process.execPath, [SCRIPT], { env }, (error, stdout, stderr) => resolve({ code: error?.code ?? 0, stdout, stderr }));
+      }),
+    standings: () => postal.read('hill.json').entries.map((entry) => `${entry.ownerLogin}/${entry.warriorId}`)
   };
-  return repo;
+  return postal;
 }
 
-function spec(matchId, a, b, overrides = {}) {
-  const ref = ([ownerLogin, warriorId, source]) => ({ ownerLogin, warriorId, sourceSha256: sha256Hex(source) });
-  return {
-    contractVersion: 'v1',
-    matchId,
-    mode: 'postal',
-    requestedBy: 'alice',
-    requestedAt: NOW,
-    rulesetVersion: RANKED_RULESET.id,
-    seed: 1,
-    settings: { ...RANKED_RULESET.settings },
-    warriorARef: ref(a),
-    warriorBRef: ref(b),
-    ...overrides
+/** Serves the bare remote to the browser's adapter as raw.githubusercontent.com would. */
+function browseRemote(t, postal) {
+  const realFetch = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = realFetch;
+  });
+  globalThis.fetch = async (url) => {
+    const [, , , ref, ...file] = new URL(url).pathname.split('/').map(decodeURIComponent);
+    try {
+      return new Response(postal.git('show', `${ref}:${file.join('/')}`));
+    } catch {
+      return new Response('', { status: 404 });
+    }
   };
+  return createPostalAdapter();
 }
 
-test('a first match on an empty ladder is adjudicated, ranked and replayable', async (t) => {
-  const repo = makeRepo(t);
-  repo.addWarrior('alice', 'dwarf', DWARF);
-  // Four cells long, so the Dwarf, which bombs every fourth cell, always hits it.
-  const idle = 'JMP 1\nJMP 1\nJMP 1\nJMP -3';
-  repo.addWarrior('bob', 'idle', idle);
-  repo.enqueue(spec('m1', ['alice', 'dwarf', DWARF], ['bob', 'idle', idle]));
-  repo.run('run-matches');
+test('submissions fight for the hill, get replies, and every round can be re-run in the browser', async (t) => {
+  const postal = await makePostal(t);
+  const dwarf = postal.open(ALICE, asForm(DWARF));
+  const target = postal.open(BOB, asForm(TARGET));
+  const bug = postal.open(CAROL, 'The page is blank.');
+  const { code, stderr } = await postal.run();
+  assert.equal(code, 0, stderr);
 
-  const result = repo.read('results/matches/m1.json');
-  assert.deepEqual(validateMatchResult(result), { ok: true, errors: [] });
-  assert.equal(result.winner, 'A');
-  assert.deepEqual((await openReplay(repo.read('replays/m1.json'), result)).errors, []);
-  assert.deepEqual(
-    repo.read('ladder/current.json').entries.map((entry) => [entry.rank, entry.warriorId, entry.rating]),
-    [[1, 'dwarf', 1012], [2, 'idle', 988]]
-  );
+  assert.deepEqual(postal.standings(), ['alice/dwarf', 'bob/target']);
+  const [first] = postal.read('hill.json').entries;
+  assert.deepEqual([first.rank, first.score, first.wins, first.losses, first.draws], [1, 300, 4, 0, 0]);
+  assert.deepEqual([dwarf.state, target.state, bug.state], ['closed', 'closed', 'open']);
+  assert.match(dwarf.replies[0], /#1 of 1/);
+  assert.match(target.replies[0], /#2 of 2.*\n[^]*alice\/dwarf` \| 0 \| 4 \| 0/);
+  assert.deepEqual(bug.replies, []);
+  assert.match(postal.git('log', '--format=%an', 'ladder'), /^(github-actions\[bot\]\n)+$/);
+
+  const adapter = browseRemote(t, postal);
+  assert.equal((await adapter.getLeaderboard()).leaderboard.entries.length, 2);
+  const pairing = await adapter.getPairing(1, 2);
+  assert.deepEqual([pairing.challenger, pairing.wins, pairing.losses], [2, 4, 0]);
+  // Rounds take turns at who moves first.
+  assert.deepEqual((await adapter.getReplay('2.1.1')).player.names, ['Target', 'Dwarf']);
+  assert.deepEqual((await adapter.getReplay('2.1.2')).player.names, ['Dwarf', 'Target']);
+  assert.match((await adapter.getReplay('2.1.5')).errors[0], /has 4 rounds/);
+  assert.match((await adapter.getReplay('1.2.1')).errors[0], /No battle found/);
 });
 
-test('a full-length match produces a small replay that verifies', async (t) => {
-  const repo = makeRepo(t);
-  const load = (name) => fs.readFileSync(path.resolve('tests/fixtures/warriors', `${name}.red`), 'utf8');
-  const a = ['alice', 'photocopier', load('photocopier')];
-  const b = ['bob', 'lookout', load('lookout')];
-  repo.addWarrior(...a);
-  repo.addWarrior(...b);
-  repo.enqueue(spec('standard', a, b));
-  repo.run('run-matches');
+test('a newcomer pushes off the lowest warrior, and loses ties', async (t) => {
+  const postal = await makePostal(t, { hillSize: 2 });
+  postal.open(ALICE, asForm(DWARF));
+  postal.open(BOB, asForm(TARGET));
+  const idle = postal.open(CAROL, asForm(';name Idle\nJMP 1\nJMP 1\nJMP 1\nJMP 1\nJMP -4'));
+  assert.equal((await postal.run()).code, 0);
+  // Idle and Target both lose every round to the Dwarf and draw with each other.
+  assert.deepEqual(postal.standings(), ['alice/dwarf', 'bob/target']);
+  assert.match(idle.replies[0], /wasn't enough/);
 
-  const result = repo.read('results/matches/standard.json');
-  assert.equal(result.status, 'completed', result.errors?.join('; '));
-  assert.ok(repo.text('replays/standard.json').length < 20_000);
-  // Resubmitting a warrior must not affect replays of earlier matches.
-  repo.addWarrior('alice', 'photocopier', 'JMP 0');
-  const opened = await openReplay(repo.read('replays/standard.json'), result);
-  assert.deepEqual(opened.errors, []);
-  assert.equal(opened.player.lastFrame, result.cycles);
+  const second = postal.open(CAROL, asForm(';name Dwarf Two\nJMP 2\nDAT #0, #0\nADD #4, -1\nMOV -2, @-2\nJMP -2'));
+  assert.equal((await postal.run()).code, 0);
+  assert.ok(postal.standings().includes('Carol-C/dwarf-two'));
+  assert.match(second.replies[0], /pushed off `bob\/target`/);
 });
 
-test('bad requests fail individually and do not block the queue', (t) => {
-  const repo = makeRepo(t);
-  const good = ['alice', 'dwarf', DWARF];
-  const broken = ['bob', 'broken', 'NOT REDCODE'];
-  repo.addWarrior(...good);
-  repo.addWarrior(...broken);
-  const long = ['bob', 'long', 'FOR 101\nDAT 0, 0\nROF'];
-  repo.addWarrior(...long);
-  repo.enqueue(
-    null,
-    spec('../../escape', good, good),
-    spec('uncompilable', good, broken),
-    spec('missing', good, ['bob', 'ghost', 'x']),
-    spec('stale', good, ['bob', 'broken', 'an older version']),
-    spec('small', good, good, { settings: { ...RANKED_RULESET.settings, coreSize: 800 } }),
-    spec('unnamed', good, good, { rulesetVersion: 'mvp-1' }),
-    spec('long', good, long),
-    spec('fine', good, good)
-  );
-  repo.run('run-matches');
+test('a new version replaces the old one but leaves its battles watchable', async (t) => {
+  const postal = await makePostal(t);
+  postal.open(ALICE, asForm(DWARF));
+  postal.open(BOB, asForm(TARGET));
+  postal.open(ALICE, asForm(DWARF.replace('ADD', 'NOP\nADD')));
+  assert.equal((await postal.run()).code, 0);
+  assert.deepEqual(postal.read('hill.json').entries.map((entry) => entry.issue).sort(), [2, 3]);
+  assert.deepEqual(postal.read('challenges/3.json').pairings.map((pairing) => pairing.opponent.issue), [2]);
+  const opened = await browseRemote(t, postal).getReplay('2.1.1');
+  assert.deepEqual(opened.errors, undefined);
+});
 
-  assert.deepEqual(repo.read('ladder/match-queue.json').pending, []);
-  for (const [id, message] of [['uncompilable', /Unknown opcode/], ['missing', /not registered/], ['stale', /changed after/], ['small', /coreSize is 800/], ['unnamed', /rulesetVersion is mvp-1/], ['long', /the limit is 100/]]) {
-    const result = repo.read(`results/matches/${id}.json`);
-    assert.equal(validateMatchResult(result).ok, true);
-    assert.equal(result.status, 'failed');
-    assert.match(result.errors[0], message);
+test('bad submissions are explained and never reach the ladder branch', async (t) => {
+  const postal = await makePostal(t, { maxWarriorsPerOwner: 1, maxSubmissionsPerOwnerDay: 2 });
+  postal.open(ALICE, asForm(DWARF));
+  const cases = [
+    [postal.open(BOB, asForm(';name Bad\nNOT REDCODE @everyone')), /Unknown opcode/],
+    [postal.open(BOB, asForm('MOV 0, 1')), /Add a line such as ";name/],
+    [postal.open(BOB, asForm(';name Long\nFOR 101\nDAT 0, 0\nROF')), /the limit is 100/],
+    [postal.open(BOB, asForm(`;name Big\nMOV 0, 1\n${';'.repeat(20000)}`)), /the limit is 20000/],
+    [postal.open(BOB, asForm(DWARF.replace('Dwarf', 'Mine ; honest'))), /already on the hill as alice\/dwarf/],
+    [postal.open({ id: 9, login: 'some[bot]', type: 'Bot' }, asForm(IMP)), /Only personal/],
+    [postal.open(ALICE, asForm(IMP)), /already have 1 warriors on the hill \(dwarf\)/],
+    [postal.open(ALICE, asForm(DWARF.replace('ADD', 'NOP\nADD'))), /#1 of 1/],
+    [postal.open(ALICE, asForm(DWARF)), /2 warriors in 24 hours/]
+  ];
+  const { code, stderr } = await postal.run();
+  assert.equal(code, 0, stderr);
+  for (const [issue, expected] of cases) {
+    assert.equal(issue.state, 'closed');
+    assert.equal(issue.replies.length, 1);
+    assert.match(issue.replies[0], expected);
   }
-  assert.equal(repo.read('results/matches/fine.json').status, 'completed');
+  assert.deepEqual(postal.git('ls-tree', '-r', '--name-only', 'ladder', 'submissions/').trim().split('\n'), [
+    'submissions/1.json',
+    'submissions/9.json'
+  ]);
 });
 
-test('a repeated match ID neither replaces a result nor counts twice', (t) => {
-  const repo = makeRepo(t);
-  const a = ['alice', 'dwarf', DWARF];
-  const b = ['bob', 'idle', 'JMP 0'];
-  repo.addWarrior(...a);
-  repo.addWarrior(...b);
-  repo.enqueue(spec('m1', a, b));
-  repo.run('run-matches');
-  const before = [repo.text('results/matches/m1.json'), repo.text('ladder/current.json')];
-  repo.enqueue(spec('m1', b, a));
-  repo.run('run-matches');
-  assert.deepEqual([repo.text('results/matches/m1.json'), repo.text('ladder/current.json')], before);
+test('a reply that failed is sent by the next run without fighting again', async (t) => {
+  const postal = await makePostal(t);
+  const issue = postal.open(ALICE, asForm(DWARF));
+  postal.state.failComments = true;
+  const failed = await postal.run();
+  assert.equal(failed.code, 1);
+  assert.doesNotMatch(failed.stdout + failed.stderr, /secret-token/);
+  const tip = postal.git('rev-parse', 'ladder');
+
+  postal.state.failComments = false;
+  assert.equal((await postal.run()).code, 0);
+  assert.equal(issue.replies.length, 1);
+  assert.equal(issue.state, 'closed');
+  assert.equal(postal.git('rev-parse', 'ladder'), tip);
 });
 
-test('the scheduler plays each pairing once per source version', (t) => {
-  const repo = makeRepo(t);
-  repo.addWarrior('alice', 'dwarf', DWARF);
-  repo.addWarrior('bob', 'idle', 'JMP 0');
-  repo.addWarrior('carol', 'imp', 'MOV 0, 1');
-  const cycle = () => {
-    repo.run('schedule-matches');
-    repo.run('run-matches');
-    repo.run('snapshot-season');
-    return repo.read('ladder/current.json').entries.reduce((sum, entry) => sum + entry.matchesPlayed, 0) / 2;
-  };
-  assert.equal(cycle(), 3);
-  assert.equal(cycle(), 3);
-  assert.equal(repo.read('ladder/seasons/index.json').items.length, 1);
-
-  repo.addWarrior('bob', 'idle', 'JMP 0, 1');
-  assert.equal(cycle(), 5);
-  assert.equal(repo.read('ladder/seasons/index.json').items.length, 2);
-});
-
-test('validation catches tampered, misfiled and malformed warriors; the scheduler skips them', (t) => {
-  const repo = makeRepo(t);
-  repo.addWarrior('alice', 'dwarf', DWARF);
-  repo.addWarrior('bob', 'idle', 'JMP 0');
-  assert.equal(repo.validate().status, 0);
-
-  repo.addWarrior('mallory', 'tampered', 'JMP 0', { sha: 'a'.repeat(64) });
-  repo.addWarrior('mallory', 'impostor', 'JMP 0', { login: 'alice' });
-  repo.write('warriors/mallory/garbage.json', '{nope');
-  const { status, stderr } = repo.validate();
-  assert.equal(status, 1);
-  assert.match(stderr, /sourceSha256 does not match/);
-  assert.match(stderr, /manifest belongs at/);
-  assert.match(stderr, /invalid JSON/);
-
-  repo.run('schedule-matches');
-  const { pending } = repo.read('ladder/match-queue.json');
-  assert.equal(pending.length, 1);
-  assert.equal(rankedRulesError(pending[0]), null);
+test('a run that died after admitting a warrior resumes with the same seed and source', async (t) => {
+  const postal = await makePostal(t);
+  const issue = postal.open(ALICE, asForm(DWARF));
+  assert.equal((await postal.run()).code, 0);
+  // Rewind to just after the warrior was committed, and edit the issue as a player might.
+  postal.git('update-ref', 'refs/heads/ladder', 'ladder~1');
+  const { seed, sourceSha256 } = postal.read('submissions/1.json');
+  Object.assign(issue, { state: 'open', body: asForm(IMP) });
+  assert.equal((await postal.run()).code, 0);
+  const challenge = postal.read('challenges/1.json');
+  assert.equal(challenge.seed, seed);
+  assert.equal(challenge.warrior.sourceSha256, sourceSha256);
 });

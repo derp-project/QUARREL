@@ -10,7 +10,7 @@ No HP bars. No loot crates. Just hostile instructions in a round room.
 - **Determinism first**: same warriors + same settings + same seed => same result.
 - **Authoritative ranked outcomes**: Postal and Live ranked paths are adjudicated centrally.
 - **Dual mode product**:
-  - **Postal** (primary): asynchronous GitHub-driven ladder flow.
+  - **Postal** (primary): a king-of-the-hill ladder refereed by GitHub Actions.
   - **Live** (alpha): API + worker pipeline behind feature flag.
 
 ## Quick Start (Local Dev)
@@ -22,11 +22,8 @@ Build/test:
 - `npm test`
 - `npm run build`
 
-## Postal Ops Commands
-- `npm run postal:validate-warriors`
-- `npm run postal:schedule-matches`
-- `npm run postal:run-matches`
-- `npm run postal:snapshot-season`
+## The Hill
+Ranked play runs on GitHub itself. Players send warriors in as issues, a GitHub workflow referees them against the 20 warriors on the hill, and anyone can re-run any battle to check it. [How to play](./docs/user/postal-playtest.md) | [How it works](./docs/dev/architecture/adr/0002-postal-hill-and-issue-intake.md) | [Run your own](./docs/admin/setup/github-ops-bootstrap.md)
 
 ## Live Alpha Commands
 - `npm run live:init`

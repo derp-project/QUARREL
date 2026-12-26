@@ -59,3 +59,7 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 
 ## 2026-12-26 - Whole-Core Arena
 - Described the core map and close-up, which replace the paged grid and Overview window.
+
+## 2026-12-26 - The Hill
+- Replaced the token, match queue and ratings docs with issue submissions and a 20-warrior hill (ADR 0002, superseding ADR 0001).
+- Documented the `ladder` branch, the `Postal` and `Pages` workflows, and the new limits.

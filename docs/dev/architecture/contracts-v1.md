@@ -1,5 +1,7 @@
 # QUARREL Contracts v1
 
+These payloads are used by Live mode. Postal records are described in [ADR 0002](./adr/0002-postal-hill-and-issue-intake.md#data-on-the-ladder-branch).
+
 Status: frozen for Sprint 4 foundation work.
 
 ## Versioning Rules

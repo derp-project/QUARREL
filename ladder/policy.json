@@ -1,7 +1,7 @@
 {
+  "hillSize": 20,
+  "roundsPerPairing": 100,
   "maxWarriorSourceBytes": 20000,
-  "maxWarriorsPerOwner": 12,
-  "maxQueueSize": 500,
-  "maxScheduledMatchesPerRun": 20,
-  "maxPendingPerRequesterDay": 25
+  "maxWarriorsPerOwner": 3,
+  "maxSubmissionsPerOwnerDay": 5
 }

@@ -9,18 +9,17 @@ function withProgram(name, source, coreSize, options) {
   return assembleProgram(name, parsed, coreSize, options);
 }
 
-function compileMatch(warriorA, warriorB, settings, seed = 0) {
+function resolveOptions(settings) {
   const coreSize = settings?.coreSize ?? DEFAULT_SETTINGS.coreSize;
   const instructionSet = normalizeInstructionSet(settings?.instructionSet);
   const instructionProfile = normalizeInstructionProfile(settings?.instructionProfile, instructionSet);
-  const startPolicy = normalizeStartPolicy(settings?.startPolicy);
   const maxCycles = settings?.maxCycles ?? DEFAULT_SETTINGS.maxCycles;
   const maxLength = settings?.maxLength ?? Math.floor(coreSize / 2);
-  // The constants a standard pMARS build defines, except PSPACESIZE.
-  const options = {
+  return {
     instructionSet,
     instructionProfile,
     maxLength,
+    // The constants a standard pMARS build defines, except PSPACESIZE.
     predefined: {
       CORESIZE: coreSize,
       WARRIORS: 2,
@@ -33,16 +32,21 @@ function compileMatch(warriorA, warriorB, settings, seed = 0) {
       VERSION: 95
     }
   };
-  const compiledA = withProgram(warriorA.name, warriorA.source, coreSize, options);
-  const compiledB = withProgram(warriorB.name, warriorB.source, coreSize, options);
-  const errors = [
-    ...compiledA.errors.map((message) => `[${warriorA.name}] ${message}`),
-    ...compiledB.errors.map((message) => `[${warriorB.name}] ${message}`)
-  ];
+}
 
+/** Assembles one warrior as it would be for a match with these settings. */
+export function compileWarrior({ name, source }, settings) {
+  const options = resolveOptions(settings);
+  return withProgram(name, source, options.predefined.CORESIZE, options);
+}
+
+function compileMatch(warriorA, warriorB, settings, seed = 0) {
+  const { instructionSet, instructionProfile } = resolveOptions(settings);
+  const startPolicy = normalizeStartPolicy(settings?.startPolicy);
+  const programs = [warriorA, warriorB].map((warrior) => compileWarrior(warrior, settings));
   return {
-    errors,
-    programs: [compiledA, compiledB],
+    errors: programs.flatMap(({ name, errors }) => errors.map((message) => `[${name}] ${message}`)),
+    programs,
     settings: { ...settings, seed, instructionSet, instructionProfile, startPolicy }
   };
 }

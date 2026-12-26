@@ -3,62 +3,19 @@
 Audience: admins and developers supporting alpha testers.
 Purpose: turn common QUARREL failures into quick next actions.
 
-## Auth Or GitHub Token Failure
-Symptoms:
-- Postal action returns `Postal mode not configured`.
-- GitHub API returns `401`, `403`, or `Resource not accessible by integration`.
-- Tester cannot submit warrior or queue match.
+## A Submission Gets No Reply
+1. Is the `Postal` workflow enabled, and did it run? If not, run it from the Actions tab.
+2. Does the issue contain the heading `### Warrior source`? Without it, the referee treats it as an ordinary issue.
+3. Does the log show `#<issue> failed`? That submission stays open and is retried hourly. Common causes:
+   - A push to `ladder` was refused. Check the rules on that branch.
+   - Someone else changed `ladder` during the battles. The next run starts from the new state.
+   - `No record of submission X playing submission Y`: `hill.json` was edited to include warriors that never fought.
+   - A warrior on the hill no longer assembles after a simulator change. Remove it, or start a new hill.
 
-Decision tree:
-1. Did the tester click `Save Postal Config` after entering token/repo/branch?
-2. Does `Repo Owner` contain only the owner/org and `Repo Name` contain only the repo name?
-3. Does the token have write access to repository contents for the target repo/branch?
-4. Does branch protection allow the token or GitHub Actions path being used?
-5. If workflow dispatch fails but queue write succeeds, manually dispatch `postal-run-matches.yml` or use the manual fallback.
-
-Do not ask testers to paste tokens into bug reports.
-
-## Queue Failure
-Symptoms:
-- `Queue is full`.
-- `Requester pending cap hit`.
-- Status stays `queued` longer than expected.
-
-Decision tree:
-1. Check `ladder/match-queue.json.pending.length`.
-2. Compare queue depth with `ladder/policy.json.maxQueueSize`.
-3. For requester caps, check recent pending entries by `requestedBy` over the last 24 hours.
-4. Check `Postal Run Matches` workflow status.
-5. If workflow is failing, inspect logs for validation/execution errors.
-6. If workflow is healthy but cadence is too slow, temporarily reduce scheduler budget or run manual fallback.
-
-## Workflow Failure
-Symptoms:
-- GitHub Actions run fails.
-- No result commit appears after queue entries are added.
-- Artifacts are missing.
-
-Decision tree:
-1. Identify failing step: `Adjudicate and publish` (schedule, run, snapshot, commit, push) or artifact upload. A bad match does not fail the workflow; look for `status: "failed"` in `results/matches/<match-id>.json`.
-2. If install fails, check Node version and lockfile state.
-3. If validation fails, inspect warrior manifest/source and policy limits.
-4. If run fails, inspect missing warrior source, invalid `MatchSpec`, parser errors, or replay/result contract errors.
-5. If commit/push fails, check workflow `contents: write` permission and branch protection.
-6. If upload fails but commit succeeds, canonical repo replay files are still the durable tier.
-
-## Replay Failure
-Symptoms:
-- `Replay not found`.
-- Replay loads but integrity looks suspicious.
-- `Load Replay` fails after status says completed.
-
-Decision tree:
-1. Confirm `results/matches/<match-id>.json` exists.
-2. Confirm result `replayRef.storage.uri` points to `replays/<match-id>.json`.
-3. Confirm `replays/<match-id>.json` exists.
-4. Confirm `replays/index.json` has the match and matching `traceSha256`.
-5. A verification error means re-running the match did not reproduce the published result. Check the Git history of the replay and result files for edits, and compare `simulatorVersion` with the deployed app.
-6. If the replay file is missing but result exists, preserve evidence and rerun from a known-good queue/result state rather than hand-editing ranked data.
+## A Battle Won't Play
+1. `Verification failed`: compare `challenges/<issue>.json` with its Git history for edits.
+2. `plays it differently`: the battle predates a simulator change. Compare `simulatorVersion` with the deployed app.
+3. `is missing at commit`: the history of `ladder` was rewritten.
 
 ## Live Alpha Failure
 Symptoms:

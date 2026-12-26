@@ -6,7 +6,7 @@ Player-facing guides for learning, testing, and competing.
 - [Player Guide](../../PLAYER-README.md)
 - [Local Play](./local-play.md)
 - [Warrior Library And Sharing](./warrior-library-sharing.md)
-- [Postal Playtest](./postal-playtest.md)
+- [Fight For The Hill](./postal-playtest.md)
 - [Live Alpha](./live-alpha.md)
 
 ## Suggested Path
