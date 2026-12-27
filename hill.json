@@ -2,7 +2,7 @@
   "contractVersion": "v1",
   "ladderId": "postal-main",
   "rulesetVersion": "koth-94nop",
-  "updatedAt": "2026-12-27T01:06:10.267Z",
+  "updatedAt": "2026-12-27T01:14:32.180Z",
   "hillSize": 20,
   "entries": [
     {
@@ -15,11 +15,11 @@
       "sourceSha256": "1de62723d8363c05e9c9d3d88eba7c4a1ce66ecfaaa463d62b837f6afc914617",
       "path": "warriors/pgeorgopoulos/pan-fried-bandana-man.red",
       "commit": "bd62e31faa99610bcfdf83ebbc9105d309ea08f5",
-      "score": 191.88,
-      "wins": 412,
-      "losses": 89,
-      "draws": 299,
-      "age": 2
+      "score": 176.44,
+      "wins": 417,
+      "losses": 146,
+      "draws": 337,
+      "age": 3
     },
     {
       "rank": 2,
@@ -31,11 +31,11 @@
       "sourceSha256": "a562e6884fbe8f2b7f6a6f1d829781bcdb5440967592e9c6c9aed9d897f3613d",
       "path": "warriors/jpmasseo/xanatos.red",
       "commit": "330e6f3f7bc5811401ec32984f9c72bf3919dfb2",
-      "score": 177.38,
-      "wins": 315,
-      "losses": 11,
-      "draws": 474,
-      "age": 0
+      "score": 170.56,
+      "wins": 324,
+      "losses": 13,
+      "draws": 563,
+      "age": 1
     },
     {
       "rank": 3,
@@ -47,46 +47,14 @@
       "sourceSha256": "a39821b94d882cbcdd298a80e8b5ea32842abc1413e17ed9153b778be55db475",
       "path": "warriors/jpmasseo/gargoyle.red",
       "commit": "cad417974ca756ab41dacd29366fbd33f856a6ff",
-      "score": 171,
-      "wins": 307,
+      "score": 163.56,
+      "wins": 309,
       "losses": 46,
-      "draws": 447,
-      "age": 3
+      "draws": 545,
+      "age": 4
     },
     {
       "rank": 4,
-      "issue": 29,
-      "ownerId": 916540,
-      "ownerLogin": "jmasseo",
-      "warriorId": "paperpump",
-      "name": "PaperPump",
-      "sourceSha256": "d694e58c3b39858912816c504463da4ac5e779a7da8cd3f2609d9fa44bf55842",
-      "path": "warriors/jmasseo/paperpump.red",
-      "commit": "2456708faec958bcbaf5938bf3e2e1bfce9d247e",
-      "score": 161.38,
-      "wins": 268,
-      "losses": 45,
-      "draws": 487,
-      "age": 1
-    },
-    {
-      "rank": 5,
-      "issue": 24,
-      "ownerId": 24904422,
-      "ownerLogin": "pgeorgopoulos",
-      "warriorId": "big-baby-boy",
-      "name": "Big Baby Boy",
-      "sourceSha256": "b7d245e48c1c7440bbf27e41f1434ca97297739466dfe8793b8bb2f7a5f163b4",
-      "path": "warriors/pgeorgopoulos/big-baby-boy.red",
-      "commit": "e4b7d9b3f7bef4386fc4b202aad01907f94b74aa",
-      "score": 158.75,
-      "wins": 285,
-      "losses": 100,
-      "draws": 415,
-      "age": 5
-    },
-    {
-      "rank": 6,
       "issue": 26,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -95,14 +63,62 @@
       "sourceSha256": "9092971ed46b078801091a06478df5f77df981450b054123d40de438bf8e558f",
       "path": "warriors/scottvr/rubber-chicken.red",
       "commit": "8ad20d0389c9d95de31df0f4da22bab63c8ace3f",
-      "score": 158.13,
-      "wins": 305,
-      "losses": 145,
-      "draws": 350,
-      "age": 4
+      "score": 159.22,
+      "wins": 343,
+      "losses": 153,
+      "draws": 404,
+      "age": 5
+    },
+    {
+      "rank": 5,
+      "issue": 29,
+      "ownerId": 916540,
+      "ownerLogin": "jmasseo",
+      "warriorId": "paperpump",
+      "name": "PaperPump",
+      "sourceSha256": "d694e58c3b39858912816c504463da4ac5e779a7da8cd3f2609d9fa44bf55842",
+      "path": "warriors/jmasseo/paperpump.red",
+      "commit": "2456708faec958bcbaf5938bf3e2e1bfce9d247e",
+      "score": 155.33,
+      "wins": 272,
+      "losses": 46,
+      "draws": 582,
+      "age": 2
+    },
+    {
+      "rank": 6,
+      "issue": 24,
+      "ownerId": 24904422,
+      "ownerLogin": "pgeorgopoulos",
+      "warriorId": "big-baby-boy",
+      "name": "Big Baby Boy",
+      "sourceSha256": "b7d245e48c1c7440bbf27e41f1434ca97297739466dfe8793b8bb2f7a5f163b4",
+      "path": "warriors/pgeorgopoulos/big-baby-boy.red",
+      "commit": "e4b7d9b3f7bef4386fc4b202aad01907f94b74aa",
+      "score": 154.33,
+      "wins": 295,
+      "losses": 101,
+      "draws": 504,
+      "age": 6
     },
     {
       "rank": 7,
+      "issue": 31,
+      "ownerId": 916540,
+      "ownerLogin": "jmasseo",
+      "warriorId": "margin-one",
+      "name": "Margin One",
+      "sourceSha256": "95b549e3baeb019e16cc257063cf4ec07f65e19d2b96d85aa4b0638aff8f8924",
+      "path": "warriors/jmasseo/margin-one.red",
+      "commit": "dc8219e8fb7f718ed36533933b6e2f197b52f914",
+      "score": 153.22,
+      "wins": 297,
+      "losses": 115,
+      "draws": 488,
+      "age": 0
+    },
+    {
+      "rank": 8,
       "issue": 18,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -111,14 +127,14 @@
       "sourceSha256": "3ca411c399ea7696b6e3b9eeded14241fe544b23c4c9d919c4bd60de209bd62e",
       "path": "warriors/scottvr/agony-2-4b.red",
       "commit": "de679cf9c92b992d25668ba4954e955fc9118560",
-      "score": 115.25,
-      "wins": 259,
-      "losses": 396,
-      "draws": 145,
-      "age": 9
+      "score": 119.67,
+      "wins": 303,
+      "losses": 429,
+      "draws": 168,
+      "age": 10
     },
     {
-      "rank": 8,
+      "rank": 9,
       "issue": 1,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -127,14 +143,14 @@
       "sourceSha256": "eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3",
       "path": "warriors/scottvr/photocopier.red",
       "commit": "b5a920294f7709e89de6e4c7a651c4fad24205a4",
-      "score": 48.25,
-      "wins": 107,
-      "losses": 628,
-      "draws": 65,
-      "age": 12
+      "score": 44.11,
+      "wins": 110,
+      "losses": 723,
+      "draws": 67,
+      "age": 13
     },
     {
-      "rank": 9,
+      "rank": 10,
       "issue": 19,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -143,11 +159,11 @@
       "sourceSha256": "b472d01d2074843306b8a9d9da0f05173a42e9e3532b4c5aa6adc3c8366a4b91",
       "path": "warriors/scottvr/q-sable-bomber.red",
       "commit": "99da934ddf9db8f11a04130ca7ba0ebe6de72b43",
-      "score": 0.38,
+      "score": 0.33,
       "wins": 1,
-      "losses": 799,
+      "losses": 899,
       "draws": 0,
-      "age": 8
+      "age": 9
     }
   ]
 }
