@@ -1,0 +1,18 @@
+{
+  "issue": 29,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "paperpump",
+  "name": "PaperPump",
+  "sourceSha256": "d694e58c3b39858912816c504463da4ac5e779a7da8cd3f2609d9fa44bf55842",
+  "path": "warriors/jmasseo/paperpump.red",
+  "kills": [
+    {
+      "issue": 23,
+      "ownerLogin": "jmasseo",
+      "warriorId": "phase-407"
+    }
+  ],
+  "seed": 31318349,
+  "submittedAt": "2026-12-27T00:21:51.549Z"
+}
