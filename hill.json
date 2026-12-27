@@ -2,7 +2,7 @@
   "contractVersion": "v1",
   "ladderId": "postal-main",
   "rulesetVersion": "koth-94nop",
-  "updatedAt": "2026-12-27T00:19:05.769Z",
+  "updatedAt": "2026-12-27T00:22:15.877Z",
   "hillSize": 20,
   "entries": [
     {
@@ -15,11 +15,11 @@
       "sourceSha256": "1de62723d8363c05e9c9d3d88eba7c4a1ce66ecfaaa463d62b837f6afc914617",
       "path": "warriors/pgeorgopoulos/pan-fried-bandana-man.red",
       "commit": "bd62e31faa99610bcfdf83ebbc9105d309ea08f5",
-      "score": 229.29,
-      "wins": 490,
+      "score": 206.14,
+      "wins": 409,
       "losses": 75,
-      "draws": 135,
-      "age": 0
+      "draws": 216,
+      "age": 1
     },
     {
       "rank": 2,
@@ -31,30 +31,14 @@
       "sourceSha256": "a39821b94d882cbcdd298a80e8b5ea32842abc1413e17ed9153b778be55db475",
       "path": "warriors/jpmasseo/gargoyle.red",
       "commit": "cad417974ca756ab41dacd29366fbd33f856a6ff",
-      "score": 213.43,
-      "wins": 404,
-      "losses": 14,
-      "draws": 282,
-      "age": 1
+      "score": 184.71,
+      "wins": 304,
+      "losses": 15,
+      "draws": 381,
+      "age": 2
     },
     {
       "rank": 3,
-      "issue": 24,
-      "ownerId": 24904422,
-      "ownerLogin": "pgeorgopoulos",
-      "warriorId": "big-baby-boy",
-      "name": "Big Baby Boy",
-      "sourceSha256": "b7d245e48c1c7440bbf27e41f1434ca97297739466dfe8793b8bb2f7a5f163b4",
-      "path": "warriors/pgeorgopoulos/big-baby-boy.red",
-      "commit": "e4b7d9b3f7bef4386fc4b202aad01907f94b74aa",
-      "score": 195.86,
-      "wins": 383,
-      "losses": 95,
-      "draws": 222,
-      "age": 3
-    },
-    {
-      "rank": 4,
       "issue": 26,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -63,14 +47,46 @@
       "sourceSha256": "9092971ed46b078801091a06478df5f77df981450b054123d40de438bf8e558f",
       "path": "warriors/scottvr/rubber-chicken.red",
       "commit": "8ad20d0389c9d95de31df0f4da22bab63c8ace3f",
-      "score": 194.43,
-      "wins": 381,
-      "losses": 101,
-      "draws": 218,
-      "age": 2
+      "score": 171.29,
+      "wins": 304,
+      "losses": 109,
+      "draws": 287,
+      "age": 3
+    },
+    {
+      "rank": 4,
+      "issue": 29,
+      "ownerId": 916540,
+      "ownerLogin": "jmasseo",
+      "warriorId": "paperpump",
+      "name": "PaperPump",
+      "sourceSha256": "d694e58c3b39858912816c504463da4ac5e779a7da8cd3f2609d9fa44bf55842",
+      "path": "warriors/jmasseo/paperpump.red",
+      "commit": "2456708faec958bcbaf5938bf3e2e1bfce9d247e",
+      "score": 170,
+      "wins": 267,
+      "losses": 44,
+      "draws": 389,
+      "age": 0
     },
     {
       "rank": 5,
+      "issue": 24,
+      "ownerId": 24904422,
+      "ownerLogin": "pgeorgopoulos",
+      "warriorId": "big-baby-boy",
+      "name": "Big Baby Boy",
+      "sourceSha256": "b7d245e48c1c7440bbf27e41f1434ca97297739466dfe8793b8bb2f7a5f163b4",
+      "path": "warriors/pgeorgopoulos/big-baby-boy.red",
+      "commit": "e4b7d9b3f7bef4386fc4b202aad01907f94b74aa",
+      "score": 167.57,
+      "wins": 284,
+      "losses": 95,
+      "draws": 321,
+      "age": 4
+    },
+    {
+      "rank": 6,
       "issue": 18,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -79,27 +95,11 @@
       "sourceSha256": "3ca411c399ea7696b6e3b9eeded14241fe544b23c4c9d919c4bd60de209bd62e",
       "path": "warriors/scottvr/agony-2-4b.red",
       "commit": "de679cf9c92b992d25668ba4954e955fc9118560",
-      "score": 127.29,
-      "wins": 271,
-      "losses": 351,
-      "draws": 78,
-      "age": 7
-    },
-    {
-      "rank": 6,
-      "issue": 23,
-      "ownerId": 916540,
-      "ownerLogin": "jmasseo",
-      "warriorId": "phase-407",
-      "name": "Phase 407",
-      "sourceSha256": "f650e4bf9c73808cc80952398189f45e21156c04b5d4575e500e5a6212b64ed5",
-      "path": "warriors/jmasseo/phase-407.red",
-      "commit": "8de1a08c2d5b5760d934f402724043d90f822d51",
-      "score": 109.29,
-      "wins": 254,
-      "losses": 443,
-      "draws": 3,
-      "age": 4
+      "score": 127,
+      "wins": 258,
+      "losses": 327,
+      "draws": 115,
+      "age": 8
     },
     {
       "rank": 7,
@@ -111,11 +111,11 @@
       "sourceSha256": "eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3",
       "path": "warriors/scottvr/photocopier.red",
       "commit": "b5a920294f7709e89de6e4c7a651c4fad24205a4",
-      "score": 61.29,
-      "wins": 135,
-      "losses": 541,
-      "draws": 24,
-      "age": 10
+      "score": 49,
+      "wins": 106,
+      "losses": 569,
+      "draws": 25,
+      "age": 11
     },
     {
       "rank": 8,
@@ -131,7 +131,7 @@
       "wins": 1,
       "losses": 699,
       "draws": 0,
-      "age": 6
+      "age": 7
     }
   ]
 }
