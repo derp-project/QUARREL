@@ -2,7 +2,7 @@
   "contractVersion": "v1",
   "ladderId": "postal-main",
   "rulesetVersion": "koth-94nop",
-  "updatedAt": "2026-12-28T02:06:26.839Z",
+  "updatedAt": "2026-12-28T20:13:26.356Z",
   "hillSize": 20,
   "entries": [
     {
@@ -15,11 +15,11 @@
       "sourceSha256": "5844e4bae57d66c6ea037619f4f78b2907691087019daed0bdc9eb6821002db5",
       "path": "warriors/jpmasseo/one-shot.red",
       "commit": "6e9d662cabab79eac3df7b6498d2d79ca2335489",
-      "score": 220.94,
-      "wins": 1136,
-      "losses": 337,
-      "draws": 127,
-      "age": 0
+      "score": 218.88,
+      "wins": 1196,
+      "losses": 371,
+      "draws": 133,
+      "age": 1
     },
     {
       "rank": 2,
@@ -31,11 +31,11 @@
       "sourceSha256": "4c02a2c47c89aa382958d20f9c4b78a10a09797153fe6be10c5e3dce8a4c2cd5",
       "path": "warriors/jpmasseo/xanatos.red",
       "commit": "7afd1d66cd55879bde53f6eb266383805fdc2158",
-      "score": 201.5,
-      "wins": 1038,
-      "losses": 452,
-      "draws": 110,
-      "age": 2
+      "score": 202.71,
+      "wins": 1111,
+      "losses": 476,
+      "draws": 113,
+      "age": 3
     },
     {
       "rank": 3,
@@ -47,30 +47,14 @@
       "sourceSha256": "5d4ee44f7c958de8a6ed4a10a11202d1a337bdc31cc5ac2f504f5d8739e315f9",
       "path": "warriors/pgeorgopoulos/lecherous-linguini.red",
       "commit": "f7a0d21e3728268bf63cd07a59f8ae1e5b1d624d",
-      "score": 194.56,
-      "wins": 1010,
-      "losses": 507,
-      "draws": 83,
-      "age": 4
+      "score": 196.41,
+      "wins": 1084,
+      "losses": 529,
+      "draws": 87,
+      "age": 5
     },
     {
       "rank": 4,
-      "issue": 43,
-      "ownerId": 13558578,
-      "ownerLogin": "jpmasseo",
-      "warriorId": "goliath",
-      "name": "Goliath",
-      "sourceSha256": "75a9aacaedbd99f4d4c0833bd78f43700195d4078573a4cf070f98e9e58f3568",
-      "path": "warriors/jpmasseo/goliath.red",
-      "commit": "1fa78213c41960c91c7ae68752cdd1f24ae79af7",
-      "score": 192,
-      "wins": 1004,
-      "losses": 536,
-      "draws": 60,
-      "age": 1
-    },
-    {
-      "rank": 5,
       "issue": 41,
       "ownerId": 13558578,
       "ownerLogin": "jpmasseo",
@@ -79,11 +63,27 @@
       "sourceSha256": "4cbb49c2813a609aaa191fc850495f4684bc7d0d3fc857e02a11ea87ea51f6e2",
       "path": "warriors/jpmasseo/carpet-shredder.red",
       "commit": "2aaba4f46edb9d13b966e264769092c3dd800b46",
-      "score": 191.38,
-      "wins": 956,
-      "losses": 450,
-      "draws": 194,
-      "age": 3
+      "score": 192.71,
+      "wins": 1025,
+      "losses": 474,
+      "draws": 201,
+      "age": 4
+    },
+    {
+      "rank": 5,
+      "issue": 43,
+      "ownerId": 13558578,
+      "ownerLogin": "jpmasseo",
+      "warriorId": "goliath",
+      "name": "Goliath",
+      "sourceSha256": "75a9aacaedbd99f4d4c0833bd78f43700195d4078573a4cf070f98e9e58f3568",
+      "path": "warriors/jpmasseo/goliath.red",
+      "commit": "1fa78213c41960c91c7ae68752cdd1f24ae79af7",
+      "score": 182.71,
+      "wins": 1014,
+      "losses": 622,
+      "draws": 64,
+      "age": 2
     },
     {
       "rank": 6,
@@ -95,30 +95,14 @@
       "sourceSha256": "ea3ad069423dc16200548ab0445b81fcc78cd6bfadafad8646721b0d3cf789a6",
       "path": "warriors/jpmasseo/orion.red",
       "commit": "015ae3ac95edc6fb1b7665c81fde8dc1639b84a6",
-      "score": 184.88,
-      "wins": 794,
-      "losses": 230,
-      "draws": 576,
-      "age": 9
+      "score": 181.18,
+      "wins": 808,
+      "losses": 236,
+      "draws": 656,
+      "age": 10
     },
     {
       "rank": 7,
-      "issue": 26,
-      "ownerId": 7464239,
-      "ownerLogin": "scottvr",
-      "warriorId": "rubber-chicken",
-      "name": "Rubber Chicken",
-      "sourceSha256": "9092971ed46b078801091a06478df5f77df981450b054123d40de438bf8e558f",
-      "path": "warriors/scottvr/rubber-chicken.red",
-      "commit": "8ad20d0389c9d95de31df0f4da22bab63c8ace3f",
-      "score": 178.19,
-      "wins": 786,
-      "losses": 321,
-      "draws": 493,
-      "age": 16
-    },
-    {
-      "rank": 8,
       "issue": 24,
       "ownerId": 24904422,
       "ownerLogin": "pgeorgopoulos",
@@ -127,10 +111,26 @@
       "sourceSha256": "b7d245e48c1c7440bbf27e41f1434ca97297739466dfe8793b8bb2f7a5f163b4",
       "path": "warriors/pgeorgopoulos/big-baby-boy.red",
       "commit": "e4b7d9b3f7bef4386fc4b202aad01907f94b74aa",
-      "score": 176,
-      "wins": 740,
-      "losses": 264,
-      "draws": 596,
+      "score": 172.06,
+      "wins": 746,
+      "losses": 267,
+      "draws": 687,
+      "age": 18
+    },
+    {
+      "rank": 8,
+      "issue": 26,
+      "ownerId": 7464239,
+      "ownerLogin": "scottvr",
+      "warriorId": "rubber-chicken",
+      "name": "Rubber Chicken",
+      "sourceSha256": "9092971ed46b078801091a06478df5f77df981450b054123d40de438bf8e558f",
+      "path": "warriors/scottvr/rubber-chicken.red",
+      "commit": "8ad20d0389c9d95de31df0f4da22bab63c8ace3f",
+      "score": 171.53,
+      "wins": 791,
+      "losses": 366,
+      "draws": 543,
       "age": 17
     },
     {
@@ -143,14 +143,30 @@
       "sourceSha256": "3ca411c399ea7696b6e3b9eeded14241fe544b23c4c9d919c4bd60de209bd62e",
       "path": "warriors/scottvr/agony-2-4b.red",
       "commit": "de679cf9c92b992d25668ba4954e955fc9118560",
-      "score": 161.81,
-      "wins": 769,
-      "losses": 549,
-      "draws": 282,
-      "age": 21
+      "score": 167.65,
+      "wins": 855,
+      "losses": 560,
+      "draws": 285,
+      "age": 22
     },
     {
       "rank": 10,
+      "issue": 46,
+      "ownerId": 916540,
+      "ownerLogin": "jmasseo",
+      "warriorId": "dockyard",
+      "name": "Dockyard",
+      "sourceSha256": "6ea57b2b1ee7782e5b94395edf4c03cc9670d740e1fde23b18d88316f53e4d9d",
+      "path": "warriors/jmasseo/dockyard.red",
+      "commit": "7b39b23c756f43b62d6d8a118cc0a97509b64f26",
+      "score": 152.29,
+      "wins": 652,
+      "losses": 415,
+      "draws": 633,
+      "age": 0
+    },
+    {
+      "rank": 11,
       "issue": 28,
       "ownerId": 24904422,
       "ownerLogin": "pgeorgopoulos",
@@ -159,14 +175,14 @@
       "sourceSha256": "1de62723d8363c05e9c9d3d88eba7c4a1ce66ecfaaa463d62b837f6afc914617",
       "path": "warriors/pgeorgopoulos/pan-fried-bandana-man.red",
       "commit": "bd62e31faa99610bcfdf83ebbc9105d309ea08f5",
-      "score": 140.31,
-      "wins": 642,
-      "losses": 639,
-      "draws": 319,
-      "age": 14
+      "score": 136.82,
+      "wins": 649,
+      "losses": 672,
+      "draws": 379,
+      "age": 15
     },
     {
-      "rank": 11,
+      "rank": 12,
       "issue": 31,
       "ownerId": 916540,
       "ownerLogin": "jmasseo",
@@ -175,14 +191,14 @@
       "sourceSha256": "95b549e3baeb019e16cc257063cf4ec07f65e19d2b96d85aa4b0638aff8f8924",
       "path": "warriors/jmasseo/margin-one.red",
       "commit": "dc8219e8fb7f718ed36533933b6e2f197b52f914",
-      "score": 133.44,
-      "wins": 558,
-      "losses": 581,
-      "draws": 461,
-      "age": 11
+      "score": 130.82,
+      "wins": 561,
+      "losses": 598,
+      "draws": 541,
+      "age": 12
     },
     {
-      "rank": 12,
+      "rank": 13,
       "issue": 29,
       "ownerId": 916540,
       "ownerLogin": "jmasseo",
@@ -191,14 +207,14 @@
       "sourceSha256": "d694e58c3b39858912816c504463da4ac5e779a7da8cd3f2609d9fa44bf55842",
       "path": "warriors/jmasseo/paperpump.red",
       "commit": "2456708faec958bcbaf5938bf3e2e1bfce9d247e",
-      "score": 130.06,
-      "wins": 472,
+      "score": 129,
+      "wins": 478,
       "losses": 463,
-      "draws": 665,
-      "age": 13
+      "draws": 759,
+      "age": 14
     },
     {
-      "rank": 13,
+      "rank": 14,
       "issue": 32,
       "ownerId": 916540,
       "ownerLogin": "jmasseo",
@@ -207,14 +223,14 @@
       "sourceSha256": "42357f03841f4e22a1190ad550c2bce3096f7f5f87d311f331d90fa8ef6b8de1",
       "path": "warriors/jmasseo/margin-two.red",
       "commit": "06f63bd838e64f726654e54f8082555d4f5aed93",
-      "score": 127.81,
+      "score": 125.06,
       "wins": 552,
-      "losses": 659,
-      "draws": 389,
-      "age": 10
+      "losses": 678,
+      "draws": 470,
+      "age": 11
     },
     {
-      "rank": 14,
+      "rank": 15,
       "issue": 35,
       "ownerId": 262293831,
       "ownerLogin": "mkultra-vr",
@@ -223,14 +239,14 @@
       "sourceSha256": "066e5119ae6ae3b028154e1404373ca01fcfbc8875a076de44b62a5d8825a149",
       "path": "warriors/mkultra-vr/imp.red",
       "commit": "802420e8d697b9d49c033052ce8795d3fa9af3c5",
-      "score": 55.88,
+      "score": 56.59,
       "wins": 103,
-      "losses": 912,
-      "draws": 585,
-      "age": 7
+      "losses": 944,
+      "draws": 653,
+      "age": 8
     },
     {
-      "rank": 15,
+      "rank": 16,
       "issue": 1,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -239,14 +255,14 @@
       "sourceSha256": "eef60c683d9819c6f5284bc7160319590dd537ac77f15d9a6a3d6af41637e2e3",
       "path": "warriors/scottvr/photocopier.red",
       "commit": "b5a920294f7709e89de6e4c7a651c4fad24205a4",
-      "score": 51.06,
-      "wins": 232,
-      "losses": 1247,
-      "draws": 121,
-      "age": 24
+      "score": 48.53,
+      "wins": 234,
+      "losses": 1343,
+      "draws": 123,
+      "age": 25
     },
     {
-      "rank": 16,
+      "rank": 17,
       "issue": 37,
       "ownerId": 262293831,
       "ownerLogin": "mkultra-vr",
@@ -255,14 +271,14 @@
       "sourceSha256": "2e31a629e71e77735fef9520e70d58a71bd1c5e925ee8d00981c77eba276a656",
       "path": "warriors/mkultra-vr/motion-to-suppress.red",
       "commit": "28173df6d2778d404b5c6b20de66bfc9d03eaaec",
-      "score": 48,
+      "score": 45.18,
       "wins": 217,
-      "losses": 1266,
+      "losses": 1366,
       "draws": 117,
-      "age": 6
+      "age": 7
     },
     {
-      "rank": 17,
+      "rank": 18,
       "issue": 19,
       "ownerId": 7464239,
       "ownerLogin": "scottvr",
@@ -271,11 +287,11 @@
       "sourceSha256": "b472d01d2074843306b8a9d9da0f05173a42e9e3532b4c5aa6adc3c8366a4b91",
       "path": "warriors/scottvr/q-sable-bomber.red",
       "commit": "99da934ddf9db8f11a04130ca7ba0ebe6de72b43",
-      "score": 0.38,
+      "score": 0.35,
       "wins": 2,
-      "losses": 1598,
+      "losses": 1698,
       "draws": 0,
-      "age": 20
+      "age": 21
     }
   ]
 }
