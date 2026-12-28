@@ -1,7 +1,7 @@
 import { DEFAULT_SETTINGS } from '../simulator/types.js';
 import { initializeBattlefieldWithPolicy } from './battlefield.js';
-import { cloneInstruction } from './instructions.js';
 import { executeInstruction } from './opcodeHandlers.js';
+import { ProcessQueue } from './processQueue.js';
 import { makeEvent, makeFrame } from './recording.js';
 import { makeCycleLimitResult, makeTerminalResult } from './results.js';
 import { aliveWarriors, applyProcessOutcome, pickWarrior } from './scheduler.js';
@@ -30,14 +30,17 @@ export function createMatch(programA, programB, settings = {}) {
     minDistance: mergedSettings.minDistance
   });
   // Mirrors each warrior's process queue with stable process IDs for the execution log.
-  const processIds = warriors.map((warrior) => ({
-    queue: warrior.queue.map((_, idx) => idx + 1),
-    nextId: warrior.queue.length + 1
+  const processIds = warriors.map(({ queue }) => ({
+    queue: new ProcessQueue(queue.map((_, idx) => idx + 1)),
+    nextId: queue.length + 1
   }));
+  for (const warrior of warriors) warrior.queue = new ProcessQueue(warrior.queue);
 
   const match = { settings: mergedSettings, core, warriors, cycle: 0, result: null, step };
 
   function settle() {
+    // Called every turn, so leave early while the match goes on.
+    if (match.cycle < maxCycles && warriors.every((warrior) => warrior.queue.length > 0)) return;
     const live = aliveWarriors(warriors);
     if (match.cycle >= maxCycles) match.result = makeCycleLimitResult(live, match.cycle);
     else if (live.length <= 1) match.result = makeTerminalResult(live, match.cycle);
@@ -50,7 +53,7 @@ export function createMatch(programA, programB, settings = {}) {
     const ids = processIds[warrior.id];
     const pc = warrior.queue.shift();
     const processId = ids.queue.shift();
-    const instruction = cloneInstruction(core[pc].instruction);
+    const instruction = core[pc].instruction;
     const executed = executeInstruction({
       core,
       pc,

@@ -1,5 +1,5 @@
 import { mod } from '../simulator/types.js';
-import { cloneInstruction } from './instructions.js';
+import { withValues } from './instructions.js';
 
 const INDIRECT_FIELD = Object.freeze({
   '@': 'b',
@@ -20,84 +20,60 @@ const POSTINCREMENT_FIELD = Object.freeze({
   '}': 'a'
 });
 
-function writePointerField(context, address, field, delta) {
-  const { core, coreSize, warriorId, writes } = context;
-  const current = cloneInstruction(core[address].instruction);
-  current[field].value = mod(current[field].value + delta, coreSize);
+function writePointerField({ core, coreSize, warrior }, address, field, delta, writes) {
+  const { instruction } = core[address];
+  const { a, b } = instruction;
   core[address] = {
-    instruction: current,
-    owner: warriorId
+    instruction:
+      field === 'a'
+        ? withValues(instruction, mod(a.value + delta, coreSize), b.value)
+        : withValues(instruction, a.value, mod(b.value + delta, coreSize)),
+    owner: warrior.id
   };
   writes.push(address);
 }
 
-function resolveEffectiveAddress(context, operand, deferredPost = null) {
-  const { core, pc, coreSize } = context;
-  const mode = operand.mode;
-  const baseAddress = mod(pc + operand.value, coreSize);
+function resolveEffectiveAddress(context, mode, baseAddress, writes) {
   const preField = PREDECREMENT_FIELD[mode];
-  if (preField) {
-    writePointerField(context, baseAddress, preField, -1);
-  }
+  if (preField) writePointerField(context, baseAddress, preField, -1, writes);
 
   const indirectField = INDIRECT_FIELD[mode];
-  const effectiveAddress = indirectField
-    ? mod(baseAddress + core[baseAddress].instruction[indirectField].value, coreSize)
-    : baseAddress;
+  if (!indirectField) return baseAddress;
+  return mod(baseAddress + context.core[baseAddress].instruction[indirectField].value, context.coreSize);
+}
 
+function applyPostincrement(context, mode, baseAddress, writes) {
   const postField = POSTINCREMENT_FIELD[mode];
-  if (postField && deferredPost) {
-    deferredPost.push({ address: baseAddress, field: postField });
+  if (postField) writePointerField(context, baseAddress, postField, 1, writes);
+}
+
+/**
+ * Resolves an operand and reads its target, before any postincrement. Adds the addresses of changed
+ * pointers to `writes`.
+ */
+export function resolveOperandRead(context, operand, writes) {
+  const { core, pc, coreSize } = context;
+  const { mode, value } = operand;
+  if (mode === '#') {
+    const address = mod(pc, coreSize);
+    return { immediate: true, address, value, instruction: core[address].instruction };
   }
 
-  return effectiveAddress;
+  const baseAddress = mod(pc + value, coreSize);
+  const address = resolveEffectiveAddress(context, mode, baseAddress, writes);
+  const { instruction } = core[address];
+  applyPostincrement(context, mode, baseAddress, writes);
+  return { immediate: false, address, value: instruction.b.value, instruction };
 }
 
-export function applyDeferredAddressSideEffects(context, deferredPost = []) {
-  deferredPost.forEach(({ address, field }) => {
-    writePointerField(context, address, field, 1);
-  });
-}
+/** Like `resolveOperandRead`, for operands whose target is not read: returns only its address. */
+export function resolveOperandAddress(context, operand, writes) {
+  const { pc, coreSize } = context;
+  const { mode, value } = operand;
+  if (mode === '#') return mod(pc, coreSize);
 
-export function resolveOperandRead(context, operand, deferredPost = null) {
-  const currentAddress = mod(context.pc, context.coreSize);
-  if (operand.mode === '#') {
-    return {
-      immediate: true,
-      address: currentAddress,
-      value: operand.value,
-      instruction: cloneInstruction(context.core[currentAddress].instruction)
-    };
-  }
-
-  const address = resolveEffectiveAddress(context, operand, deferredPost);
-  return {
-    immediate: false,
-    address,
-    value: context.core[address].instruction.b.value,
-    instruction: cloneInstruction(context.core[address].instruction)
-  };
-}
-
-export function resolveOperandWriteAddress(context, operand, deferredPost = null) {
-  const currentAddress = mod(context.pc, context.coreSize);
-  if (operand.mode === '#') {
-    return {
-      immediate: true,
-      address: currentAddress
-    };
-  }
-  return {
-    immediate: false,
-    address: resolveEffectiveAddress(context, operand, deferredPost)
-  };
-}
-
-export function readValue(core, pc, operand, coreSize) {
-  const resolution = resolveOperandRead({ core, pc, coreSize, warriorId: null, writes: [] }, operand);
-  return resolution.value;
-}
-
-export function resolveAddress(pc, operand, coreSize) {
-  return mod(pc + operand.value, coreSize);
+  const baseAddress = mod(pc + value, coreSize);
+  const address = resolveEffectiveAddress(context, mode, baseAddress, writes);
+  applyPostincrement(context, mode, baseAddress, writes);
+  return address;
 }
