@@ -1,0 +1,18 @@
+{
+  "issue": 44,
+  "ownerId": 13558578,
+  "ownerLogin": "jpmasseo",
+  "warriorId": "one-shot",
+  "name": "One Shot",
+  "sourceSha256": "5844e4bae57d66c6ea037619f4f78b2907691087019daed0bdc9eb6821002db5",
+  "path": "warriors/jpmasseo/one-shot.red",
+  "kills": [
+    {
+      "issue": 34,
+      "ownerLogin": "jpmasseo",
+      "warriorId": "shredder"
+    }
+  ],
+  "seed": 83774055,
+  "submittedAt": "2026-12-28T02:05:42.271Z"
+}
