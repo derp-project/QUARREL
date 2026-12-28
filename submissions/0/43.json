@@ -1,0 +1,18 @@
+{
+  "issue": 43,
+  "ownerId": 13558578,
+  "ownerLogin": "jpmasseo",
+  "warriorId": "goliath",
+  "name": "Goliath",
+  "sourceSha256": "75a9aacaedbd99f4d4c0833bd78f43700195d4078573a4cf070f98e9e58f3568",
+  "path": "warriors/jpmasseo/goliath.red",
+  "kills": [
+    {
+      "issue": 27,
+      "ownerLogin": "jpmasseo",
+      "warriorId": "gargoyle"
+    }
+  ],
+  "seed": 174749348,
+  "submittedAt": "2026-12-28T02:04:36.616Z"
+}
