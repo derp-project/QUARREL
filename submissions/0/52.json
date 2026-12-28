@@ -1,0 +1,18 @@
+{
+  "issue": 52,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "spotlight",
+  "name": "Spotlight",
+  "sourceSha256": "c3bc7f65f1258462236210e3c19ee544f433e069839df7a8d786ab8710ec7303",
+  "path": "warriors/jmasseo/spotlight.red",
+  "kills": [
+    {
+      "issue": 49,
+      "ownerLogin": "jmasseo",
+      "warriorId": "tidegate"
+    }
+  ],
+  "seed": 1968826800,
+  "submittedAt": "2026-12-28T22:58:08.471Z"
+}
