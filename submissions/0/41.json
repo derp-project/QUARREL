@@ -1,0 +1,18 @@
+{
+  "issue": 41,
+  "ownerId": 13558578,
+  "ownerLogin": "jpmasseo",
+  "warriorId": "carpet-shredder",
+  "name": "Carpet Shredder",
+  "sourceSha256": "4cbb49c2813a609aaa191fc850495f4684bc7d0d3fc857e02a11ea87ea51f6e2",
+  "path": "warriors/jpmasseo/carpet-shredder.red",
+  "kills": [
+    {
+      "issue": 38,
+      "ownerLogin": "jpmasseo",
+      "warriorId": "paper-shredder"
+    }
+  ],
+  "seed": 302654266,
+  "submittedAt": "2026-12-28T01:11:20.257Z"
+}
