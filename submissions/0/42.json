@@ -1,0 +1,18 @@
+{
+  "issue": 42,
+  "ownerId": 13558578,
+  "ownerLogin": "jpmasseo",
+  "warriorId": "xanatos",
+  "name": "Xanatos",
+  "sourceSha256": "4c02a2c47c89aa382958d20f9c4b78a10a09797153fe6be10c5e3dce8a4c2cd5",
+  "path": "warriors/jpmasseo/xanatos.red",
+  "kills": [
+    {
+      "issue": 30,
+      "ownerLogin": "jpmasseo",
+      "warriorId": "xanatos"
+    }
+  ],
+  "seed": 116797022,
+  "submittedAt": "2026-12-28T02:03:33.164Z"
+}
