@@ -1,0 +1,18 @@
+{
+  "issue": 49,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "tidegate",
+  "name": "Tidegate",
+  "sourceSha256": "f8a2ddcf2e8deb3e6756c8c51457b07a006a23ff94d8ca208d749c2a856f6ccc",
+  "path": "warriors/jmasseo/tidegate.red",
+  "kills": [
+    {
+      "issue": 32,
+      "ownerLogin": "jmasseo",
+      "warriorId": "margin-two"
+    }
+  ],
+  "seed": 1454607075,
+  "submittedAt": "2026-12-28T20:34:28.430Z"
+}
