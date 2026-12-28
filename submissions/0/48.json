@@ -1,0 +1,18 @@
+{
+  "issue": 48,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "longshore",
+  "name": "Longshore",
+  "sourceSha256": "315dbe5eda8e859c3d463c983e8852ac4fe8f539403a59adb1f441c09fa0a55e",
+  "path": "warriors/jmasseo/longshore.red",
+  "kills": [
+    {
+      "issue": 29,
+      "ownerLogin": "jmasseo",
+      "warriorId": "paperpump"
+    }
+  ],
+  "seed": 1796455338,
+  "submittedAt": "2026-12-28T20:33:54.265Z"
+}
