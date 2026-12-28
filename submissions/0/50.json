@@ -1,0 +1,18 @@
+{
+  "issue": 50,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "triplepoint",
+  "name": "Triplepoint",
+  "sourceSha256": "4cbba41c6f9fc159cb81319570b2174b619672c8f90668da0ace00520024dcac",
+  "path": "warriors/jmasseo/triplepoint.red",
+  "kills": [
+    {
+      "issue": 31,
+      "ownerLogin": "jmasseo",
+      "warriorId": "margin-one"
+    }
+  ],
+  "seed": 490478080,
+  "submittedAt": "2026-12-28T22:31:35.598Z"
+}
