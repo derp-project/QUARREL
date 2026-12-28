@@ -8,7 +8,7 @@ export function makeFrame(cycle, core, warriors, activeWarriorId, pc, writes = [
     opcodes: core.map((cell) => cell.instruction.opcode),
     processes: warriors.map((warrior) => ({
       warriorId: warrior.id,
-      queue: [...warrior.queue]
+      queue: warrior.queue.toArray()
     }))
   };
 }

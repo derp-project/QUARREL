@@ -79,7 +79,8 @@ export function clampInt(value, fallback, min, max) {
 }
 
 export function mod(n, m) {
-  return ((n % m) + m) % m;
+  const remainder = n % m;
+  return remainder < 0 ? remainder + m : remainder + 0; // Adding 0 turns -0 into 0.
 }
 
 export function normalizeStartPolicy(value, fallback = 'deterministic-fixed') {

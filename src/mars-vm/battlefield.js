@@ -2,10 +2,7 @@ import { makeDat, mod } from '../simulator/types.js';
 import { cloneInstruction } from './instructions.js';
 
 function makeEmptyCore(coreSize) {
-  return Array.from({ length: coreSize }, () => ({
-    instruction: makeDat(),
-    owner: null
-  }));
+  return new Array(coreSize).fill({ instruction: makeDat(), owner: null });
 }
 
 function placeProgram(core, program, start, owner, coreSize) {

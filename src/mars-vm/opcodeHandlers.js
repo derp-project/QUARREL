@@ -1,8 +1,8 @@
 import { makeDat, mod } from '../simulator/types.js';
 import { normalizeInstructionSet } from '../simulator/instructionSets.js';
 import { resolveInstructionModifier } from '../simulator/modifiers.js';
-import { applyDeferredAddressSideEffects, resolveOperandRead, resolveOperandWriteAddress } from './addressing.js';
-import { cloneInstruction } from './instructions.js';
+import { resolveOperandAddress, resolveOperandRead } from './addressing.js';
+import { withValues } from './instructions.js';
 
 function makeStepOutcome(pc, coreSize) {
   return {
@@ -14,28 +14,9 @@ function makeStepOutcome(pc, coreSize) {
   };
 }
 
-function makeAddressingContext({ core, pc, warrior, coreSize }, outcome) {
-  return {
-    core,
-    pc,
-    coreSize,
-    warriorId: warrior?.id ?? null,
-    writes: outcome.writes
-  };
-}
-
-function resolveReadOperand(addressing, operand) {
-  const deferredPost = [];
-  const resolved = resolveOperandRead(addressing, operand, deferredPost);
-  applyDeferredAddressSideEffects(addressing, deferredPost);
-  return resolved;
-}
-
-function resolveWriteOperand(addressing, operand) {
-  const deferredPost = [];
-  const resolved = resolveOperandWriteAddress(addressing, operand, deferredPost);
-  applyDeferredAddressSideEffects(addressing, deferredPost);
-  return resolved;
+function writeCell({ core, warrior }, outcome, address, instruction) {
+  core[address] = { instruction, owner: warrior.id };
+  outcome.writes.push(address);
 }
 
 function valueMatchesModifier(modifier, ira, irb, comparison) {
@@ -67,6 +48,8 @@ function valueMatchesModifier(modifier, ira, irb, comparison) {
 }
 
 function resolveRuntimeModifier(instruction, instructionSet) {
+  // The assembler has already resolved it for every instruction in a match.
+  if (instruction.appliedModifier) return instruction.appliedModifier;
   const resolved = resolveInstructionModifier(instruction, instructionSet);
   if (!resolved.ok) {
     throw new Error(`Invalid instruction modifier at runtime: ${resolved.error}`);
@@ -74,144 +57,92 @@ function resolveRuntimeModifier(instruction, instructionSet) {
   return resolved.modifier;
 }
 
-function arithCases(modifier) {
-  switch (modifier) {
-    case 'A':
-      return [{ targetField: 'a', leftField: 'a', rightField: 'a' }];
-    case 'B':
-      return [{ targetField: 'b', leftField: 'b', rightField: 'b' }];
-    case 'AB':
-      return [{ targetField: 'b', leftField: 'b', rightField: 'a' }];
-    case 'BA':
-      return [{ targetField: 'a', leftField: 'a', rightField: 'b' }];
-    case 'X':
-      return [
-        { targetField: 'b', leftField: 'b', rightField: 'a' },
-        { targetField: 'a', leftField: 'a', rightField: 'b' }
-      ];
-    case 'I':
-    case 'F':
-    default:
-      return [
-        { targetField: 'a', leftField: 'a', rightField: 'a' },
-        { targetField: 'b', leftField: 'b', rightField: 'b' }
-      ];
-  }
+// The A-operand field that MOV and arithmetic put in each field of the target, or null to leave it.
+const SOURCE_FIELDS = Object.freeze({
+  A: { a: 'a', b: null },
+  B: { a: null, b: 'b' },
+  AB: { a: null, b: 'a' },
+  BA: { a: 'b', b: null },
+  F: { a: 'a', b: 'b' },
+  X: { a: 'b', b: 'a' },
+  I: { a: 'a', b: 'b' }
+});
+
+function resolveSourceFields(instruction, instructionSet) {
+  const modifier = resolveRuntimeModifier(instruction, instructionSet);
+  const fields = SOURCE_FIELDS[modifier];
+  if (!fields) throw new Error(`Unsupported ${instruction.opcode} modifier "${modifier}".`);
+  return fields;
 }
 
 function executeDat(context) {
   const { pc, coreSize } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const addressing = makeAddressingContext(context, outcome);
-  resolveReadOperand(addressing, context.instruction.a);
-  resolveReadOperand(addressing, context.instruction.b);
+  resolveOperandRead(context, context.instruction.a, outcome.writes);
+  resolveOperandRead(context, context.instruction.b, outcome.writes);
   outcome.died = true;
   return outcome;
 }
 
 function executeMov(context) {
-  const { core, instruction, warrior, pc, coreSize, instructionSet } = context;
+  const { core, instruction, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const addressing = makeAddressingContext(context, outcome);
-  const aResolved = resolveReadOperand(addressing, instruction.a);
-  const bResolved = resolveWriteOperand(addressing, instruction.b);
-  const dst = bResolved.address;
+  const aResolved = resolveOperandRead(context, instruction.a, outcome.writes);
+  const dst = resolveOperandAddress(context, instruction.b, outcome.writes);
   const setId = normalizeInstructionSet(instructionSet);
 
   if (setId === 'cwg-84') {
     // A CWG '84 cell is one integer: MOV copies all of it, and a bare immediate decodes as DAT.
-    const target = aResolved.immediate ? makeDat() : cloneInstruction(aResolved.instruction);
-    if (aResolved.immediate) {
-      target.b.value = aResolved.value;
-    }
-    core[dst] = { instruction: target, owner: warrior.id };
-    outcome.writes.push(dst);
+    writeCell(context, outcome, dst, aResolved.immediate ? withValues(makeDat(), 0, aResolved.value) : aResolved.instruction);
     return outcome;
   }
 
-  const modifier = resolveRuntimeModifier(instruction, setId);
   const ira = aResolved.instruction;
-  const target = cloneInstruction(core[dst].instruction);
-
-  switch (modifier) {
-    case 'A':
-      target.a.value = ira.a.value;
-      break;
-    case 'B':
-      target.b.value = ira.b.value;
-      break;
-    case 'AB':
-      target.b.value = ira.a.value;
-      break;
-    case 'BA':
-      target.a.value = ira.b.value;
-      break;
-    case 'F':
-      target.a.value = ira.a.value;
-      target.b.value = ira.b.value;
-      break;
-    case 'X':
-      target.b.value = ira.a.value;
-      target.a.value = ira.b.value;
-      break;
-    case 'I':
-      core[dst] = { instruction: cloneInstruction(ira), owner: warrior.id };
-      outcome.writes.push(dst);
-      return outcome;
-    default:
-      throw new Error(`Unsupported MOV modifier "${modifier}".`);
+  if (resolveRuntimeModifier(instruction, setId) === 'I') {
+    writeCell(context, outcome, dst, ira);
+    return outcome;
   }
 
-  core[dst] = { instruction: target, owner: warrior.id };
-  outcome.writes.push(dst);
+  const source = resolveSourceFields(instruction, setId);
+  const target = core[dst].instruction;
+  const aValue = source.a ? ira[source.a].value : target.a.value;
+  const bValue = source.b ? ira[source.b].value : target.b.value;
+  writeCell(context, outcome, dst, withValues(target, aValue, bValue));
   return outcome;
 }
 
 function executeMath(context, operation, { divisionLike = false } = {}) {
-  const { core, instruction, warrior, pc, coreSize, instructionSet } = context;
+  const { core, instruction, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const addressing = makeAddressingContext(context, outcome);
-  const aResolved = resolveReadOperand(addressing, instruction.a);
-  const bResolved = resolveReadOperand(addressing, instruction.b);
+  const aResolved = resolveOperandRead(context, instruction.a, outcome.writes);
+  const bResolved = resolveOperandRead(context, instruction.b, outcome.writes);
   const dst = bResolved.address;
+  const target = core[dst].instruction;
   const setId = normalizeInstructionSet(instructionSet);
 
   if (setId === 'cwg-84') {
-    const src = aResolved.value;
-    const target = cloneInstruction(core[dst].instruction);
-    target.b.value = mod(operation(target.b.value, src), coreSize);
-    core[dst] = { instruction: target, owner: warrior.id };
-    outcome.writes.push(dst);
+    const bValue = mod(operation(target.b.value, aResolved.value), coreSize);
+    writeCell(context, outcome, dst, withValues(target, target.a.value, bValue));
     return outcome;
   }
 
-  const modifier = resolveRuntimeModifier(instruction, setId);
-  const ira = aResolved.instruction;
-  const irb = bResolved.instruction;
-  const target = cloneInstruction(core[dst].instruction);
-  const cases = arithCases(modifier);
+  const source = resolveSourceFields(instruction, setId);
+  const values = { a: target.a.value, b: target.b.value };
   let wrote = false;
-  let divByZero = false;
 
-  cases.forEach((entry) => {
-    const left = irb[entry.leftField].value;
-    const right = ira[entry.rightField].value;
+  for (const field of ['a', 'b']) {
+    if (!source[field]) continue;
+    const left = bResolved.instruction[field].value;
+    const right = aResolved.instruction[source[field]].value;
     if (divisionLike && right === 0) {
-      divByZero = true;
-      return;
+      outcome.died = true;
+    } else {
+      values[field] = mod(operation(left, right), coreSize);
+      wrote = true;
     }
-    target[entry.targetField].value = mod(operation(left, right), coreSize);
-    wrote = true;
-  });
-
-  if (wrote) {
-    core[dst] = { instruction: target, owner: warrior.id };
-    outcome.writes.push(dst);
-  }
-  if (divisionLike && divByZero) {
-    outcome.died = true;
   }
 
+  if (wrote) writeCell(context, outcome, dst, withValues(target, values.a, values.b));
   return outcome;
 }
 
@@ -238,28 +169,24 @@ function executeMod(context) {
 function executeJmp(context) {
   const { instruction, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const addressing = makeAddressingContext(context, outcome);
   const setId = normalizeInstructionSet(instructionSet);
 
   if (setId === 'cwg-84') {
-    const jumpResolved = resolveWriteOperand(addressing, instruction.b);
-    outcome.nextPc = jumpResolved.address;
+    outcome.nextPc = resolveOperandAddress(context, instruction.b, outcome.writes);
     return outcome;
   }
 
-  const jumpResolved = resolveWriteOperand(addressing, instruction.a);
-  resolveReadOperand(addressing, instruction.b);
-  outcome.nextPc = jumpResolved.address;
+  outcome.nextPc = resolveOperandAddress(context, instruction.a, outcome.writes);
+  resolveOperandAddress(context, instruction.b, outcome.writes);
   return outcome;
 }
 
 function executeJmz(context) {
   const { instruction, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const addressing = makeAddressingContext(context, outcome);
   const setId = normalizeInstructionSet(instructionSet);
-  const aResolved = resolveReadOperand(addressing, instruction.a);
-  const bResolved = resolveReadOperand(addressing, instruction.b);
+  const aResolved = resolveOperandRead(context, instruction.a, outcome.writes);
+  const bResolved = resolveOperandRead(context, instruction.b, outcome.writes);
 
   if (setId === 'cwg-84') {
     if (aResolved.value === 0) {
@@ -298,10 +225,9 @@ function executeJmz(context) {
 function executeJmn(context) {
   const { instruction, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const addressing = makeAddressingContext(context, outcome);
   const setId = normalizeInstructionSet(instructionSet);
-  const aResolved = resolveReadOperand(addressing, instruction.a);
-  const bResolved = resolveReadOperand(addressing, instruction.b);
+  const aResolved = resolveOperandRead(context, instruction.a, outcome.writes);
+  const bResolved = resolveOperandRead(context, instruction.b, outcome.writes);
 
   if (setId === 'cwg-84') {
     if (bResolved.value !== 0) {
@@ -348,28 +274,23 @@ const DECREMENT_FIELDS = Object.freeze({
 });
 
 function executeDjn(context) {
-  const { core, instruction, warrior, pc, coreSize, instructionSet } = context;
+  const { core, instruction, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const addressing = makeAddressingContext(context, outcome);
   const setId = normalizeInstructionSet(instructionSet);
-  const aResolved = resolveReadOperand(addressing, instruction.a);
-  const bResolved = resolveReadOperand(addressing, instruction.b);
+  const aResolved = resolveOperandRead(context, instruction.a, outcome.writes);
+  const bResolved = resolveOperandRead(context, instruction.b, outcome.writes);
 
   if (setId === 'cwg-84') {
-    const targetAddr = aResolved.address;
-    const target = cloneInstruction(core[targetAddr].instruction);
-    target.b.value = mod(target.b.value - 1, coreSize);
-    core[targetAddr] = { instruction: target, owner: warrior.id };
-    outcome.writes.push(targetAddr);
-    if (target.b.value === 0) {
+    const target = core[aResolved.address].instruction;
+    const bValue = mod(target.b.value - 1, coreSize);
+    writeCell(context, outcome, aResolved.address, withValues(target, target.a.value, bValue));
+    if (bValue === 0) {
       outcome.nextPc = bResolved.address;
     }
     return outcome;
   }
 
   const modifier = resolveRuntimeModifier(instruction, setId);
-  const targetAddr = bResolved.address;
-  const target = cloneInstruction(core[targetAddr].instruction);
   const fields = DECREMENT_FIELDS[modifier];
   if (!fields) {
     throw new Error(`Unsupported DJN modifier "${modifier}".`);
@@ -377,13 +298,15 @@ function executeDjn(context) {
 
   // Memory is decremented in place, but the jump tests the value read during operand evaluation.
   // The two differ when an operand's side effect changed the target cell.
-  fields.forEach((field) => {
-    target[field].value = mod(target[field].value - 1, coreSize);
-  });
-  core[targetAddr] = { instruction: target, owner: warrior.id };
-  outcome.writes.push(targetAddr);
-
-  if (fields.some((field) => mod(bResolved.instruction[field].value - 1, coreSize) !== 0)) {
+  const target = core[bResolved.address].instruction;
+  const values = { a: target.a.value, b: target.b.value };
+  let shouldJump = false;
+  for (const field of fields) {
+    values[field] = mod(values[field] - 1, coreSize);
+    if (mod(bResolved.instruction[field].value - 1, coreSize) !== 0) shouldJump = true;
+  }
+  writeCell(context, outcome, bResolved.address, withValues(target, values.a, values.b));
+  if (shouldJump) {
     outcome.nextPc = aResolved.address;
   }
   return outcome;
@@ -392,10 +315,9 @@ function executeDjn(context) {
 function executeCmp(context, invert = false) {
   const { instruction, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const addressing = makeAddressingContext(context, outcome);
   const setId = normalizeInstructionSet(instructionSet);
-  const aResolved = resolveReadOperand(addressing, instruction.a);
-  const bResolved = resolveReadOperand(addressing, instruction.b);
+  const aResolved = resolveOperandRead(context, instruction.a, outcome.writes);
+  const bResolved = resolveOperandRead(context, instruction.b, outcome.writes);
 
   if (setId === 'cwg-84') {
     const equal = aResolved.value === bResolved.value;
@@ -418,10 +340,9 @@ function executeCmp(context, invert = false) {
 function executeSlt(context) {
   const { instruction, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const addressing = makeAddressingContext(context, outcome);
   const setId = normalizeInstructionSet(instructionSet);
-  const aResolved = resolveReadOperand(addressing, instruction.a);
-  const bResolved = resolveReadOperand(addressing, instruction.b);
+  const aResolved = resolveOperandRead(context, instruction.a, outcome.writes);
+  const bResolved = resolveOperandRead(context, instruction.b, outcome.writes);
 
   if (setId === 'cwg-84') {
     if (aResolved.value < bResolved.value) {
@@ -442,29 +363,25 @@ function executeSlt(context) {
 function executeSpl(context) {
   const { instruction, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const addressing = makeAddressingContext(context, outcome);
   const setId = normalizeInstructionSet(instructionSet);
 
   if (setId === 'cwg-84') {
-    const spawnResolved = resolveWriteOperand(addressing, instruction.b);
-    outcome.spawnTarget = spawnResolved.address;
+    outcome.spawnTarget = resolveOperandAddress(context, instruction.b, outcome.writes);
     return outcome;
   }
 
-  const spawnResolved = resolveWriteOperand(addressing, instruction.a);
-  resolveReadOperand(addressing, instruction.b);
-  outcome.spawnTarget = spawnResolved.address;
+  outcome.spawnTarget = resolveOperandAddress(context, instruction.a, outcome.writes);
+  resolveOperandAddress(context, instruction.b, outcome.writes);
   return outcome;
 }
 
 function executeNop(context) {
   const { instruction, pc, coreSize, instructionSet } = context;
   const outcome = makeStepOutcome(pc, coreSize);
-  const addressing = makeAddressingContext(context, outcome);
   const setId = normalizeInstructionSet(instructionSet);
   if (setId === 'icws-94') {
-    resolveReadOperand(addressing, instruction.a);
-    resolveReadOperand(addressing, instruction.b);
+    resolveOperandRead(context, instruction.a, outcome.writes);
+    resolveOperandRead(context, instruction.b, outcome.writes);
   }
   return outcome;
 }

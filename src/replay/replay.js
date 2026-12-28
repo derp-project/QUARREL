@@ -29,7 +29,7 @@ export function transcribeMatch(match) {
     const { opcode, appliedModifier, modifier, a, b } = instruction;
     lines.push(`${opcode}.${appliedModifier || modifier || '-'} ${a.mode}${a.value} ${b.mode}${b.value} ${owner ?? '-'}`);
   });
-  match.warriors.forEach(({ queue }) => lines.push(queue.join(' ')));
+  match.warriors.forEach(({ queue }) => lines.push(queue.toArray().join(' ')));
   const { winnerId, reason, cycles } = match.result;
   lines.push(`${winnerId ?? '-'} ${reason} ${cycles}`);
   return lines.join('\n');

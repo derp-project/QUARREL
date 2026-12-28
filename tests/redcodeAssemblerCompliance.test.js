@@ -172,7 +172,7 @@ test('warriors see the same constants as in pMARS, with cycles counted per pair 
   const source = 'DAT MAXCYCLES/100, MAXPROCESSES\nDAT MAXLENGTH, MINDISTANCE\nDAT ROUNDS, WARRIORS';
   const { errors, match } = startMatch({ name: 'a', source }, { name: 'b', source }, RANKED_RULESET.settings);
   assert.deepEqual(errors, []);
-  const start = match.warriors[0].queue[0];
+  const start = match.warriors[0].queue.toArray()[0];
   const fields = [0, 1, 2].map((offset) => match.core[(start + offset) % 8000].instruction);
   assert.deepEqual(fields.map(({ a, b }) => [a.value, b.value]), [[800, 0], [100, 100], [1, 2]]);
 });

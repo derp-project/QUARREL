@@ -128,6 +128,7 @@ const INSTRUCTION_PROFILES = Object.freeze(
 );
 
 export function normalizeInstructionSet(value, fallback = DEFAULT_INSTRUCTION_SET) {
+  if (INSTRUCTION_SET_IDS.includes(value)) return value;
   const raw = String(value || '').trim().toLowerCase();
   return INSTRUCTION_SETS[raw] ? raw : fallback;
 }

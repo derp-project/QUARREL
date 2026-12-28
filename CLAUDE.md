@@ -43,6 +43,7 @@ Keep this path free of I/O, wall-clock time and unseeded randomness.
 - Opcode semantics live in the `OPCODE_HANDLERS` table in `opcodeHandlers.js`. Handlers modify the core and return an outcome (`nextPc`, `spawnTarget`, `died`, `writes`). They don't touch process queues: `applyProcessOutcome` in `scheduler.js` does that and enforces `processLimit`.
 - The two instruction sets differ in semantics as well as opcodes (for example, `CMP` skips on inequality in `cwg-84` and on equality in `icws-94`), so handlers branch on the instruction set.
 - pMARS is the reference for `icws-94` behavior. `tests/pmarsConformance.test.js` replays random battles recorded from pMARS 0.9.5; if it fails, the simulator is wrong, not the fixture. pMARS counts a cycle per pair of turns, while `maxCycles` here counts single turns.
+- Cells and instructions in core are shared between addresses, turns and events, so handlers replace them (`withValues`) and never change one in place.
 - Fields are stored as `0..coreSize-1`. Labels resolve to offsets from the instruction using them, except in `ORG`, `END` and `PIN`.
 - `RANKED_RULESET` in `src/simulator/rulesets.js` is the only source of ranked match rules. It copies pMARS's `config/94nop.opt`, where `94nop` means "no p-space", not "no `NOP`". The hill, Live service and UI defaults all read it. `DEFAULT_SETTINGS` only fills in fields missing from old specs and share links, so changing it changes those matches.
 - Bump `SIMULATOR_VERSION` in `src/simulator/types.js` when a change can alter an existing match's outcome or trace.

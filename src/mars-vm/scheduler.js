@@ -12,22 +12,16 @@ export function aliveWarriors(warriors) {
   return warriors.filter((warrior) => warrior.queue.length > 0);
 }
 
+/** Queues what a turn leaves running, and records in `outcome` whether its new process fitted. */
 export function applyProcessOutcome(warrior, outcome, processLimit) {
-  const scheduled = {
-    ...outcome,
-    spawned: null
-  };
-
-  if (outcome.died) {
-    return scheduled;
-  }
+  if (outcome.died) return outcome;
 
   // ICWS '94: SPL queues the next instruction first, then the new process.
   warrior.queue.push(outcome.nextPc);
   if (outcome.spawnTarget != null && warrior.queue.length < processLimit) {
     warrior.queue.push(outcome.spawnTarget);
-    scheduled.spawned = outcome.spawnTarget;
+    outcome.spawned = outcome.spawnTarget;
   }
 
-  return scheduled;
+  return outcome;
 }
