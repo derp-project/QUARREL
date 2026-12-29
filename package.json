@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --import ./tests/setup.mjs --test",
+    "train": "node scripts/train/train.mjs",
     "live:init": "node scripts/live/init.mjs",
     "live:server": "node src/live/server.js",
     "live:worker": "node scripts/live/worker.mjs"

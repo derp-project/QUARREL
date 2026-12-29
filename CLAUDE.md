@@ -25,6 +25,8 @@ UPDATE_GOLDEN=1 npm test -- tests/goldenTraces.test.js
 
 `npm test` preloads `tests/setup.mjs`, which points `QUARREL_LIVE_DATA_DIR` at a temp directory. A direct `node --test` skips it, and the Live tests then write to the tracked `live-data/db.json`.
 
+`npm run train -- <warrior.red>` plays a warrior against the live hill with the referee's code (`scripts/train/`, `docs/user/training.md`). It submits nothing.
+
 `npm run live:init`, `live:server` and `live:worker` write to the tracked `live-data/` unless `QUARREL_LIVE_DATA_DIR` is set.
 
 Environment variables, localStorage keys and policy limits are listed in `docs/dev/product/config-reference.md`.

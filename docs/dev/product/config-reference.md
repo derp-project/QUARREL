@@ -37,6 +37,13 @@ GitHub Actions sets `GITHUB_TOKEN` (from the workflow), `GITHUB_REPOSITORY`, `GI
 | `POSTAL_POLICY_FILE` | `ladder/policy.json` | Limits to use. |
 | `POSTAL_SITE_URL` | `https://<owner>.github.io/<repo>/` | Where the links in replies go. Needs the final slash. |
 
+## Trainer Environment Variables
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `QUARREL_TRAIN_DIR` | `.train` | Where `npm run train` keeps its copy of the hill. |
+| `QUARREL_RAW_URL` | `https://raw.githubusercontent.com` | Where it downloads the hill from. For tests. |
+
 ## Workflows
 
 | Workflow | Runs on | Can write | Purpose |
@@ -49,7 +56,7 @@ GitHub Actions sets `GITHUB_TOKEN` (from the workflow), `GITHUB_REPOSITORY`, `GI
 
 | Key | Contents |
 | --- | --- |
-| `quarrel.uiState.v1` | Mode, match settings, seed and speed. The open tab is in the address instead: `#hill`, `#arena` or `#workshop`. |
+| `quarrel.uiState.v1` | Mode, match settings, seed and speed. The open tab is in the address instead: `#hill`, `#arena`, `#workshop` or `#how`. |
 | `quarrel.warriorLibrary.v1` | The warrior library, including custom warriors. |
 
 ## Live Browser Config
