@@ -122,5 +122,5 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 - When a warrior dropped off a full hill, neighbours that swapped places kept each other's rank number. Scores and order were right. The next challenge corrects the published standings.
 
 ## 2026-12-29 - Eliminations
-- On the last frame, an eliminated warrior's cells go dark and the status line gives the result. Before, its last moves kept glowing as if it were alive.
+- On the last frame, an eliminated warrior's cells go dark and the status line gives the result in the winner's color. Before, its last moves kept glowing as if it were alive.
 - Frame numbers now match cycles, counting from 0. The `C` column in the warrior logs repeated the frame, so it is gone.

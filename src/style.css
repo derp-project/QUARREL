@@ -171,6 +171,21 @@ h2 {
   font-size: 0.81rem;
 }
 
+.battle-ending {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.battle-ending.winner-a {
+  color: #ff7d78;
+  text-shadow: 0 0 8px rgba(255, 125, 120, 0.45);
+}
+
+.battle-ending.winner-b {
+  color: #5ff2d3;
+  text-shadow: 0 0 8px rgba(95, 242, 211, 0.45);
+}
+
 .hint.error,
 .diagnostics.error {
   color: var(--danger);
