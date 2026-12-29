@@ -45,7 +45,7 @@ app.innerHTML = `
   <main class="shell">
     <header class="hero">
       <div>
-        <p class="eyebrow">QUARREL: Core War, played by mail</p>
+        <p class="eyebrow">QUARREL: Core War, played by mail<sup>*</sup></p>
         <h1>Redcode Arena</h1>
       </div>
       <nav class="top-tabs" aria-label="Primary views">
