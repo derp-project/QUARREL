@@ -470,13 +470,12 @@ function pushSystemLog(message, { isError = false } = {}) {
 }
 
 function formatExecutionRow(event) {
-  const cycle = padInt(event.cycle, 5);
+  const frame = padInt(event.cycle, 5);
   const pc = padInt(event.pc, 7);
-  const frame = padInt(event.cycle + 1, 4);
   const opcode = String(event.opcode || 'DAT').toUpperCase().padEnd(4, ' ');
   const processWidth = String(state.match.player.settings.processLimit).length;
   const processId = padInt(event.processId, processWidth);
-  return `P${processId} | F${frame} | C${cycle} | [${pc}] | ${opcode}`;
+  return `P${processId} | F${frame} | [${pc}] | ${opcode}`;
 }
 
 function resetExecutionFeeds() {
@@ -1420,17 +1419,23 @@ function opcodeGlyph(opcode) {
   return normalized.slice(0, 1) || '?';
 }
 
+const RESULT_REASONS = Object.freeze({
+  elimination: 'by elimination',
+  mutual_destruction: 'mutual destruction',
+  cycle_limit: 'cycle limit reached'
+});
+
+function describeResult({ result, names }) {
+  const reason = RESULT_REASONS[result.reason] ?? result.reason;
+  return result.winnerId == null ? `Draw: ${reason}` : `${names[result.winnerId]} wins ${reason}`;
+}
+
 function renderResults({ result, settings, names, seed }, kind) {
   const winner = result.winnerId == null ? 'Draw' : names[result.winnerId];
-  const reasonMap = {
-    elimination: 'by elimination',
-    mutual_destruction: 'mutual destruction',
-    cycle_limit: 'cycle limit reached'
-  };
   const rows = [
     ['Battle', kind],
     ['Winner', winner],
-    ['Reason', reasonMap[result.reason] ?? result.reason],
+    ['Reason', RESULT_REASONS[result.reason] ?? result.reason],
     ['Cycles', `${result.cycles} / max ${settings.maxCycles}`],
     ['Seed', seed]
   ];
@@ -1501,11 +1506,13 @@ function renderFrame(index) {
 
   const event = player.currentEvent();
   if (!event) {
-    els.status.textContent = `Frame ${index}/${player.lastFrame} | initial load (runtime feed below)`;
+    els.status.textContent = 'Loaded, before frame 0 (runtime feed below)';
     return;
   }
   const warriorName = player.names[event.warriorId];
-  els.status.textContent = `Frame ${index}/${player.lastFrame} | cycle ${event.cycle} | ${warriorName} @ ${event.pc} (${event.opcode})`;
+  // Frames are shown by the cycle they ran, counting from 0. The slider has one more stop, for the initial load.
+  const ending = index === player.lastFrame ? ` | ${describeResult(player)}` : '';
+  els.status.textContent = `Frame ${event.cycle}/${player.lastFrame - 1} | ${warriorName} @ ${event.pc} (${event.opcode})${ending}`;
 }
 
 /** `kind` says what sort of battle this is, because a practice battle looks just like a ranked one. Only ranked ones have an ID. */

@@ -46,6 +46,7 @@ function freshness(cycle, turn, fadeTurns) {
 
 /**
  * Draws the whole core. Cells take their owner's color, and glow after being written or executed.
+ * Once a warrior is eliminated its cells go dark, or its last moves would glow on as if it were alive.
  * @param {CanvasRenderingContext2D} ctx Scaled so that one unit is one CSS pixel
  * @param {{ frame: object, activity: { written: Int32Array, executed: Int32Array }, fadeTurns: number, closeUp: { start: number, end: number } }} view
  */
@@ -56,6 +57,7 @@ export function drawCoreMap(ctx, layout, { frame, activity, fadeTurns, closeUp }
   ctx.fillStyle = '#040707';
   ctx.fillRect(0, 0, cols * size, rows * size);
 
+  const eliminated = frame.processes.map(({ queue }) => queue.length === 0);
   const queued = new Set(frame.processes.flatMap(({ queue }) => queue));
   for (let address = 0; address < totalCells; address += 1) {
     const owner = frame.owners[address];
@@ -63,10 +65,10 @@ export function drawCoreMap(ctx, layout, { frame, activity, fadeTurns, closeUp }
     if (owner == null) {
       ctx.fillStyle = address >= closeUp.start && address < closeUp.end ? EMPTY_IN_CLOSE_UP : EMPTY;
     } else {
-      const ramp = frame.opcodes[address] === 'DAT' ? RAMPS[owner].dat : RAMPS[owner].code;
+      const ramp = eliminated[owner] || frame.opcodes[address] === 'DAT' ? RAMPS[owner].dat : RAMPS[owner].code;
       const level = Math.max(
-        freshness(frame.cycle, activity.written[address], fadeTurns),
-        freshness(frame.cycle, activity.executed[address], fadeTurns),
+        eliminated[owner] ? 0 : freshness(frame.cycle, activity.written[address], fadeTurns),
+        eliminated[owner] ? 0 : freshness(frame.cycle, activity.executed[address], fadeTurns),
         queued.has(address) ? LEVELS / 2 : 0
       );
       ctx.fillStyle = ramp[level];
