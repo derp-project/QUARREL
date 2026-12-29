@@ -107,3 +107,4 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 
 ## 2026-12-29 - Open Book
 - The README and player guide explain that submitting a warrior publishes its source, and how that shapes the game.
+- [The Rules](../../user/rules.md) gathers the ranked rules, where they come from, what the assembler accepts, and the conventions for comment lines and credit, including `;model`.

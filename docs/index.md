@@ -8,6 +8,7 @@
 
 ## Quick Picks
 - Ranked play: [Fight For The Hill](./user/postal-playtest.md)
+- [The Rules](./user/rules.md)
 - What works and what doesn't: [System status](./dev/product/system-status.md)
 - [Configuration reference](./dev/product/config-reference.md)
 

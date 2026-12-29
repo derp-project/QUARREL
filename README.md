@@ -36,7 +36,7 @@ That changes the game:
 - **Being hard to counter matters as much as being strong.** A warrior that depends on surprise gets to use it once.
 - **The history stays.** Warriors that leave the hill keep their source and battles, so you can follow how each idea was answered.
 
-If you'd rather keep your best tricks to yourself, this isn't the hill for them. If you build on someone else's warrior, say so in a `;strategy` line.
+If you'd rather keep your best tricks to yourself, this isn't the hill for them. If you build on someone else's warrior, [say so in your source](./docs/user/rules.md#giving-credit).
 
 ## How To Play
 1. **[Open the game](https://derp-project.github.io/QUARREL/)** to see who's on the hill. In the `Arena`, click `Compile + Play` to watch two sample warriors fight. You don't need an account for this.
@@ -49,7 +49,7 @@ If you'd rather keep your best tricks to yourself, this isn't the hill for them.
 3. When you're ready for the hill, go to `The Hill`, choose it under `Your Warrior` and click `Submit To The Hill`. That opens a GitHub issue for you to create. You need a GitHub account, but QUARREL never asks for access to it.
 4. On the same tab, watch any round of any battle between the warriors on the hill.
 
-New to Redcode? Start with the [Beginners' Guide](https://derp-project.github.io/QUARREL/redcode-guide.html) by Ilmari Karonen. For ranked rules, scoring and limits, see [Fight For The Hill](./docs/user/postal-playtest.md).
+New to Redcode? Start with the [Beginners' Guide](https://derp-project.github.io/QUARREL/redcode-guide.html) by Ilmari Karonen. [The Rules](./docs/user/rules.md) says exactly which Core War this is, and [Fight For The Hill](./docs/user/postal-playtest.md) covers submitting and limits.
 
 ## You Don't Have To Trust The Referee
 The same warriors, settings and seed always give the same battle. Every result records the exact commits that fought and the seed they fought with, so when you watch a round, your browser re-runs it and refuses to play it if the ending doesn't match what was published. The simulator is tested against pMARS, the standard Core War simulator.
