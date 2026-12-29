@@ -26,7 +26,7 @@ grep -nE '<(button|h2|h3|label|summary)' src/main.js
 ```
 
 ## Labels The Docs Rely On
-- Tabs: `The Hill`, `Arena`, `Workshop`.
+- Tabs: `The Hill`, `Arena`, `Workshop`, `How It Works`. The last repeats the README's introduction and house rules in short, so change them together.
 - Playback: `Compile`, `Compile + Play`, `Step`, `Play`, `Pause`, `Reset`, `Copy Share Link`, `Speed`, `Frame`.
 - Arena panels: `Core Memory`, `Close-up`, `Results`.
 - Settings: `Seed`, `Start Policy`, `Instruction Set`, `Mode` (`Local`, `Live`; hidden until Live is enabled), `Use Ranked Rules`.
