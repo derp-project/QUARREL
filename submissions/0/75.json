@@ -1,0 +1,18 @@
+{
+  "issue": 75,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "gaff",
+  "name": "Gaff",
+  "sourceSha256": "c1cebc5cc0906ee2f6e7484c8145e609e03cdf6535b703529e0dda0d864786c0",
+  "path": "warriors/jmasseo/gaff.red",
+  "kills": [
+    {
+      "issue": 70,
+      "ownerLogin": "jmasseo",
+      "warriorId": "fishhook"
+    }
+  ],
+  "seed": 1932521693,
+  "submittedAt": "2026-12-29T22:33:19.773Z"
+}
