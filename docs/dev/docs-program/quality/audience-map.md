@@ -17,8 +17,8 @@ Purpose: clarify who each documentation area serves and what should trigger an u
 | Page | Lane | Purpose | Update trigger |
 | --- | --- | --- | --- |
 | `README.md` | All, players first | What QUARREL is, a link to the game, how playing by mail works. | Any change to modes, submissions or commands. |
-| `PLAYER-README.md` | User | Short intro that routes to the player docs. | Mode labels or routing changes. |
-| `DEVELOPER-README.md` | Developer | The owner's working rules for contributors and coding agents. | Changes to process or deployment. |
+| `docs/user/rules.md` | User | The ranked rules, comment lines and credit. | Rules, limits, or assembler changes. |
+| `CONTRIBUTING.md` | Developer | How to report problems and send changes. | Changes to process or deployment. |
 | `CLAUDE.md` | Developer | Commands, architecture and conventions for coding agents. | Architecture, command or convention changes. |
 | `docs/user/postal-playtest.md` | User | Ranked rules, submitting, and watching battles. | UI labels, limits, rules or referee replies. |
 | `docs/user/live-alpha.md` | Developer | Trying Live on your own machine. | Live API, worker or UI changes. |

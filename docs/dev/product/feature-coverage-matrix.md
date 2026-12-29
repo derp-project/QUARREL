@@ -24,7 +24,6 @@ Coverage statuses:
 | Live API (experimental) | `src/live/server.js`, `src/live/service.js`, `src/live/datastore.js` | `tests/liveService.test.js` | `docs/admin/setup/live-deployment.md`, `docs/admin/security/live-security-baseline.md`, `docs/dev/product/config-reference.md`, `docs/admin/operations/troubleshooting.md`, `docs/dev/docs-program/roadmap/known-limitations-future-work.md` | Covered | Development only; no authentication. |
 | Live browser adapter | `src/modes/adapters/liveAdapter.js`, `src/main.js` | `tests/liveAdapter.test.js`, `tests/modeAdapters.test.js` | `docs/user/live-alpha.md`, `docs/dev/product/config-reference.md` | Covered | Off by default; for a server on your own machine. |
 | GitHub Actions operations | `.github/workflows/*.yml` | Covered indirectly by npm scripts/tests | `docs/admin/setup/github-ops-bootstrap.md`, `docs/admin/operations/playtest-checklist.md`, `docs/admin/operations/troubleshooting.md` | Covered |  |
-| Lore/acronyms | `docs/dev/architecture/acronyms.md`, README lore list | None | `README.md`, `docs/dev/architecture/acronyms.md`, `docs/dev/docs-program/quality/style-guide.md` | Covered | |
 
 ## Maintenance Rule
 When a source file introduces or removes a user-visible feature, add or update a row here in the same pass.

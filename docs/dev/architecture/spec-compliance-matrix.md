@@ -26,4 +26,4 @@ Status legend:
 
 Related docs:
 - `docs/dev/architecture/spec-compliance-deferred-items.md`
-- `docs/dev/architecture/spec-compliance-handoff-checklist.md`
+- `docs/dev/architecture/changing-the-simulator.md`

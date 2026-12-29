@@ -3,6 +3,7 @@
 ## Audience Lanes
 - Player docs: [docs/user/index.md](./user/index.md)
 - Docs for running your own hill: [docs/admin/index.md](./admin/index.md)
+- Contributing: [CONTRIBUTING.md](../CONTRIBUTING.md)
 - Developer docs: [docs/dev/index.md](./dev/index.md)
 - Core War references: [docs/reference/index.md](./reference/index.md)
 

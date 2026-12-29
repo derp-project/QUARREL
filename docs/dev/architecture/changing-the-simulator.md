@@ -1,6 +1,6 @@
-# Spec Compliance Handoff Checklist
+# Changing The Simulator
 
-Use this checklist for any future parser/assembler/VM ruleset work.
+A checklist for changes to the parser, assembler or VM.
 
 ## 1) Scope The Change
 - Confirm target ruleset(s): `cwg-84`, `icws-94`, or both.

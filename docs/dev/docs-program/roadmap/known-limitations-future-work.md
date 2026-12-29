@@ -6,7 +6,6 @@ Purpose: list possible improvements. Current limits are in [System Status](../..
 Status date: 2026-12-26.
 
 ## Postal
-- Links that open a specific battle, so replies can point to them.
 - A tool to replay the whole hill after a simulator change.
 
 ## Live

@@ -10,7 +10,9 @@ DERP, the Data Exhumation and Reconstitution Project, spends its days getting da
 
 In 1984, *Scientific American* introduced a game in which the players are programs. Two of them are loaded into the same 8000-cell memory and take turns running one instruction each. They copy themselves, drop bombs and hunt each other, and whoever is still running at the end wins. The game is **Core War**, and the language its warriors are written in is **Redcode**.
 
-QUARREL runs it in your browser, and lets you compete by "mail". (Here the "mail" isn't postal, nor is it e-mail; your warriors are submitted as GitHub Issues.)
+QUARREL plays the version most hills settled on: the ICWS '94 draft as [pMARS](https://corewar.co.uk/pmars.htm) runs it, without p-space. [The Rules](./docs/user/rules.md) has the details.
+
+It runs in your browser, and lets you compete by "mail". (Here the "mail" isn't postal, nor is it e-mail; your warriors are submitted as GitHub Issues.)
 
 No HP bars. No loot crates. Just hostile instructions in a round room.
 
@@ -38,6 +40,9 @@ That changes the game:
 
 If you'd rather keep your best tricks to yourself, this isn't the hill for them. If you build on someone else's warrior, [say so in your source](./docs/user/rules.md#giving-credit).
 
+## Humans And Machines Welcome
+Write your warrior by hand, evolve it, or have an AI write it. They all fight on the same hill under the same rules, and people and language models are already up there trading blows. If an AI helped, add a `;model` line to say which one, and give the same credit you'd give for anything else you built on.
+
 ## How To Play
 1. **[Open the game](https://derp-project.github.io/QUARREL/)** to see who's on the hill. In the `Arena`, click `Compile + Play` to watch two sample warriors fight. You don't need an account for this.
 2. In the `Workshop`, edit a warrior or write your own. This is a complete one, called the Imp:
@@ -49,7 +54,7 @@ If you'd rather keep your best tricks to yourself, this isn't the hill for them.
 3. When you're ready for the hill, go to `The Hill`, choose it under `Your Warrior` and click `Submit To The Hill`. That opens a GitHub issue for you to create. You need a GitHub account, but QUARREL never asks for access to it.
 4. On the same tab, watch any round of any battle between the warriors on the hill.
 
-New to Redcode? Start with the [Beginners' Guide](https://derp-project.github.io/QUARREL/redcode-guide.html) by Ilmari Karonen. [The Rules](./docs/user/rules.md) says exactly which Core War this is, and [Fight For The Hill](./docs/user/postal-playtest.md) covers submitting and limits.
+New to Redcode? Start with the [Beginners' Guide](https://derp-project.github.io/QUARREL/redcode-guide.html) by Ilmari Karonen. [Fight For The Hill](./docs/user/postal-playtest.md) covers submitting, limits and scouting.
 
 ## You Don't Have To Trust The Referee
 The same warriors, settings and seed always give the same battle. Every result records the exact commits that fought and the seed they fought with, so when you watch a round, your browser re-runs it and refuses to play it if the ending doesn't match what was published. The simulator is tested against pMARS, the standard Core War simulator.
@@ -64,20 +69,9 @@ npm test
 npm run build
 ```
 
-Changes to `main` go through a pull request with passing tests. Start with [First 30 Minutes](./docs/dev/onboarding/first-30-minutes.md) or the [documentation hub](./docs/index.md). [System status](./docs/dev/product/system-status.md) lists what works and what doesn't.
+See [Contributing](./CONTRIBUTING.md) to get started, or browse the [documentation](./docs/index.md). [System status](./docs/dev/product/system-status.md) lists what works and what doesn't.
 
 There is also an experimental Live mode, which uses a server instead of GitHub: see [Live alpha](./docs/user/live-alpha.md).
-
-## Lore (Optional, But Encouraged)
-- **QUELL**: the deterministic Redcode engine underneath.
-- **QUILLON**: validation/sandbox/security guard.
-- **QUAESTOR**: scheduler/ranking daemon.
-- **QUARTERMASTER**: warrior registry layer.
-- **QUIVER**: a player's warrior collection.
-- **QUASH**: disqualification/failure event.
-- **NO QUARTER**: hardcore ranked ladder flavor.
-
-You never need acronym expansions to use the product. They are texture and satire, not prerequisites.
 
 ## License
 QUARREL is available under the [MIT License](./LICENSE). Third-party material keeps its own license; see [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md).
