@@ -47,7 +47,7 @@ These are on the `Workshop` tab. New browsers start with the ranked rules.
 ## Reading The Display
 - `Core Memory` shows every cell. Red cells belong to Warrior A and teal cells to Warrior B; darker ones hold `DAT`, usually bombs.
 - Cells glow when written or executed, then fade. White marks the instruction running now.
-- When a warrior is eliminated its cells go dark, and the line under the close-up says who won.
+- When a warrior is eliminated its cells go dark, and the line under the close-up says who won, in the winner's color.
 - Hover over the map to identify a cell, or click it to move the `Close-up`, which shows one letter per opcode.
 - The `Warrior A` and `Warrior B` panels list each warrior's latest instructions.
 - `System Feed` shows messages and errors.

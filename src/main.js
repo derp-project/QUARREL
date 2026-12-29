@@ -1511,8 +1511,13 @@ function renderFrame(index) {
   }
   const warriorName = player.names[event.warriorId];
   // Frames are shown by the cycle they ran, counting from 0. The slider has one more stop, for the initial load.
-  const ending = index === player.lastFrame ? ` | ${describeResult(player)}` : '';
-  els.status.textContent = `Frame ${event.cycle}/${player.lastFrame - 1} | ${warriorName} @ ${event.pc} (${event.opcode})${ending}`;
+  els.status.textContent = `Frame ${event.cycle}/${player.lastFrame - 1} | ${warriorName} @ ${event.pc} (${event.opcode})`;
+  if (index === player.lastFrame) {
+    const ending = document.createElement('strong');
+    ending.className = `battle-ending ${{ 0: 'winner-a', 1: 'winner-b' }[player.result.winnerId] ?? 'no-winner'}`;
+    ending.textContent = describeResult(player);
+    els.status.append(' | ', ending);
+  }
 }
 
 /** `kind` says what sort of battle this is, because a practice battle looks just like a ranked one. Only ranked ones have an ID. */
