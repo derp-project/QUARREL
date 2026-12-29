@@ -1,0 +1,18 @@
+{
+  "issue": 69,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "caisson",
+  "name": "Caisson",
+  "sourceSha256": "94b63b2fb1de3323cb5cdf9b3d0131d6162c5a0d3673e2ca7bf1b0edd62f2b6b",
+  "path": "warriors/jmasseo/caisson.red",
+  "kills": [
+    {
+      "issue": 52,
+      "ownerLogin": "jmasseo",
+      "warriorId": "spotlight"
+    }
+  ],
+  "seed": 1877920560,
+  "submittedAt": "2026-12-29T22:22:59.707Z"
+}
