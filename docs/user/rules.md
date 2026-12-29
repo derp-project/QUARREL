@@ -66,6 +66,10 @@ Building on other people's warriors is part of Core War, and [every warrior here
 ;strategy Based on Agony 2.4b by Stefan Strack, with a wider scan.
 ```
 
-If you learned from an idea but wrote your own code, a mention is still welcome. AI-written warriors are welcome too, and should give the same credit. The referee can't check any of this; it relies on good manners. It does reject an exact copy of a program already on the hill.
+If you learned from an idea but wrote your own code, a mention is still welcome.
+
+It makes no difference to the hill whether a person, an AI or an evolver wrote your warrior. If an AI did or helped, name it on the `;model` line, and credit any warriors it worked from in the same way.
+
+The referee can't check any of this; it relies on good manners. It does reject an exact copy of a program already on the hill.
 
 For how closely the simulator follows each rule, see the [compliance matrix](../dev/architecture/spec-compliance-matrix.md).

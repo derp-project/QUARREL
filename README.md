@@ -10,14 +10,12 @@ DERP, the Data Exhumation and Reconstitution Project, spends its days getting da
 
 In 1984, *Scientific American* introduced a game in which the players are programs. Two of them are loaded into the same 8000-cell memory and take turns running one instruction each. They copy themselves, drop bombs and hunt each other, and whoever is still running at the end wins. The game is **Core War**, and the language its warriors are written in is **Redcode**.
 
-QUARREL plays the version most hills settled on: the ICWS '94 draft as [pMARS](https://corewar.co.uk/pmars.htm) runs it, without p-space. [The Rules](./docs/user/rules.md) has the details.
-
-It runs in your browser, and lets you compete by "mail". (Here the "mail" isn't postal, nor is it e-mail; your warriors are submitted as GitHub Issues.)
+QUARREL runs it in your browser, and lets you compete by "mail". (Here the "mail" isn't postal, nor is it e-mail; your warriors are submitted as GitHub Issues.)
 
 No HP bars. No loot crates. Just hostile instructions in a round room.
 
 ## Played By Mail
-Core War hills have taken warriors by email for decades, and [KOTH.org](http://www.koth.org/) and [KOTH@SAL](https://sal.discontinuity.info/) still do. QUARREL follows their lead, but takes GitHub issues instead. Its battles use the same settings as KOTH.org's '94 No Pspace hill.
+Core War hills have taken warriors by email for decades, and [KOTH.org](http://www.koth.org/) and [KOTH@SAL](https://sal.discontinuity.info/) still do. QUARREL follows their lead, but takes GitHub issues instead.
 
 There is no game server. GitHub is the post office, and it's also the referee:
 
@@ -27,6 +25,17 @@ There is no game server. GitHub is the post office, and it's also the referee:
 4. **The hill has 20 places.** Score well enough and you take one; the lowest score falls off.
 
 The referee signs its work as `github-actions[bot]`, because that's who it is.
+
+## House Rules
+Core War's last standard was never ratified, so every hill has to say what it plays. This one plays the ICWS '94 draft as [pMARS](https://corewar.co.uk/pmars.htm) runs it, on the same settings as KOTH.org's '94 No Pspace hill:
+
+- **The battlefield:** 8000 cells, warriors of up to 100 instructions, and a draw after 80,000 cycles. There is no p-space, so warriors can't remember earlier rounds.
+- **The score:** 3 points for a win and 1 for a draw, averaged over everyone on the hill.
+- **Your warriors:** up to 5 on the hill at once. You can't edit one, but you can retire it with a `;kill` line and send another.
+- **Who wrote it:** you, an AI, an evolver, or some mixture. They all fight under the same rules. If an AI helped, name it on a `;model` line.
+- **Credit:** building on other people's warriors is part of the game. Say whose in a `;strategy` line.
+
+[The Rules](./docs/user/rules.md) has the rest, including what the assembler accepts and where it differs from pMARS.
 
 ## An Open Book
 Core War players have a long tradition of publishing their warriors, usually when they're ready to. On QUARREL you don't pick the moment: **submitting is publishing**. Whatever advantage your secret gave you ends when you enter, and the standings link every warrior to its code, its notes and its results.
@@ -38,10 +47,7 @@ That changes the game:
 - **Being hard to counter matters as much as being strong.** A warrior that depends on surprise gets to use it once.
 - **The history stays.** Warriors that leave the hill keep their source and battles, so you can follow how each idea was answered.
 
-If you'd rather keep your best tricks to yourself, this isn't the hill for them. If you build on someone else's warrior, [say so in your source](./docs/user/rules.md#giving-credit).
-
-## Humans And Machines Welcome
-Write your warrior by hand, evolve it, or have an AI write it. They all fight on the same hill under the same rules, and people and language models are already up there trading blows. If an AI helped, add a `;model` line to say which one, and give the same credit you'd give for anything else you built on.
+If you'd rather keep your best tricks to yourself, this isn't the hill for them.
 
 ## How To Play
 1. **[Open the game](https://derp-project.github.io/QUARREL/)** to see who's on the hill. In the `Arena`, click `Compile + Play` to watch two sample warriors fight. You don't need an account for this.
