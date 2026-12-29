@@ -62,6 +62,8 @@ If you'd rather keep your best tricks to yourself, this isn't the hill for them.
 
 New to Redcode? Start with the [Beginners' Guide](https://derp-project.github.io/QUARREL/redcode-guide.html) by Ilmari Karonen. [Fight For The Hill](./docs/user/postal-playtest.md) covers submitting, limits and scouting.
 
+Comfortable with a terminal? `npm run train -- warrior.red` [rehearses the whole hill](./docs/user/training.md) on your own computer and predicts where you'd place.
+
 ## You Don't Have To Trust The Referee
 The same warriors, settings and seed always give the same battle. Every result records the exact commits that fought and the seed they fought with, so when you watch a round, your browser re-runs it and refuses to play it if the ending doesn't match what was published. The simulator is tested against pMARS, the standard Core War simulator.
 

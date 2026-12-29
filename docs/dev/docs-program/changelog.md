@@ -113,3 +113,7 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 ## 2026-12-29 - How It Works
 - The site has a `How It Works` tab for people who arrive without seeing the README, and links to QUARREL show a title, description and picture.
 - Battle links open with a line explaining what is happening.
+
+## 2026-12-29 - Trainer
+- `npm run train` plays a warrior against the whole hill locally and predicts the referee's verdict: see [Train A Warrior](../../user/training.md).
+- The referee no longer reuses idle connections to GitHub, which could fail after a long battle and leave a submission waiting for the next run.

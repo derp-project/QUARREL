@@ -3,8 +3,11 @@ import { Worker } from 'node:worker_threads';
 
 const MAX_WORKERS = 4;
 
-/** Plays a challenger against each opponent, sharing the pairings between worker threads. */
-export async function playPairings(challenger, opponents, seed, rounds) {
+/**
+ * Plays a challenger against each opponent, sharing the pairings between worker threads.
+ * @param {{ workers?: number, onPlayed?: (index: number) => void }} [options]
+ */
+export async function playPairings(challenger, opponents, seed, rounds, { workers = MAX_WORKERS, onPlayed } = {}) {
   const outcomes = new Array(opponents.length);
   let next = 0;
 
@@ -23,6 +26,7 @@ export async function playPairings(challenger, opponents, seed, rounds) {
       };
       worker.on('message', (outcome) => {
         outcomes[current] = outcome;
+        onPlayed?.(current);
         assign();
       });
       worker.on('error', reject);
@@ -31,7 +35,7 @@ export async function playPairings(challenger, opponents, seed, rounds) {
     });
   }
 
-  const count = Math.min(MAX_WORKERS, os.availableParallelism(), opponents.length);
+  const count = Math.min(workers, os.availableParallelism(), opponents.length);
   await Promise.all(Array.from({ length: count }, runWorker));
   return outcomes;
 }

@@ -9,6 +9,8 @@ export function createGithubClient({ apiUrl, repository, token }) {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
+        // Battles outlast an idle connection, and reusing one that GitHub has closed fails.
+        Connection: 'close',
         'User-Agent': 'quarrel-postal',
         'X-GitHub-Api-Version': '2022-11-28'
       },

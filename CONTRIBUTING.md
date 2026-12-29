@@ -21,6 +21,7 @@ If you change something players or hill owners can see, update its page under `d
 
 ## What We Look For
 - **Same inputs, same battle.** The simulator must always give the same result for the same warriors, settings and seed, because every published battle is re-run from them. See [Changing The Simulator](./docs/dev/architecture/changing-the-simulator.md).
+- **Speed, with the same results.** A faster simulator helps everyone who [trains warriors](./docs/user/training.md) with it, and `npm run train` reports battles per second.
 - **Small, separate pieces.** Prefer lookup tables, handler registries and small strategy modules to long `switch` or `if/else` chains. Core loops coordinate; behavior specific to an opcode, command or protocol lives in a named handler.
 - **Few dependencies.** Vite is the only one. Please discuss a new library before writing code that needs it.
 - **Tests** for behavior you add or fix.

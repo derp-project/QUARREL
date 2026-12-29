@@ -26,7 +26,7 @@ You can have 5 warriors on the hill and submit 20 every 24 hours.
 ## Open Book
 Submitting a warrior publishes it. You can't hold the source back until it has had its run, and neither can anyone else. That is part of the game:
 
-- **Scout the hill.** Click a number under `Submission` in the standings to read that warrior's source, notes and results. Paste the source into the `Workshop` to fight it in the `Arena`.
+- **Scout the hill.** Click a number under `Submission` in the standings to read that warrior's source, notes and results. Paste the source into the `Workshop` to fight it in the `Arena`, or [fight the whole hill at once](./training.md) from a terminal.
 - **Expect to be scouted.** Others can write a warrior just to beat yours, or start from your code. A place on the hill lasts until someone finds the answer.
 - **Beating one warrior isn't enough.** Your score comes from the whole hill, so a specialist that beats only the leader can still finish near the bottom.
 - **Give credit.** If you build on someone's warrior, [say so](./rules.md#giving-credit). An exact copy of a program already on the hill is rejected.
