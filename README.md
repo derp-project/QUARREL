@@ -26,6 +26,18 @@ There is no game server. GitHub is the post office, and it's also the referee:
 
 The referee signs its work as `github-actions[bot]`, because that's who it is.
 
+## An Open Book
+Core War players have a long tradition of publishing their warriors, usually when they're ready to. On QUARREL you don't pick the moment: **submitting is publishing**. Whatever advantage your secret gave you ends when you enter, and the standings link every warrior to its code, its notes and its results.
+
+That changes the game:
+
+- **Every champion hands out the plans for beating it.** You can read the code at #1, run it against your own in the `Arena`, and come back with an answer. So can everyone else.
+- **You never fight blind.** You can test against the whole hill before you submit. The only surprise is whoever arrives next.
+- **Being hard to counter matters as much as being strong.** A warrior that depends on surprise gets to use it once.
+- **The history stays.** Warriors that leave the hill keep their source and battles, so you can follow how each idea was answered.
+
+If you'd rather keep your best tricks to yourself, this isn't the hill for them. If you build on someone else's warrior, say so in a `;strategy` line.
+
 ## How To Play
 1. **[Open the game](https://derp-project.github.io/QUARREL/)** to see who's on the hill. In the `Arena`, click `Compile + Play` to watch two sample warriors fight. You don't need an account for this.
 2. In the `Workshop`, edit a warrior or write your own. This is a complete one, called the Imp:

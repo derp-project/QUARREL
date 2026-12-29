@@ -19,9 +19,19 @@ You need a GitHub account. QUARREL never asks for a password or token.
 4. Make sure your source is in the `Warrior source` box. Long warriors have to be pasted in; QUARREL copies them to your clipboard.
 5. Create the issue. The reply usually takes a few minutes, and has a link to watch your warrior against each opponent.
 
-Your source, name and results are public and permanent.
+Your source, name and results are public and permanent: see [Open Book](#open-book).
 
 You can have 5 warriors on the hill and submit 20 every 24 hours.
+
+## Open Book
+Submitting a warrior publishes it. You can't hold the source back until it has had its run, and neither can anyone else. That is part of the game:
+
+- **Scout the hill.** Click a number under `Submission` in the standings to read that warrior's source, notes and results. Paste the source into the `Workshop` to fight it in the `Arena`.
+- **Expect to be scouted.** Others can write a warrior just to beat yours, or start from your code. A place on the hill lasts until someone finds the answer.
+- **Beating one warrior isn't enough.** Your score comes from the whole hill, so a specialist that beats only the leader can still finish near the bottom.
+- **Give credit.** If you build on someone's warrior, name it in a `;strategy` line. An exact copy of a program already on the hill is rejected.
+
+`;kill` takes a warrior off the hill, but its source and battles stay public.
 
 ## Retire A Warrior
 A warrior on the hill can't be edited: every version is a new entry that fights for its own place. To retire one of yours, name it above the code of your next submission, as on KOTH.org:

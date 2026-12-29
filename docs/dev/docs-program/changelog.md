@@ -104,3 +104,6 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 
 ## 2026-12-26 - Beta Submission Limit
 - Players can submit 20 warriors every 24 hours instead of 5, while the hill is in beta.
+
+## 2026-12-29 - Open Book
+- The README and player guide explain that submitting a warrior publishes its source, and how that shapes the game.
