@@ -1,0 +1,18 @@
+{
+  "issue": 68,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "cairn",
+  "name": "Cairn",
+  "sourceSha256": "87325dacf7ed38c607aae66df4389f1379340edb9a0a033590b46c1bda3cf4fc",
+  "path": "warriors/jmasseo/cairn.red",
+  "kills": [
+    {
+      "issue": 47,
+      "ownerLogin": "jmasseo",
+      "warriorId": "breakwater"
+    }
+  ],
+  "seed": 2080274952,
+  "submittedAt": "2026-12-29T22:22:45.477Z"
+}
