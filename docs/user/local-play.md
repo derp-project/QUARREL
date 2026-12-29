@@ -28,7 +28,7 @@ The editors reset when you reload the page, so [save warriors you want to keep](
 - `Pause`: stop where it is.
 - `Reset`: return to the start.
 - `Speed`: starts at `64x`. From `8x` up, playback skips turns, which suits long battles.
-- `Frame`: drag to any turn.
+- `Frame`: drag to any turn. Frames count from 0, so a battle of 100 cycles ends on frame 99.
 - `Copy Share Link`: copy a link to this battle. See [Share Links](./warrior-library-sharing.md#share-links).
 
 ## Settings
@@ -47,6 +47,7 @@ These are on the `Workshop` tab. New browsers start with the ranked rules.
 ## Reading The Display
 - `Core Memory` shows every cell. Red cells belong to Warrior A and teal cells to Warrior B; darker ones hold `DAT`, usually bombs.
 - Cells glow when written or executed, then fade. White marks the instruction running now.
+- When a warrior is eliminated its cells go dark, and the line under the close-up says who won.
 - Hover over the map to identify a cell, or click it to move the `Close-up`, which shows one letter per opcode.
 - The `Warrior A` and `Warrior B` panels list each warrior's latest instructions.
 - `System Feed` shows messages and errors.
