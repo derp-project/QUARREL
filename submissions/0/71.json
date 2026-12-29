@@ -1,0 +1,18 @@
+{
+  "issue": 71,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "bulkhead",
+  "name": "Bulkhead",
+  "sourceSha256": "2017f7a98a5e1f1fd4e40d063a3f8860d7acad0fbd290142f6b1b5f158fb1c3a",
+  "path": "warriors/jmasseo/bulkhead.red",
+  "kills": [
+    {
+      "issue": 67,
+      "ownerLogin": "jmasseo",
+      "warriorId": "seawall"
+    }
+  ],
+  "seed": 2105576293,
+  "submittedAt": "2026-12-29T22:31:40.901Z"
+}
