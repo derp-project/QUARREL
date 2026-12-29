@@ -1,0 +1,18 @@
+{
+  "issue": 67,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "seawall",
+  "name": "Seawall",
+  "sourceSha256": "74325d073a5c365331b9f7bd8e4b7d244ea90996f06ac29cb2c33e94a3ca894f",
+  "path": "warriors/jmasseo/seawall.red",
+  "kills": [
+    {
+      "issue": 48,
+      "ownerLogin": "jmasseo",
+      "warriorId": "longshore"
+    }
+  ],
+  "seed": 1348772387,
+  "submittedAt": "2026-12-29T22:22:15.737Z"
+}
