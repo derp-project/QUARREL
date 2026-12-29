@@ -1,0 +1,18 @@
+{
+  "issue": 66,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "mousetrap",
+  "name": "Mousetrap",
+  "sourceSha256": "ecea041d2ec4ddf25c54e2b3ecf2dd70b978910dd1b7eed2bcc2d23b35c5bcca",
+  "path": "warriors/jmasseo/mousetrap.red",
+  "kills": [
+    {
+      "issue": 46,
+      "ownerLogin": "jmasseo",
+      "warriorId": "dockyard"
+    }
+  ],
+  "seed": 322986445,
+  "submittedAt": "2026-12-29T22:04:33.990Z"
+}
