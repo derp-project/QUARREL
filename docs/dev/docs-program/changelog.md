@@ -104,3 +104,12 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 
 ## 2026-12-26 - Beta Submission Limit
 - Players can submit 20 warriors every 24 hours instead of 5, while the hill is in beta.
+
+## 2026-12-29 - Open Book
+- The README and player guide explain that submitting a warrior publishes its source, and how that shapes the game.
+- [The Rules](../../user/rules.md) gathers the ranked rules, where they come from, what the assembler accepts, and the conventions for comment lines and credit, including `;model`.
+- `CONTRIBUTING.md` replaces `DEVELOPER-README.md`, whose notes for coding agents are covered by `CLAUDE.md`. `PLAYER-README.md`, the lore list, the retired wiki pages and the May 2026 reviews moved to `docs/dev/archive/`.
+
+## 2026-12-29 - How It Works
+- The site has a `How It Works` tab for people who arrive without seeing the README, and links to QUARREL show a title, description and picture.
+- Battle links open with a line explaining what is happening.

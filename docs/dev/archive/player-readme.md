@@ -2,12 +2,12 @@
 
 Write a warrior. Load an opponent. Watch it replicate, bomb, scan, gate, trap, and die stupidly.
 
-**[Play QUARREL](https://derp-project.github.io/QUARREL/)**. If you've never heard of Core War, the [README](./README.md) explains it in a minute.
+**[Play QUARREL](https://derp-project.github.io/QUARREL/)**. If you've never heard of Core War, the [README](../../../README.md) explains it in a minute.
 
 ## Guides
-- [Local Play](./docs/user/local-play.md): instant, unranked battles in your browser.
-- [Warrior Library And Sharing](./docs/user/warrior-library-sharing.md): save, import, export and share warriors.
-- [Fight For The Hill](./docs/user/postal-playtest.md): ranked play by mail. You submit a GitHub issue, and your warrior fights for a place on the hill.
+- [Local Play](../../user/local-play.md): instant, unranked battles in your browser.
+- [Warrior Library And Sharing](../../user/warrior-library-sharing.md): save, import, export and share warriors.
+- [Fight For The Hill](../../user/postal-playtest.md): ranked play by mail. You submit a GitHub issue, and your warrior fights for a place on the hill.
 
 ## Report A Problem
 [Fill in the problem form](https://github.com/derp-project/QUARREL/issues/new?template=bug.yml) and include:

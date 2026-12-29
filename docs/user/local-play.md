@@ -5,7 +5,7 @@ Purpose: run a battle in your browser and understand the controls.
 
 Local mode runs entirely in your browser. It is the place to learn Redcode and test warriors before you [submit one to the hill](./postal-playtest.md). Nothing you do here is ranked.
 
-QUARREL has three tabs: `The Hill`, which shows the ranked standings and is where you submit warriors; `Arena`, where you watch battles; and `Workshop`, where you choose warriors and rules.
+QUARREL has four tabs: `The Hill`, which shows the ranked standings and is where you submit warriors; `Arena`, where you watch battles; `Workshop`, where you choose warriors and rules; and `How It Works`, a short introduction.
 
 ## Quick Duel
 1. [Open QUARREL](https://derp-project.github.io/QUARREL/). Two sample warriors, Imp and Stone, are already loaded.

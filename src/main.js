@@ -39,6 +39,8 @@ const ARENA_LOG_LIMIT = Object.freeze({
   system: 12
 });
 
+const DOCS_URL = `https://github.com/${POSTAL_HOME.owner}/${POSTAL_HOME.repo}/blob/main/docs`;
+
 app.innerHTML = `
   <main class="shell">
     <header class="hero">
@@ -50,13 +52,14 @@ app.innerHTML = `
         <a class="tab-btn" href="#hill">The Hill</a>
         <a class="tab-btn" href="#arena">Arena</a>
         <a class="tab-btn" href="#workshop">Workshop</a>
+        <a class="tab-btn" href="#how">How It Works</a>
       </nav>
     </header>
 
     <section class="tab-page" data-tab-page="hill">
       <section id="postal-panel" class="panel postal">
         <h2>The Hill</h2>
-        <p class="hint">Core War is a game between programs: two share one memory, and the last one still running wins. These are the best warriors players have sent in. New here? <a href="#arena">Watch two sample warriors fight</a>, or <a href="./redcode-guide.html">learn to write one</a>.</p>
+        <p class="hint">Core War is a game between programs: two share one memory, and the last one still running wins. These are the best warriors players have sent in. New here? <a href="#how">See how it works</a>, or <a href="#arena">watch two sample warriors fight</a>.</p>
         <p id="postal-hill-meta" class="hint">Loading the hill...</p>
         <div class="hill-scroll">
           <table class="hill-table">
@@ -125,6 +128,7 @@ app.innerHTML = `
     </section>
 
     <section class="tab-page" data-tab-page="arena">
+      <p id="link-welcome" class="panel link-welcome" hidden>Two programs are fighting over the same memory, and the last one still running wins. New here? <a href="#how">See how it works</a>.</p>
       <div class="arena-layout">
         <section class="panel arena-core">
           <div class="arena-core-layout">
@@ -280,6 +284,45 @@ app.innerHTML = `
         </div>
         <input id="import-input" type="file" accept=".red,.txt,text/plain" hidden />
         <p id="library-message" class="hint"></p>
+      </section>
+    </section>
+
+    <section class="tab-page" data-tab-page="how">
+      <section class="panel how">
+        <h2>The Game</h2>
+        <p>Core War is a game played by programs. Two of them, called warriors, are loaded into the same memory and take turns running one instruction each. They copy themselves, drop bombs and hunt each other, and the last one still running wins. It dates from 1984, and warriors are written in a small language called Redcode. This one is complete:</p>
+        <pre class="how-code">;name Imp
+MOV 0, 1</pre>
+        <p>It copies itself one cell ahead, then runs the copy, forever. <a href="#arena">Watch it fight</a>: it's already loaded.</p>
+
+        <h2>Played By Mail</h2>
+        <ol>
+          <li><strong>Write a warrior</strong> in the <a href="#workshop">Workshop</a> and try it in the <a href="#arena">Arena</a>. No account needed.</li>
+          <li><strong>Send it to <a href="#hill">the hill</a>.</strong> QUARREL opens a GitHub issue with your source filled in, and you post it.</li>
+          <li><strong>The referee plays it</strong> for 100 rounds against every warrior on the hill, and replies on your issue, usually within minutes.</li>
+          <li><strong>The best 20 stay.</strong> Anyone can watch any round between them.</li>
+        </ol>
+        <p>There is no game server. GitHub is the post office and the referee. You don't have to trust it, either: your browser re-runs each ranked battle and won't play one that ends differently from the published result.</p>
+
+        <h2>An Open Book</h2>
+        <p><strong>Submitting is publishing.</strong> Every warrior's source is public from the moment it is sent in: click its number under <code>Submission</code> on <a href="#hill">the hill</a>. So every champion hands out the plans for beating it, and you can test yours against all of them before you enter.</p>
+
+        <h2>House Rules</h2>
+        <ul>
+          <li>The ICWS '94 draft of Redcode as pMARS runs it, without p-space, on the settings of KOTH.org's '94 No Pspace hill.</li>
+          <li>3 points for a win and 1 for a draw, averaged over everyone on the hill.</li>
+          <li>Up to 5 warriors each. You can't edit one, but a <code>;kill</code> line retires it.</li>
+          <li>Written by you, an AI or an evolver: all are welcome. If an AI helped, name it on a <code>;model</code> line.</li>
+          <li>Build on other people's warriors, and say whose in a <code>;strategy</code> line.</li>
+        </ul>
+
+        <h2>Read More</h2>
+        <ul>
+          <li><a href="./redcode-guide.html">The Beginners' Guide to Redcode</a> by Ilmari Karonen: start here to write a warrior.</li>
+          <li><a href="${DOCS_URL}/user/rules.md">The Rules</a> in full, including what the assembler accepts.</li>
+          <li><a href="${DOCS_URL}/user/postal-playtest.md">Fight For The Hill</a>: submitting, retiring and scouting.</li>
+          <li><a href="https://github.com/${POSTAL_HOME.owner}/${POSTAL_HOME.repo}">QUARREL on GitHub</a>: the source, and how to run your own hill.</li>
+        </ul>
       </section>
     </section>
 
@@ -493,15 +536,19 @@ function syncExecutionFeeds() {
   renderExecutionFeeds();
 }
 
-const TABS = ['hill', 'arena', 'workshop'];
+const TABS = ['hill', 'arena', 'workshop', 'how'];
 
 /** The address picks the tab, so tabs can be linked to and the Back button works. */
+/** Links to a battle, shared or ranked, are for watching it, often by someone new to the game. */
+function openedFromBattleLink() {
+  const { searchParams } = new URL(window.location.href);
+  return searchParams.has('q') || searchParams.has('battle');
+}
+
 function tabFromUrl() {
-  const { hash, searchParams } = new URL(window.location.href);
-  const tab = hash.slice(1);
+  const tab = window.location.hash.slice(1);
   if (TABS.includes(tab)) return tab;
-  // Links to a battle, shared or ranked, are for watching it.
-  return searchParams.has('q') || searchParams.has('battle') ? 'arena' : 'hill';
+  return openedFromBattleLink() ? 'arena' : 'hill';
 }
 
 function showTab(tab) {
@@ -718,6 +765,7 @@ function hydrateFromUrl() {
 }
 
 function initTabs() {
+  document.querySelector('#link-welcome').hidden = !openedFromBattleLink();
   window.addEventListener('hashchange', () => {
     showTab(tabFromUrl());
     window.scrollTo(0, 0);

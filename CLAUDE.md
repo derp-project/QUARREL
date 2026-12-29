@@ -74,7 +74,7 @@ A Live replay is a recipe, not a recording: the spec, both warrior sources and a
 
 ## Project conventions
 
-From `DEVELOPER-README.md`:
+From `CONTRIBUTING.md`:
 - Prefer lookup tables, handler registries or small strategy modules to large `switch` or `if/else` dispatchers. Core loops coordinate state; opcode- or protocol-specific behavior goes in named handlers.
 - Discuss any new framework or library with the user before writing code that uses it.
 

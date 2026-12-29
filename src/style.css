@@ -124,6 +124,30 @@ h2 {
   background: #262114;
 }
 
+.how {
+  columns: 2 32rem;
+  column-gap: 3rem;
+  line-height: 1.6;
+}
+
+.how > * + * { margin-top: 0.7rem; }
+.how h2 { break-after: avoid; }
+.how h2:not(:first-child) { margin-top: 1.5rem; }
+.how p, .how li { break-inside: avoid; }
+.how ol, .how ul { padding-left: 1.4rem; }
+.how li + li { margin-top: 0.35rem; }
+
+.how-code {
+  width: fit-content;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--panel-2);
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+}
+
+.link-welcome { margin-bottom: 0.75rem; }
+
 .tab-page {
   display: none;
 }
@@ -619,7 +643,9 @@ button:hover,
 
 .hint a,
 .hill-table a,
-.site-footer a {
+.site-footer a,
+.how a,
+.link-welcome a {
   color: var(--accent-2);
 }
 

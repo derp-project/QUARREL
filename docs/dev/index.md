@@ -3,6 +3,7 @@
 Documentation for contributors, maintainers, and architecture work.
 
 ## Onboarding
+- [Contributing](../../CONTRIBUTING.md)
 - [First 30 Minutes](./onboarding/first-30-minutes.md)
 
 ## Product Docs
@@ -20,17 +21,14 @@ Documentation for contributors, maintainers, and architecture work.
 - [Style Guide](./docs-program/quality/style-guide.md)
 - [Drift Check](./docs-program/quality/drift-check.md)
 
-Dated records of past reviews, May 2026:
-- [Newcomer Walkthrough](./docs-program/quality/newcomer-walkthrough.md)
-- [Gap Register](./docs-program/quality/gap-register.md)
-- [Sprint 3 QA Pass](./docs-program/quality/sprint3-qa-pass.md)
-
 ## Architecture
 - [Architecture Index](./architecture/index.md)
 
 ## Archive
 - Epics: [docs/dev/archive/epics](./archive/epics/)
 - Sprints: [docs/dev/archive/epics/sprints](./archive/epics/sprints/)
+- [Documentation reviews, May 2026](./archive/docs-reviews/)
+- [Lore and acronyms](./archive/lore-and-acronyms.md)
 
 ## Active Epics
 - [ICWS94 Extensions](./epic-icws94-ext.md)

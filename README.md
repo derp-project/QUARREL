@@ -15,7 +15,7 @@ QUARREL runs it in your browser, and lets you compete by "mail". (Here the "mail
 No HP bars. No loot crates. Just hostile instructions in a round room.
 
 ## Played By Mail
-Core War hills have taken warriors by email for decades, and [KOTH.org](http://www.koth.org/) and [KOTH@SAL](https://sal.discontinuity.info/) still do. QUARREL follows their lead, but takes GitHub issues instead. Its battles use the same settings as KOTH.org's '94 No Pspace hill.
+Core War hills have taken warriors by email for decades, and [KOTH.org](http://www.koth.org/) and [KOTH@SAL](https://sal.discontinuity.info/) still do. QUARREL follows their lead, but takes GitHub issues instead.
 
 There is no game server. GitHub is the post office, and it's also the referee:
 
@@ -25,6 +25,29 @@ There is no game server. GitHub is the post office, and it's also the referee:
 4. **The hill has 20 places.** Score well enough and you take one; the lowest score falls off.
 
 The referee signs its work as `github-actions[bot]`, because that's who it is.
+
+## House Rules
+Core War's last standard was never ratified, so every hill has to say what it plays. This one plays the ICWS '94 draft as [pMARS](https://corewar.co.uk/pmars.htm) runs it, on the same settings as KOTH.org's '94 No Pspace hill:
+
+- **The battlefield:** 8000 cells, warriors of up to 100 instructions, and a draw after 80,000 cycles. There is no p-space, so warriors can't remember earlier rounds.
+- **The score:** 3 points for a win and 1 for a draw, averaged over everyone on the hill.
+- **Your warriors:** up to 5 on the hill at once. You can't edit one, but you can retire it with a `;kill` line and send another.
+- **Who wrote it:** you, an AI, an evolver, or some mixture. They all fight under the same rules. If an AI helped, name it on a `;model` line.
+- **Credit:** building on other people's warriors is part of the game. Say whose in a `;strategy` line.
+
+[The Rules](./docs/user/rules.md) has the rest, including what the assembler accepts and where it differs from pMARS.
+
+## An Open Book
+Core War players have a long tradition of publishing their warriors, usually when they're ready to. On QUARREL you don't pick the moment: **submitting is publishing**. Whatever advantage your secret gave you ends when you enter, and the standings link every warrior to its code, its notes and its results.
+
+That changes the game:
+
+- **Every champion hands out the plans for beating it.** You can read the code at #1, run it against your own in the `Arena`, and come back with an answer. So can everyone else.
+- **You never fight blind.** You can test against the whole hill before you submit. The only surprise is whoever arrives next.
+- **Being hard to counter matters as much as being strong.** A warrior that depends on surprise gets to use it once.
+- **The history stays.** Warriors that leave the hill keep their source and battles, so you can follow how each idea was answered.
+
+If you'd rather keep your best tricks to yourself, this isn't the hill for them.
 
 ## How To Play
 1. **[Open the game](https://derp-project.github.io/QUARREL/)** to see who's on the hill. In the `Arena`, click `Compile + Play` to watch two sample warriors fight. You don't need an account for this.
@@ -37,7 +60,7 @@ The referee signs its work as `github-actions[bot]`, because that's who it is.
 3. When you're ready for the hill, go to `The Hill`, choose it under `Your Warrior` and click `Submit To The Hill`. That opens a GitHub issue for you to create. You need a GitHub account, but QUARREL never asks for access to it.
 4. On the same tab, watch any round of any battle between the warriors on the hill.
 
-New to Redcode? Start with the [Beginners' Guide](https://derp-project.github.io/QUARREL/redcode-guide.html) by Ilmari Karonen. For ranked rules, scoring and limits, see [Fight For The Hill](./docs/user/postal-playtest.md).
+New to Redcode? Start with the [Beginners' Guide](https://derp-project.github.io/QUARREL/redcode-guide.html) by Ilmari Karonen. [Fight For The Hill](./docs/user/postal-playtest.md) covers submitting, limits and scouting.
 
 ## You Don't Have To Trust The Referee
 The same warriors, settings and seed always give the same battle. Every result records the exact commits that fought and the seed they fought with, so when you watch a round, your browser re-runs it and refuses to play it if the ending doesn't match what was published. The simulator is tested against pMARS, the standard Core War simulator.
@@ -52,20 +75,9 @@ npm test
 npm run build
 ```
 
-Changes to `main` go through a pull request with passing tests. Start with [First 30 Minutes](./docs/dev/onboarding/first-30-minutes.md) or the [documentation hub](./docs/index.md). [System status](./docs/dev/product/system-status.md) lists what works and what doesn't.
+See [Contributing](./CONTRIBUTING.md) to get started, or browse the [documentation](./docs/index.md). [System status](./docs/dev/product/system-status.md) lists what works and what doesn't.
 
 There is also an experimental Live mode, which uses a server instead of GitHub: see [Live alpha](./docs/user/live-alpha.md).
-
-## Lore (Optional, But Encouraged)
-- **QUELL**: the deterministic Redcode engine underneath.
-- **QUILLON**: validation/sandbox/security guard.
-- **QUAESTOR**: scheduler/ranking daemon.
-- **QUARTERMASTER**: warrior registry layer.
-- **QUIVER**: a player's warrior collection.
-- **QUASH**: disqualification/failure event.
-- **NO QUARTER**: hardcore ranked ladder flavor.
-
-You never need acronym expansions to use the product. They are texture and satire, not prerequisites.
 
 ## License
 QUARREL is available under the [MIT License](./LICENSE). Third-party material keeps its own license; see [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md).
