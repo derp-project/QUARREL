@@ -1,0 +1,18 @@
+{
+  "issue": 74,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "snare",
+  "name": "Snare",
+  "sourceSha256": "4e84f084839e45e3992a7e043b0b9b7561ee6c5b7c7e2792c4b5595dbcce1abd",
+  "path": "warriors/jmasseo/snare.red",
+  "kills": [
+    {
+      "issue": 66,
+      "ownerLogin": "jmasseo",
+      "warriorId": "mousetrap"
+    }
+  ],
+  "seed": 568228828,
+  "submittedAt": "2026-12-29T22:33:08.299Z"
+}
