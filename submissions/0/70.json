@@ -1,0 +1,18 @@
+{
+  "issue": 70,
+  "ownerId": 916540,
+  "ownerLogin": "jmasseo",
+  "warriorId": "fishhook",
+  "name": "Fishhook",
+  "sourceSha256": "6ca165278a3d478b306711bae5436dc4ec6e701df2b0bb5e5c75dd0a4e2be016",
+  "path": "warriors/jmasseo/fishhook.red",
+  "kills": [
+    {
+      "issue": 50,
+      "ownerLogin": "jmasseo",
+      "warriorId": "triplepoint"
+    }
+  ],
+  "seed": 1646849379,
+  "submittedAt": "2026-12-29T22:23:33.205Z"
+}
