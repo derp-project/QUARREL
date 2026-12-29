@@ -117,3 +117,6 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 ## 2026-12-29 - Trainer
 - `npm run train` plays a warrior against the whole hill locally and predicts the referee's verdict: see [Train A Warrior](../../user/training.md).
 - The referee no longer reuses idle connections to GitHub, which could fail after a long battle and leave a submission waiting for the next run.
+
+## 2026-12-29 - Rank Numbers
+- When a warrior dropped off a full hill, neighbours that swapped places kept each other's rank number. Scores and order were right. The next challenge corrects the published standings.

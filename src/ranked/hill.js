@@ -123,7 +123,7 @@ export function rankWarriors(warriors, challenges) {
   });
   return scored
     .sort((a, b) => b.score - a.score || a.issue - b.issue)
-    .map((entry, index) => ({ rank: index + 1, ...entry }));
+    .map((entry, index) => ({ ...entry, rank: index + 1 }));
 }
 
 /** Counts the challenges a warrior on the hill has survived. Challengers that fell short don't count. */

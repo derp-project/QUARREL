@@ -26,6 +26,19 @@ test('the lowest score falls off and the rest are rescored without it', () => {
   assert.deepEqual(dropped.map(({ issue }) => issue), [2]);
 });
 
+test('ranks follow the final order when dropping a warrior reorders the rest', () => {
+  const [first, second, last] = [1, 2, 3].map((issue) => ({ issue }));
+  const beats = (wins) => 'W'.repeat(wins) + 'L'.repeat(100 - wins);
+  // The first leads only because it beats the last so easily. Between the two that stay, the second is better.
+  const challenges = new Map([
+    [2, { pairings: [{ opponent: first, results: beats(51) }] }],
+    [3, { pairings: [{ opponent: first, results: beats(0) }, { opponent: second, results: beats(40) }] }]
+  ]);
+  const { entries, dropped } = settleChallenge([first, second], last, challenges, 2);
+  assert.deepEqual(dropped.map(({ issue }) => issue), [3]);
+  assert.deepEqual(entries.map(({ issue, rank }) => [issue, rank]), [[2, 1], [1, 2]]);
+});
+
 test('defences count only challengers that placed', () => {
   const placed = (issue, opponents, rank) => [issue, { verdict: { rank }, pairings: opponents.map((entry) => ({ opponent: { issue: entry } })) }];
   const challenges = new Map([placed(1, [], 1), placed(2, [1], 2), placed(3, [1, 2], null), placed(4, [1, 2], 1)]);
