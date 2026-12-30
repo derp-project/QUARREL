@@ -124,3 +124,6 @@ Add an entry whenever docs change setup, operation, security/trust guidance, sup
 ## 2026-12-29 - Eliminations
 - On the last frame, an eliminated warrior's cells go dark and the status line gives the result in the winner's color. Before, its last moves kept glowing as if it were alive.
 - Frame numbers now match cycles, counting from 0. The `C` column in the warrior logs repeated the frame, so it is gone.
+
+## 2026-12-30 - Link Preview
+- The picture shown with shared links now matches the SoftICE look. It has a new filename, `public/preview-2.jpg`, because chat apps cache pictures by address.
